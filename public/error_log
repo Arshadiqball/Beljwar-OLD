@@ -1,0 +1,1 @@
+[19-Aug-2024 08:33:29 Asia/Dubai] PHP Fatal error:  Cannot declare class App\Http\Controllers\admin\CustomerUsersController, because the name is already in use in /home/dxbitprojects/public_html/beljwar/app/Http/Controllers/admin/VendorUsersController.php on line 18

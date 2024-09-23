@@ -1,0 +1,196 @@
+@extends('admin.template.layout')
+
+@section('header')
+<link rel="stylesheet" type="text/css" href="{{ asset('') }}admin-assets/plugins/table/datatable/datatables.css">
+<link rel="stylesheet" type="text/css" href="{{ asset('') }}admin-assets/plugins/table/datatable/custom_dt_customer.css">
+@stop
+
+@section('content')
+
+<?php $permission_id = "customers"; ?>
+<div class="card mb-5">
+
+    @if(!isset($_GET['reporting']) || $_GET['reporting'] != 'true' and get_user_permission($permission_id,'c'))
+    <div class="card-header">
+        <a href="{{ route('admin.customers.create') }}" class="btn-custom btn mr-2 mt-2 mb-2"><i class="fa-solid fa-plus"></i> Add New Customer</a>
+    </div>
+    @endif
+
+    <div class="card-body">
+
+        <form id="fltr_form" action="" method="get">
+            <input type="hidden" name="reporting" value="{{ request()->get('reporting') }}">
+            <div class="row">
+                <div class="col-md-3 form-group">
+                    <label class="w-100">Name</label>
+                    <input type="search" name="name" class="form-control form-control-sm" placeholder="" aria-controls="column-filter" value="{{ request()->get('name') }}">
+                </div>
+
+                <div class="col-md-3 form-group">
+                    <label>Gender</label>
+                    <select name="gender" class="form-control form-control-sm">
+                        <option value="">All</option>
+                        <option value="male" {{ request()->get('gender') === 'male' ? 'selected' : '' }}>Male</option>
+                        <option value="female" {{ request()->get('gender') === 'female' ? 'selected' : '' }}>Female</option>
+                        <option value="other" {{ request()->get('gender') === 'other' ? 'selected' : '' }}>Other</option>
+                    </select>
+                </div>
+                <div class="col-md-3 form-group">
+                    <label class="w-100">From Date:</label>
+                    <input type="text" name="from_date" class="form-control form-control-sm flatpickr-input" placeholder="" aria-controls="column-filter" value="{{ request()->get('from_date') }}">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label class="w-100">To Date:</label>
+                    <input type="text" name="to_date" class="form-control form-control-sm flatpickr-input" placeholder="" aria-controls="column-filter" value="{{ request()->get('to_date') }}">
+
+                </div>
+                <div class="col-md-3 form-group">
+                    <label>Status</label>
+                    <select name="status" class="form-control form-control-sm">
+                        <option value="">All</option>
+                        <option value="1" {{ request()->get('status') === '1' ? 'selected' : '' }}>Active</option>
+                        <option value="0" {{ request()->get('status') === '0' ? 'selected' : '' }}>Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-3 form-group">
+                    <label class="w-100">Is Verified</label>
+                    <select name="verified" class="form-control form-control-sm">
+                        <option value="">All</option>
+                        <option value="1" {{ request()->get('verified') === '1' ? 'selected' : '' }}>Verified</option>
+                        <option value="0" {{ request()->get('verified') === '0' ? 'selected' : '' }}>Un-Verified</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mt-4">
+
+
+
+                    <button type="submit" class="btn btn-primary mt-1">Filter</button>
+                    <button id="reset" type="button" class="btn btn-primary mt-1 ml-2 fltr_form_reset">Reset</button>
+                    @if(isset($_GET['reporting']) && $_GET['reporting'] == 'true')
+                    <a type="button" href="#" class="btn btn-primary btn-export fltr_form_export mt-1 ml-2">Export</a>
+                    @endif
+                </div>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-condensed table-striped" id="example2">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>User Details</th>
+                        <th>Active</th>
+                        <th>Gender</th>
+                        <th>Location</th>
+                        <th>Created at</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php $i = $users->perPage() * ($users->currentPage() - 1); ?>
+                    @foreach ($users as $user)
+                    <?php $i++; ?>
+                    <tr>
+                        <td>{{ $i }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <span class="ml-3">
+                                    <a href="#" class="yellow-color">{{$user->first_name}} {{$user->last_name}}</a>
+                                    <div>{{$user->email}}</div>
+                                    <div>+{{$user->dial_code}} {{$user->phone}}</div>
+                                </span>
+
+                            </div>
+                        </td>
+                        <td>
+                            <label class="switch s-icons s-outline  s-outline-warning mt-2 mb-2 mr-2">
+                                <input type="checkbox" class="change_status" data-id="{{ $user->user_id }}" data-url="{{ route('admin.customers.change_status') }}" @if ($user->active) checked @endif>
+                                <span class="slider round"></span>
+                            </label>
+                        </td>
+                        <td>{{ucfirst($user->gender)}}</td>
+                        <td>{{$user->location_name}}</td>
+                        <td>{{web_date_in_timezone($user->created_at,'d-M-Y h:i A')}}</td>
+
+
+                        <td class="text-center">
+                            <div class="dropdown custom-dropdown">
+                                <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink7" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                    <i class="flaticon-dot-three"></i>
+                                </a>
+
+                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuLink7">
+                                    <?php /* <!-- @if(get_user_permission({{$permission_id}},'u')) --> */ ?>
+                                    <a class="dropdown-item" href="{{ route('admin.customers.edit', ['id' => $user->user_id]) }}"><i class="flaticon-pencil-1"></i> Edit</a>
+                                    <!-- <a class="dropdown-item" href="{{ route('admin.wallet.index', ['user_id' => $user->user_id, 'type' => 'admin']) }}"><i class="flaticon-pencil-1"></i> Wallet</a> -->
+                                    <a class="dropdown-item" href="{{ route('admin.package_booking.index', ['user_id' => $user->user_id, 'type' => 'admin']) }}"><i class="flaticon-pencil-1"></i> Package Booking</a>
+                                    <a class="dropdown-item" href="{{ route('admin.yacht_booking.index', ['user_id' => $user->user_id, 'type' => 'admin']) }}"><i class="flaticon-pencil-1"></i> Yatch Booking</a>
+
+                                </div>
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    @endforeach
+                </tbody>
+            </table>
+
+            <div class="mt-4">
+                <span>Total {{ $users->total() }} entries</span>
+                <div class="col-sm-12 col-md-12 pull-right">
+                    <div class="dataTables_paginate paging_simple_numbers" id="example2_paginate">
+                        {!! $users->appends(request()->input())->links('admin.template.pagination') !!}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@stop
+
+@section('script')
+<script src="{{ asset('') }}admin-assets/plugins/table/datatable/datatables.js"></script>
+<script>
+    App.initFormView();
+
+
+    $('body').off('submit', '#fltr_form');
+    $('body').on('submit', '#fltr_form', function(e) {
+      
+        var $form = $(this);
+        var formData = new FormData(this);
+        $(".invalid-feedback").remove();
+        $(".is-invalid").removeClass('is-invalid');
+
+        // if from date is greater than the to date then trigger error and prevent from from submitting
+        if ($form.find('input[name="from_date"]').val() != '' && $form.find('input[name="to_date"]').val() != '') {
+            if (new Date($form.find('input[name="from_date"]').val()) > new Date($form.find('input[name="to_date"]').val())) {
+                $form.find('input[name="from_date"]').addClass('is-invalid');
+                $form.find('input[name="to_date"]').addClass('is-invalid');
+                $form.find('input[name="from_date"]').after('<div class="invalid-feedback">From date should be less than to date</div>');
+
+                // scroll to the error
+                $('html, body').animate({
+                    scrollTop: $form.find('.is-invalid').first().offset().top - 100
+                }, 1000);
+
+                e.preventDefault();
+
+                return false;
+            }
+        }
+
+
+    });
+
+    $('#example2').DataTable({
+        "paging": false,
+        "searching": false,
+        "ordering": false,
+        "info": false,
+        "autoWidth": true,
+        "responsive": true,
+    });
+</script>
+@stop

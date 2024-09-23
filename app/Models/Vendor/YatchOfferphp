@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Models\Vendor;
+
+use Illuminate\Database\Eloquent\Model;
+use App\Models\User;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class YatchOffer extends Model
+{
+    // use SoftDeletes;
+    use SoftDeletes;
+
+    protected $fillable = ['user_id', 'name', 'capacity', 'size', 'rules'];
+
+    public function photos()
+    {
+        return $this->hasMany(YatchPhoto::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function yatch()
+    {
+        return $this->belongsTo(Yatch::class);
+    }
+}
