@@ -6,6 +6,8 @@ use App\Models\CountryModel;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
 use App\Models\HearAboutUs;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+
 
 class VendorUserDetail extends Model
 {
@@ -25,6 +27,7 @@ class VendorUserDetail extends Model
         'account_type',
         'username',
         'family_name',
+        'profile_picture'
     ];
 
     //protected $appends = ['provider_name'];
@@ -50,6 +53,16 @@ class VendorUserDetail extends Model
     public function getLogoUrlAttribute()
     {
         return $this->logo ? get_uploaded_image_url($this->logo, 'vendor_user') : '';
+    }
+
+    /**
+     * Get the user's profile picture.
+     */
+    protected function profilePicture(): Attribute
+    {
+        return Attribute::make(
+            get: fn (string $value) => $value ? get_uploaded_image_url($value, 'vendor_user') : '',
+        );
     }
 
 }

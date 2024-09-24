@@ -77,13 +77,13 @@ class User extends Authenticatable
 
     public function customerUserDetail()
     {
-        return $this->belongsTo(CustomerUserDetail::class);
+        return $this->hasOne(CustomerUserDetail::class);
     }
 
     // vendor_details
     public function vendor_details()
     {
-        return $this->belongsTo(VendorUserDetail::class, 'id', 'user_id');
+        return $this->hasOne(VendorUserDetail::class, 'id', 'user_id');
     }
 
     // yatches
@@ -126,5 +126,5 @@ class User extends Authenticatable
     {
         return DB::table("users")->where("fcm_token",'=',$fcm_token)->update(['fcm_token' => null]);
     }
-  
+
 }

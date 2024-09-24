@@ -152,13 +152,13 @@ Route::namespace('App\Http\Controllers\vendor')->prefix("v1/provider/yachts")->m
     Route::post("/get_overview", "YatchController@get_overview");
     Route::post("/complete_data", "YatchController@complete_data");
     // Change the status
-    Route::post("/change-active", "YatchController@apiChangeYachtStatus"); 
+    Route::post("/change-active", "YatchController@apiChangeYachtStatus");
 
 
     // Rates Api
     Route::prefix("/rates")->name("rates.")->group(function () {
 
-        
+
         // Add update rates
         Route::post("/add-update", [YacthRateController::class, "apiUpdateRates"]);
 
@@ -170,7 +170,7 @@ Route::namespace('App\Http\Controllers\vendor')->prefix("v1/provider/yachts")->m
 
         Route::post("/update_yath_slots", [YacthRateScheduleController::class, "update_yath_slots"]);
         Route::post("/get_yath_slots", [YacthRateScheduleController::class, "get_yath_slots"]);
-        
+
         Route::post("/update_yath_normal_rates", [YacthRateController::class, "update_yath_normal_rates"]);
         Route::post("/add_update_yath_special_rates", [YacthRateController::class, "add_update_yath_special_rates"]);
         Route::post("/add_update_yath_today_rates", [YacthRateController::class, "add_update_yath_today_rates"]);
@@ -268,6 +268,9 @@ Route::namespace('App\Http\Controllers\admin')->prefix("v1")->name("api.v1.")->g
 
         Route::post("/register", "CustomerUsersController@apiRegisterUser");
     });
+    Route::middleware('sanctum.custom_token')->prefix("customer")->name("customer.")->group(function () {
+        Route::post("/update-profile", "CustomerUsersController@apiUpdateProfile")->name('update-profile');
+    });
 
     // Routes prefix with vendor
     Route::prefix("vendor")->name("vendor.")->group(function () {
@@ -302,7 +305,7 @@ Route::namespace("App\Http\Controllers")->prefix('v1')->name("api.v1")->group(fu
     Route::post('/verify_change_phone_number_otp','HomeApiController@verify_change_phone_number_otp');
     Route::post('/get_reviews','HomeApiController@get_reviews');
     Route::post('/get_profile','HomeApiController@get_profile');
-    
+
     //cms
     Route::post('get_page','CMSController@get_page')->name('cms.get_page');
     Route::post('faq','CMSController@faq')->name('cms.faq');

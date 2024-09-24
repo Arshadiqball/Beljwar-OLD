@@ -42,6 +42,21 @@ if (!function_exists('isVendor')) {
         return true;
     }
 }
+if (!function_exists('isCustomer')) {
+    function isCustomer()
+    {
+        $user = Auth::user();
+
+
+        // If not logged in or user_type is not 3 then return error
+        if (!$user || $user->user_type_id != 2) {
+            return false;
+        }
+
+
+        return true;
+    }
+}
 
 
 if (!function_exists('getSettings')) {
@@ -60,7 +75,6 @@ if (!function_exists('getTax')) {
         $settings = getSettings();
 
         return isset($settings['tax']) ? floatval($settings['tax']) : 0.0;
-      
     }
 }
 
@@ -91,9 +105,9 @@ if (!function_exists('nextBookingStatusUpdated')) {
     function nextBookingStatusUpdated($currentBookingStatus)
     {
 
-        
+
         $bookingStatuses = config('global.updatedbooking_statuses');
-       
+
         $currentBookingStatusIndex = array_search($currentBookingStatus, $bookingStatuses);
 
         if ($currentBookingStatusIndex === false) {
@@ -105,7 +119,7 @@ if (!function_exists('nextBookingStatusUpdated')) {
         if ($nextBookingStatusIndex >= count($bookingStatuses)) {
             return false;
         }
-       
+
         return $bookingStatuses[$nextBookingStatusIndex];
 
     }
@@ -1481,7 +1495,7 @@ function paytab_init($data = [])
 
     $url      = "https://secure.paytabs.sa/payment/request";
     //  $post     = array(
-    //          "profile_id"=>(string)config('global.paytab_profile_id'), 
+    //          "profile_id"=>(string)config('global.paytab_profile_id'),
     //          "tran_type"=>"auth",
     //          "tran_class"=>"ecom",
     //          "cart_id"=> $invoice_id,
@@ -2036,7 +2050,7 @@ function get_booking_status_text($status){
         case config('global.order_status_cancelled'):
             $text = 'Cancelled';
             break;
-        
+
         default:
             $text ='';
             break;

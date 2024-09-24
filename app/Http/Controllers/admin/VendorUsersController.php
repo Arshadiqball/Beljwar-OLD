@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers\admin;
 
-use App\Exports\ExcelExporter;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
-use App\Models\CountryModel;
-use App\Models\HearAboutUs;
-use Illuminate\Http\Request;
-use Validator;
-use App\Models\User;
-use App\Models\Vendor\VendorUserDetail;
 use Exception;
-use Illuminate\Database\QueryException;
+use App\Models\User;
+use App\Models\HearAboutUs;
+use App\Models\CountryModel;
+use Illuminate\Http\Request;
+use App\Exports\ExcelExporter;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
+use App\Models\Vendor\VendorUserDetail;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Validator;
 
 class VendorUsersController extends Controller
 {
@@ -64,7 +64,7 @@ class VendorUsersController extends Controller
             $query->whereHas('packageOrders');
         }]);
 
-    
+
 
         // with count vendorYatches.yatchOrders
         $users_db->withCount(['vendorYatches as yatch_orders_count' => function ($query) {
@@ -385,7 +385,7 @@ class VendorUsersController extends Controller
             // if account_type is not company, then validate the date_of_birth field, gender field
             if ($request->account_type != "company") {
                 $validator = Validator::make($request->all(), [
-                    'gender' => 'required',
+                    // 'gender' => 'required',
                     'family_name' => 'required',
                     'nationality' => 'required',
                 ]);
@@ -513,6 +513,7 @@ class VendorUsersController extends Controller
             $emirates_id = null;
             $logo = null;
             $trade_license = null;
+            $profile_picture = null;
 
 
             // If we have the file the upload the emirates_id
@@ -547,6 +548,16 @@ class VendorUsersController extends Controller
                 $trade_license = $request->trade_license;
             }
 
+            // Upload trading license if provided
+            if ($request->file("profile_picture")) {
+                $response = image_upload($request, 'vendor_user', 'profile_picture');
+                if ($response['status']) {
+                    $profile_picture = $response['link'];
+                }
+            } else if ($request->profile_picture) {
+                $profile_picture = $request->profile_picture;
+            }
+
 
             $postData = $request->all();
 
@@ -573,6 +584,15 @@ class VendorUsersController extends Controller
             } else {
                 try {
                     unset($postData['emirates_id']);
+                } catch (\Throwable $th) {
+                }
+            }
+
+            if ($profile_picture) {
+                $postData['profile_picture'] = $profile_picture;
+            } else {
+                try {
+                    unset($postData['profile_picture']);
                 } catch (\Throwable $th) {
                 }
             }
@@ -619,6 +639,12 @@ class VendorUsersController extends Controller
             $vendor_user_details = VendorUserDetail::where('user_id', $user->id)->first();
             if (!$vendor_user_details) {
                 $vendor_user_details = new VendorUserDetail();
+            }
+
+            if($request->id && isset($vendor_user_details->id) && ($request->id == $vendor_user_details->user_id)) {
+                if($request->account_type != $vendor_user_details->account_type) {
+                    return $returnResponse(0, "Account type changing not allowed, you are trying to change an account type of " . $vendor_user_details->account_type . " to " .$request->account_type);
+                }
             }
 
 
@@ -681,6 +707,11 @@ class VendorUsersController extends Controller
             // If trading license if provided
             if ($trade_license) {
                 $vendor_user_details->trade_license = $trade_license;
+            }
+
+            // If profile picture provided
+            if ($profile_picture) {
+                $vendor_user_details->profile_picture = $profile_picture;
             }
 
 
@@ -856,5 +887,5 @@ class VendorUsersController extends Controller
 
         return ExcelExporter::exportToExcel($headings, $rows, $file_name);
     }
-    
+
 }

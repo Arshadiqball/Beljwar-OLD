@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers\admin;
 
+use Exception;
+use App\Models\User;
+use App\Models\TempUser;
+use App\Models\CountryModel;
+use Illuminate\Http\Request;
 use App\Exports\ExcelExporter;
-use App\Http\Controllers\Controller;
 use App\Models\CustomerUserDetail;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
-use Validator;
-use App\Models\User;
-use App\Models\CountryModel;
-use App\Models\TempUser;
-use Exception;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Validator;
 
 class CustomerUsersController extends Controller
 {
@@ -189,7 +189,7 @@ class CustomerUsersController extends Controller
     {
 
 
-        // We Already call the DB::beginTransaction() on the parent function  
+        // We Already call the DB::beginTransaction() on the parent function
 
         try {
 
@@ -256,10 +256,10 @@ class CustomerUsersController extends Controller
                 'first_name' => 'required',
                 'last_name' => 'required',
                 'phone' => 'required',
-                'location_name' => 'required',
-                'location' => 'required',
-                'date_of_birth' => 'required',
-                'gender' => 'required',
+                'location_name' => !$request->id ? 'required' : 'nullable',
+                'location' => !$request->id ? 'required' : 'nullable',
+                // 'date_of_birth' => 'required',
+                // 'gender' => 'required',
             ]);
 
 
@@ -361,6 +361,7 @@ class CustomerUsersController extends Controller
             // If id is not provided then check if the email already exists
             if (!$request->id) {
                 $check_exist = User::where('email', $request->email)->get()->toArray();
+
                 if (!empty($check_exist)) {
                     return response()->error("Email already exists");
                 }
@@ -446,16 +447,32 @@ class CustomerUsersController extends Controller
 
             // Update the customer user details
             $customer_user_details->user_id = $user->id;
-            $customer_user_details->lattitude = $lat;
-            $customer_user_details->longitude = $long;
-            $customer_user_details->location_name = $request->location_name;
-            $customer_user_details->date_of_birth = $request->date_of_birth;
-            $customer_user_details->gender = $request->gender;
+            $customer_user_details->lattitude = $lat ? $lat : ($customer_user_details->lattitude ? $customer_user_details->lattitude : null);
+            $customer_user_details->longitude = $long ? $long : ($customer_user_details->longitude ? $customer_user_details->longitude : null);
+            $customer_user_details->location_name = $request->location_name ? $request->location_name : ($customer_user_details->location_name ? $customer_user_details->location_name : null);
+            $customer_user_details->date_of_birth = $request->date_of_birth ? $request->date_of_birth : ($customer_user_details->date_of_birth ? $customer_user_details->date_of_birth : null);
+            $customer_user_details->gender = $request->gender ? $request->gender : ($customer_user_details->gender ? $customer_user_details->gender : null);
+
+            // Upload trading license if provided
+            $profile_picture = null;
+            if ($request->file("profile_picture")) {
+                $response = image_upload($request, 'customer_user', 'profile_picture');
+                if ($response['status']) {
+                    $profile_picture = $response['link'];
+                }
+            } else if ($request->profile_picture) {
+                $profile_picture = $request->profile_picture;
+            }
 
 
             // if id is not provided then set the is_social from the request
             if (!$request->id) {
                 $customer_user_details->is_social = $request->is_social;
+            }
+
+            if($profile_picture) {
+                $customer_user_details->profile_picture = $profile_picture;
+
             }
 
 
@@ -479,7 +496,7 @@ class CustomerUsersController extends Controller
             $user = User::find($user->id);
 
              // Create a new token for the user if it's not update request
-             $token = $request->id ? "" : $user->createToken('api')->plainTextToken;
+            $token = $request->id ? "" : $user->createToken('api')->plainTextToken;
 
             // get the user data and vendor user details in array
             $data = $user->toArray();
@@ -816,5 +833,21 @@ class CustomerUsersController extends Controller
 
         return ExcelExporter::exportToExcel($headings, $rows, $file_name);
     }
-   
+
+    public function apiUpdateProfile(Request $request)
+    {
+
+        // If not vendor
+        if (!isCustomer()) {
+            return response()->unauthorized();
+        }
+
+        // We are here it means the user is vendor so set the Request id to the user id
+        $request->id = Auth::user()->id;
+
+        // The registerUser function will handle the validation and the update profile
+        return $this->registerUser($request);
+
+    }
+
 }

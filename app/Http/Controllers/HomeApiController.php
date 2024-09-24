@@ -43,7 +43,7 @@ class HomeApiController extends Controller
     //
     public function getUser($request){
          $request->headers->set('Authorization', 'Bearer ' . $request->access_token);
-            
+
             // Authenticate the user using Sanctum
             $user = Auth::guard('sanctum')->user();
 
@@ -64,7 +64,7 @@ class HomeApiController extends Controller
         $o_data['package_categories'] = convert_all_elements_to_string($package_categories->toArray());
         $offers = YachtOffer::where(['status'=>1])->limit(5)->get();
         $o_data['offers'] = convert_all_elements_to_string($offers->toArray());
-    
+
         $special_yatchs = Yatch::with(['photos:id,yatch_id,filename','user.vendorUserDetail'])->whereHas('normal_rates')->where(['active'=>1,'show_in_special_yatches'=>1])->inRandomOrder()->limit(10)->get();
         $o_data['special_yatchs'] = convert_all_elements_to_string($special_yatchs->toArray());
         $random_yatchs = Yatch::with(['photos:id,yatch_id,filename','user.vendorUserDetail'])->whereHas('normal_rates')->where(['active'=>1])->inRandomOrder()->limit(10)->get();
@@ -75,7 +75,7 @@ class HomeApiController extends Controller
                 $q->select(['id','name','email','dial_code','phone']);
             },'user.vendorUserDetail',
             'images','facilities'])
-            ->whereColumn('offer_price', '<', 'price') 
+            ->whereColumn('offer_price', '<', 'price')
             ->where(['active'=>1])->select(['*'])->take(10)->get();
         $o_data['packages'] = convert_all_elements_to_string($packages->toArray());
         return response()->json(['status'=>(string)$status,'message'=>$message,'oData'=>(object)$o_data,'errors'=>(object)$errors]);
@@ -90,7 +90,7 @@ class HomeApiController extends Controller
         $page  = $request->page??1;
         $limit = $request->limit??10;
         $offset = ($page - 1) * $limit;
-        
+
 
         $offers = YachtOffer::where(['status'=>1])->take($limit)->skip($offset)->get();
         if($offers->count() > 0){
@@ -99,7 +99,7 @@ class HomeApiController extends Controller
         }else{
             $message = "no data to  list";
         }
-        
+
         return response()->json(['status'=>(string)$status,'message'=>$message,'oData'=>(object)$o_data,'errors'=>(object)$errors]);
     }
 
@@ -163,8 +163,8 @@ class HomeApiController extends Controller
                 }else{
                     $q->whereIn('id',YachTimeSchedules::where('slot','>=',$time)->select('yatch_id'));
                 }
-                
-                
+
+
             });
         }
         if($capacity !=''){
@@ -205,25 +205,25 @@ class HomeApiController extends Controller
                 break;
             case 'rating_high_to_low':
                 $list = $list->orderBy('avg_rating','desc');
-                break; 
+                break;
             case 'distance_low_to_high':
                 $list = $list->orderBy('distance','asc');
                 break;
             case 'distance_high_to_low':
                 $list = $list->orderBy('distance','desc');
-                break; 
+                break;
             case 'capacity_low_to_high':
                 $list = $list->orderBy('capacity','asc');
                 break;
             case 'capacity_high_to_low':
                 $list = $list->orderBy('capacity','desc');
-                break; 
+                break;
             case 'price_low_to_high':
                 $list = $list->orderBy('price','asc');
                 break;
             case 'price_high_to_low':
                 $list = $list->orderBy('price','desc');
-                break; 
+                break;
             default:
                 $list = $list->orderBy('id','desc');
                 break;
@@ -237,8 +237,8 @@ class HomeApiController extends Controller
         }else{
             $message = "no data to list";
         }
-        
-        
+
+
         return response()->json(['status'=>(string)$status,'message'=>$message,'oData'=>(object)$o_data,'errors'=>(object)$errors]);
     }
 
@@ -298,8 +298,8 @@ class HomeApiController extends Controller
                 }else{
                     $q->whereIn('id',YachTimeSchedules::where('slot','>=',$time)->select('yatch_id'));
                 }
-                
-                
+
+
             });
         }
         if($capacity !=''){
@@ -332,7 +332,7 @@ class HomeApiController extends Controller
         if($yatch_id){
             $list= $list->where(['yatch_id'=>$yatch_id]);
         }
-        
+
         //price_low_to_high,price_high_to_low,rating_low_to_high,rating_hight_to_low,distance_low_to_high,distance_high_to_low,capacity_low_to_high,capacity_high_to_low
         switch ($sort) {
             case 'rating_low_to_high':
@@ -340,25 +340,25 @@ class HomeApiController extends Controller
                 break;
             case 'rating_high_to_low':
                 $list = $list->orderBy('avg_rating','desc');
-                break; 
+                break;
             case 'distance_low_to_high':
                 $list = $list->orderBy('distance','asc');
                 break;
             case 'distance_high_to_low':
                 $list = $list->orderBy('distance','desc');
-                break; 
+                break;
             case 'capacity_low_to_high':
                 $list = $list->orderBy('capacity','asc');
                 break;
             case 'capacity_high_to_low':
                 $list = $list->orderBy('capacity','desc');
-                break; 
+                break;
             case 'price_low_to_high':
                 $list = $list->orderBy('price','asc');
                 break;
             case 'price_high_to_low':
                 $list = $list->orderBy('price','desc');
-                break; 
+                break;
             default:
                 $list = $list->orderBy('id','desc');
                 break;
@@ -372,8 +372,8 @@ class HomeApiController extends Controller
         }else{
             $message = "no data to list";
         }
-        
-        
+
+
         return response()->json(['status'=>(string)$status,'message'=>$message,'oData'=>(object)$o_data,'errors'=>(object)$errors]);
     }
 
@@ -418,7 +418,7 @@ class HomeApiController extends Controller
                 $status = "1";
                 $message = "Added to wishlist";
             }
-            
+
         }
         return response()->json([
             'status' => (string)$status,
@@ -499,7 +499,7 @@ class HomeApiController extends Controller
             $facilities = explode(",",$facilities);
         }
         $sort = $request->sort??'';
-        
+
 
         $user_id= $this->getUser($request);
         $list= Yatch::with([
@@ -556,7 +556,7 @@ class HomeApiController extends Controller
                 ->orWhereRaw("location ilike ?", ['%' . $search_text . '%']);
             });
         }
-        
+
         $list= $list->addSelect(['is_wishlisted'=>WishList::selectRaw("count(id)")->where(['user_id'=>$user_id])->whereColumn('yatch_id','yatches.id')]);
         //price_low_to_high,price_high_to_low,rating_low_to_high,rating_hight_to_low,distance_low_to_high,distance_high_to_low,capacity_low_to_high,capacity_high_to_low
         switch ($sort) {
@@ -565,19 +565,19 @@ class HomeApiController extends Controller
                 break;
             case 'rating_high_to_low':
                 $list = $list->orderBy('avg_rating','desc');
-                break; 
+                break;
             case 'distance_low_to_high':
                 $list = $list->orderBy('distance','asc');
                 break;
             case 'distance_high_to_low':
                 $list = $list->orderBy('distance','desc');
-                break; 
+                break;
             case 'capacity_low_to_high':
                 $list = $list->orderBy('capacity','asc');
                 break;
             case 'capacity_high_to_low':
                 $list = $list->orderBy('capacity','desc');
-                break; 
+                break;
             default:
                 $list = $list->orderBy('id','desc');
                 break;
@@ -604,8 +604,8 @@ class HomeApiController extends Controller
         }else{
             $message = "no data to list";
         }
-        
-        
+
+
         return response()->json(['status'=>(string)$status,'message'=>$message,'oData'=>(object)$o_data,'errors'=>(object)$errors]);
     }
 
@@ -632,7 +632,7 @@ class HomeApiController extends Controller
             $facilities = explode(",",$facilities);
         }
         $sort = $request->sort??'';
-        
+
 
         $user_id= $this->getUser($request);
         $list= Yatch::whereHas('normal_rates')->where(['active'=>1])->select(['yatches.id','yatches.name']);
@@ -682,8 +682,8 @@ class HomeApiController extends Controller
                 ->orWhereRaw("location ilike ?", ['%' . $search_text . '%']);
             });
         }
-        
-        
+
+
         //price_low_to_high,price_high_to_low,rating_low_to_high,rating_hight_to_low,distance_low_to_high,distance_high_to_low,capacity_low_to_high,capacity_high_to_low
         switch ($sort) {
             case 'rating_low_to_high':
@@ -691,19 +691,19 @@ class HomeApiController extends Controller
                 break;
             case 'rating_high_to_low':
                 $list = $list->orderBy('avg_rating','desc');
-                break; 
+                break;
             case 'distance_low_to_high':
                 $list = $list->orderBy('distance','asc');
                 break;
             case 'distance_high_to_low':
                 $list = $list->orderBy('distance','desc');
-                break; 
+                break;
             case 'capacity_low_to_high':
                 $list = $list->orderBy('capacity','asc');
                 break;
             case 'capacity_high_to_low':
                 $list = $list->orderBy('capacity','desc');
-                break; 
+                break;
             default:
                 $list = $list->orderBy('id','desc');
                 break;
@@ -714,13 +714,13 @@ class HomeApiController extends Controller
         if($list->count() > 0){
             $status = "1";
             $message = "data fetched successfully";
-            
+
             $o_data['list'] = convert_all_elements_to_string($list->toArray());
         }else{
             $message = "no data to list";
         }
-        
-        
+
+
         return response()->json(['status'=>(string)$status,'message'=>$message,'oData'=>(object)$o_data,'errors'=>(object)$errors]);
     }
 
@@ -776,17 +776,17 @@ class HomeApiController extends Controller
                 }else{
                     $list=$list->selectRaw("'' as distance");
                 }
-                
+
                 $list= $list->addSelect(['is_wishlisted'=>WishList::selectRaw("count(id)")->where(['user_id'=>$user_id])->whereColumn('package_id','vendor_packages.id')]);
 
                 $list= $list->orderBy('id','desc')->take(5)->get();
-                
-                
+
+
                 $o_data['you_may_alos_like'] = convert_all_elements_to_string($list->toArray());
             }else{
                 $message = "invalid package id";
             }
-            
+
         }
         return response()->json([
             'status' => (string)$status,
@@ -820,8 +820,8 @@ class HomeApiController extends Controller
                 },'user.vendorUserDetail',
                 'photos','facilities',
                 'normal_rates'])->whereHas('normal_rates')->where(['active'=>1])->select(['*']);
-            
-            
+
+
             $data= $data->addSelect(['is_wishlisted'=>WishList::selectRaw("count(id)")->where(['user_id'=>$user_id])->whereColumn('yatch_id','yatches.id')]);
 
             $data= $data->where('id',$yatch_id);
@@ -840,7 +840,7 @@ class HomeApiController extends Controller
                     $counter++;
                 }
 
-                
+
                 $status = "1";
                 $message = "data fetched successfully";
                 $o_data = convert_all_elements_to_string($data->first()->toArray());
@@ -849,11 +849,11 @@ class HomeApiController extends Controller
                     $o_data['rate_data'] = convert_all_elements_to_string($rate);
                 }
                 //$o_data['test'] = $result;
-                
+
             }else{
                 $message = "invalid yatch id";
             }
-            
+
         }
         return response()->json([
             'status' => (string)$status,
@@ -918,7 +918,7 @@ class HomeApiController extends Controller
             $message = "Kindly fill all the required fields";
             $errors = $validator->messages();
         } else {
-            
+
             $tax_data = Setting::where(['meta_key'=>'tax'])->get()->first();
             $tax_percentage = $tax_data->meta_value;
             $user_id= $this->getUser($request);
@@ -938,7 +938,7 @@ class HomeApiController extends Controller
             $coupon_data = [];
             if($coupon_code !=''){
                 $check_coupon = Coupons::where(['coupon_code'=>$coupon_code,'coupon_status'=>1])->whereDate('coupon_end_date','>=',date('Y-m-d'))->whereDate('coupon_start_date','<=',date('Y-m-d'))->get();
-                
+
                 if($check_coupon->count() == 0){
                     $status = "4";
                     $o_data['coupon_message'] = "invalid coupon code provided";
@@ -956,13 +956,13 @@ class HomeApiController extends Controller
             if($package_id > 0){
                 $pacakge_data = VendorPackage::with(['images:id,vendor_package_id,filename', 'facilities','ad_ons','ad_ons.addon'])
                                     ->orderBy('created_at', 'desc')
-                                    
+
                                     ->where(['id'=>$package_id])
                                     ->select(['id','name','user_id','price','offer_price','yatch_id','location','lattitude','longitude','duration'])
                                     ->get()
                                     ->map(function($item) use($addons, &$addon_prices){
                                         $item->capacity="";
-                                        
+
                                         $item->type = 'package';
                                         $item->package_id = (string)$item->id;
                                         $item->photos = [];
@@ -971,12 +971,12 @@ class HomeApiController extends Controller
                                             if(isset($addons[$adv->addon_id]) && $addons[$adv->addon_id] > 0){
                                                 $addon_prices+= ($addons[$adv->addon_id] * $adv->addon->price);
                                             }
-                                            
+
                                         }
-                                        
+
                                         return $item;
                                     });
-                                
+
                 if($pacakge_data->count() > 0){
                     $package_slot_to = date('H:i', strtotime('+'.$pacakge_data->first()->duration.' hours', strtotime($slot_from)));
                     $o_data['package_data'] = convert_all_elements_to_string($pacakge_data->first()->toArray());
@@ -988,27 +988,27 @@ class HomeApiController extends Controller
                             $prd_list= PackageProduct::with(['product'])->wherehas('product')->join('products','products.id','=','package_products.product_id')->where(['package_id'=>$package_id,'category_id'=>$v->id])->select(['package_products.*'])->get();
                             foreach($prd_list as $pk=>$pv){
                                 $prd_list[$pk]->quantity_updated = (string)($extra_products[$pv->product_id]??"0");
-                            
+
                                 if($pv->included == 0){
                                     if(isset($extra_products[$pv->product_id]) && $extra_products[$pv->product_id] > 0){
-                                        
+
                                         $extra_product_prices+= ($extra_products[$pv->product_id] * $pv->product->price);
                                     }
                                 }
                             }
-                            
+
                             $categories[$k]->product_list = $prd_list->toArray();
-                            
+
                         }
                         $o_data['package_data']['categories'] = convert_all_elements_to_string($categories->toArray());
                     }
-                    
+
                 }
-                
+
             }
             $yatch_data = Yatch::with(['photos:id,yatch_id,filename'])
                             ->where('active', 1)
-                            
+
                             ->where(['id'=>$yatch_id])
                             ->orderBy('created_at', 'desc')
                             ->select(['*'])
@@ -1072,11 +1072,11 @@ class HomeApiController extends Controller
                         }
 
                         $times = $this->calculatePhaseHours($package_slot_to,$slot_to,$morning_slot_start,$morning_slot_end,$afternonn_slot_from,$afternonn_slot_end,$evening_slot_start,$evening_slot_end);
-                        
+
                         $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
                         $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
                         $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
-                        
+
                         // $o_data['morning_rate'] = $morning_rate;
                         // $o_data['afternoon_rate'] = $afternoon_rate;
                         // $o_data['evening_rate'] = $evening_rate;
@@ -1084,14 +1084,14 @@ class HomeApiController extends Controller
                         $package_exttra_hour_price = $morning_rate + $afternoon_rate + $evening_rate;
                         $sub_total = $sub_total + $package_exttra_hour_price;
                         // $tax = ($sub_total * $tax_percentage) /  100;
-                        // $grand_total = $sub_total + $tax; 
-                        
+                        // $grand_total = $sub_total + $tax;
+
                     }
                 }
-                
-                
+
+
             }else{
-                
+
                 $yatch_details = $yatch_data->first();
                 $rate = [];
                 if($yatch_details->is_today_overrided == 1){
@@ -1135,23 +1135,23 @@ class HomeApiController extends Controller
                         }
 
                         $times = $this->calculatePhaseHours($slot_from,$slot_to,$morning_slot_start,$morning_slot_end,$afternonn_slot_from,$afternonn_slot_end,$evening_slot_start,$evening_slot_end);
-                        
+
                         $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
                         $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
                         $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
-                        
+
                         // $o_data['morning_rate'] = $morning_rate;
                         // $o_data['afternoon_rate'] = $afternoon_rate;
                         // $o_data['evening_rate'] = $evening_rate;
                         // $o_data['times'] = $times;
                         $sub_total = $morning_rate + $afternoon_rate + $evening_rate;
                         // $tax = ($sub_total * $tax_percentage) /  100;
-                        // $grand_total = $sub_total + $tax; 
-                        
+                        // $grand_total = $sub_total + $tax;
+
                     }
                 }
-                
-                
+
+
             }
 
             $amount_total = $sub_total + $addon_prices + $extra_product_prices;
@@ -1172,7 +1172,7 @@ class HomeApiController extends Controller
             }
 
             $tax = ( ($amount_total - $discount) * $tax_percentage) /  100;
-            $grand_total = $amount_total + $tax - $discount; 
+            $grand_total = $amount_total + $tax - $discount;
             if(!empty($coupon_data)){
                 $ret = $this->processCouponData($coupon_data,($amount_total - $discount),$user_id,$request);
                 if($ret['status'] == 1){
@@ -1180,12 +1180,12 @@ class HomeApiController extends Controller
                     $o_data['coupon_message'] = "coupon applied successfully";
                     $coupon_discount = $ret['coupon_discount'];
                     $tax = ( ($amount_total - $discount - $coupon_discount) * $tax_percentage) /  100;
-                    $grand_total = $amount_total + $tax - $discount - $coupon_discount; 
+                    $grand_total = $amount_total + $tax - $discount - $coupon_discount;
                 }else{
                     $o_data['coupon_message'] = $ret['coupon_message'];
                 }
             }
-            
+
             $o_data['sub_total'] = (string)$sub_total;
             $o_data['amount_total'] = (string)$amount_total;
             $o_data['addon_prices'] = (string)$addon_prices;
@@ -1354,7 +1354,7 @@ class HomeApiController extends Controller
                 return $yatch_data->is_friday_available??0;
             case 'sat':
                 return $yatch_data->is_saturday_available??0;
-            
+
             default:
                 return 0;
         }
@@ -1417,7 +1417,7 @@ class HomeApiController extends Controller
 
                     $day_result[] = $res;
                     }
-                    
+
                 }
                 $o_data['list'] = convert_all_elements_to_string($day_result);
                 $status = "1";
@@ -1496,7 +1496,7 @@ class HomeApiController extends Controller
                         $day_result[] = $res;
                         }
                     }
-                    
+
                 }
                 $o_data['list'] = convert_all_elements_to_string($day_result);
                 $status = "1";
@@ -1581,7 +1581,7 @@ class HomeApiController extends Controller
             $message = "Kindly fill all the required fields";
             $errors = $validator->messages();
         } else {
-            
+
             $tax_data = Setting::where(['meta_key'=>'tax'])->get()->first();
             $tax_percentage = $tax_data->meta_value;
             $user_id= $this->getUser($request);
@@ -1611,7 +1611,7 @@ class HomeApiController extends Controller
             $coupon_data = [];
             if($coupon_code !=''){
                 $check_coupon = Coupons::where(['coupon_code'=>$coupon_code,'coupon_status'=>1])->whereDate('coupon_end_date','>=',date('Y-m-d'))->whereDate('coupon_start_date','<=',date('Y-m-d'))->get();
-                
+
                 if($check_coupon->count() == 0){
                     $status = "4";
                     $o_data['coupon_message'] = "invalid coupon code provided";
@@ -1629,13 +1629,13 @@ class HomeApiController extends Controller
             if($package_id > 0){
                 $pacakge_data = VendorPackage::with(['images:id,vendor_package_id,filename', 'facilities','ad_ons','ad_ons.addon'])
                                     ->orderBy('created_at', 'desc')
-                                    
+
                                     ->where(['id'=>$package_id])
                                     ->select(['id','name','user_id','price','offer_price','yatch_id','location','lattitude','longitude','duration'])
                                     ->get()
                                     ->map(function($item) use($addons, &$addon_prices){
                                         $item->capacity="";
-                                        
+
                                         $item->type = 'package';
                                         $item->package_id = (string)$item->id;
                                         $item->photos = [];
@@ -1644,12 +1644,12 @@ class HomeApiController extends Controller
                                             if(isset($addons[$adv->addon_id]) && $addons[$adv->addon_id] > 0){
                                                 $addon_prices+= ($addons[$adv->addon_id] * $adv->addon->price);
                                             }
-                                            
+
                                         }
-                                        
+
                                         return $item;
                                     });
-                                
+
                 if($pacakge_data->count() > 0){
                     $package_slot_to = date('H:i', strtotime('+'.$pacakge_data->first()->duration.' hours', strtotime($slot_from)));
                     $o_data['package_data'] = convert_all_elements_to_string($pacakge_data->first()->toArray());
@@ -1661,26 +1661,26 @@ class HomeApiController extends Controller
                             $prd_list= PackageProduct::with(['product'])->wherehas('product')->join('products','products.id','=','package_products.product_id')->where(['package_id'=>$package_id,'category_id'=>$v->id])->select(['package_products.*'])->get();
                             foreach($prd_list as $pk=>$pv){
                                 $prd_list[$pk]->quantity_updated = (string)($extra_products[$pv->product_id]??"0");
-                            
+
                                 if($pv->included == 0){
                                     if(isset($extra_products[$pv->product_id]) && $extra_products[$pv->product_id] > 0){
                                         $extra_product_prices+= ($extra_products[$pv->product_id] * $pv->product->price);
                                     }
                                 }
                             }
-                            
+
                             $categories[$k]->product_list = $prd_list->toArray();
-                            
+
                         }
                         $o_data['package_data']['categories'] = convert_all_elements_to_string($categories->toArray());
                     }
-                    
+
                 }
-                
+
             }
             $yatch_data = Yatch::with(['photos:id,yatch_id,filename'])
                             ->where('active', 1)
-                            
+
                             ->where(['id'=>$yatch_id])
                             ->orderBy('created_at', 'desc')
                             ->select(['*'])
@@ -1700,7 +1700,7 @@ class HomeApiController extends Controller
             if($package_id > 0){
                 $pacakge_data = $pacakge_data->first();
                 $sub_total = $pacakge_data->offer_price;
-                
+
                 $yatch_details = $yatch_data->first();
                 $rate = [];
                 if($yatch_details->is_today_overrided == 1){
@@ -1744,11 +1744,11 @@ class HomeApiController extends Controller
                         }
 
                         $times = $this->calculatePhaseHours($package_slot_to,$slot_to,$morning_slot_start,$morning_slot_end,$afternonn_slot_from,$afternonn_slot_end,$evening_slot_start,$evening_slot_end);
-                        
+
                         $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
                         $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
                         $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
-                        
+
                         // $o_data['morning_rate'] = $morning_rate;
                         // $o_data['afternoon_rate'] = $afternoon_rate;
                         // $o_data['evening_rate'] = $evening_rate;
@@ -1756,13 +1756,13 @@ class HomeApiController extends Controller
                         $package_exttra_hour_price = $morning_rate + $afternoon_rate + $evening_rate;
                         $sub_total = $sub_total + $package_exttra_hour_price;
                         // $tax = ($sub_total * $tax_percentage) /  100;
-                        // $grand_total = $sub_total + $tax; 
-                        
+                        // $grand_total = $sub_total + $tax;
+
                     }
                 }
-                
+
             }else{
-                
+
                 $yatch_details = $yatch_data->first();
                 $rate = [];
                 if($yatch_details->is_today_overrided == 1){
@@ -1806,19 +1806,19 @@ class HomeApiController extends Controller
                         }
 
                         $times = $this->calculatePhaseHours($slot_from,$slot_to,$morning_slot_start,$morning_slot_end,$afternonn_slot_from,$afternonn_slot_end,$evening_slot_start,$evening_slot_end);
-                        
+
                         $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
                         $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
                         $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
-                        
-                    
+
+
                         $sub_total = $morning_rate + $afternoon_rate + $evening_rate;
-                        
-                        
+
+
                     }
                 }
-                
-                
+
+
             }
 
             $amount_total = $sub_total + $addon_prices + $extra_product_prices;
@@ -1839,7 +1839,7 @@ class HomeApiController extends Controller
             }
 
             $tax = ( ($amount_total - $discount) * $tax_percentage) /  100;
-            $grand_total = $amount_total + $tax - $discount; 
+            $grand_total = $amount_total + $tax - $discount;
             if(!empty($coupon_data)){
                 $ret = $this->processCouponData($coupon_data,($amount_total - $discount),$user_id,$request);
                 if($ret['status'] == 1){
@@ -1847,12 +1847,12 @@ class HomeApiController extends Controller
                     $o_data['coupon_message'] = "coupon applied successfully";
                     $coupon_discount = $ret['coupon_discount'];
                     $tax = ( ($amount_total - $discount - $coupon_discount) * $tax_percentage) /  100;
-                    $grand_total = $amount_total + $tax - $discount - $coupon_discount; 
+                    $grand_total = $amount_total + $tax - $discount - $coupon_discount;
                 }else{
                     $o_data['coupon_message'] = $ret['coupon_message'];
                 }
             }
-            
+
             $o_data['sub_total'] = (string)$sub_total;
             $o_data['amount_total'] = (string)$amount_total;
             $o_data['addon_prices'] = (string)$addon_prices;
@@ -1990,7 +1990,7 @@ class HomeApiController extends Controller
             ],
         ]);
 
-        
+
 
         $payment_ref = $checkout_session->client_secret;
 
@@ -2015,8 +2015,8 @@ class HomeApiController extends Controller
             $message = "Kindly fill all the required fields";
             $errors = $validator->messages();
         } else {
-            
-            
+
+
             $user_id= $this->getUser($request);
             if($user_id ==0){
                 return response()->json([
@@ -2081,7 +2081,7 @@ class HomeApiController extends Controller
                     $booking->created_at = gmdate('Y-m-d H:i:s');
                     $booking->updated_at = gmdate('Y-m-d H:i:s');
                     $booking->save();
-                    
+
                     $category_text = TempCategoryTexts::where(['booking_id'=>$temp_data->id])->get();
                     foreach($category_text as  $v){
                         $ct = new CategoryTexts();
@@ -2145,8 +2145,8 @@ class HomeApiController extends Controller
                 $status = "0";
                 $message = "invalid booking id";
             }
-            
-            
+
+
         }
         return response()->json([
             'status' => (string)$status,
@@ -2191,7 +2191,7 @@ class HomeApiController extends Controller
             }
 
             $list=$list->orderBy('id','desc')->take($limit)->skip($offset)->get()->map(function($item){
-                
+
                 $item->booking_status_text =  get_booking_status_text($item->booking_status);
                 return $item;
             });
@@ -2295,7 +2295,7 @@ class HomeApiController extends Controller
                     $package->avg_rating=$avg_rating;
                     $package->rated_count = $count;
                     $package->save();
-                     
+
                 }else{
                     $avg_rating= Bookings::where(['package_id'=>0,'yatch_id'=>$booking->yatch_id])->avg('rating');
                     $count = Bookings::where(['package_id'=>0,'yatch_id'=>$booking->yatch_id])->count();
@@ -2324,7 +2324,7 @@ class HomeApiController extends Controller
         $errors = [];
         $o_data['list'] =[];
         $validator = Validator::make($request->all(), [
-            
+
             'package_id' => 'required',
             'yatch_id'=>'required'
         ]);
@@ -2557,22 +2557,18 @@ class HomeApiController extends Controller
                 return response()->json(['status' => $status, 'message' => $message, 'errors' => (object)$errors, 'oData' => (object)$o_data],401);
             }
             $status = "1";
-             $user = User::with(['vendorUserDetail','customerUserDetail'])->find($user_id);
+            $user = User::with(['vendorUserDetail','customerUserDetail'])->find($user_id);
+
             $data = $user->toArray();
-            
+
 
             $o_data = convert_all_elements_to_string($data);
-            if(empty($o_data['vendor_user_detail'])){
-                $o_data['vendor_user_detail'] = (object)[];
-            }
-            if(empty($o_data['customer_user_detail'])){
-                $o_data['customer_user_detail'] = (object)[];
-            }
             if($o_data['user_type_id'] == 2){
                 $o_data['more_info'] = $o_data['customer_user_detail'];
-            }else{
+            } else {
                 $o_data['more_info'] = $o_data['vendor_user_detail'];
             }
+            unset($o_data['vendor_user_detail'], $o_data['customer_user_detail']);
         }
         return response()->json(['status' => $status, 'message' => $message, 'errors' => (object)$errors, 'oData' => (object)$o_data]);
     }
