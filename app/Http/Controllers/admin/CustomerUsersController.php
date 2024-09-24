@@ -299,7 +299,7 @@ class CustomerUsersController extends Controller
 
 
             // If password is provided then validate the password with confirm password
-            if ($request->password) {
+            if (!$request->id && $request->password) {
 
                 // Validate the password with the confirm password
                 if ((string)$request->password != (string)$request->confirm_password) {
@@ -352,7 +352,7 @@ class CustomerUsersController extends Controller
 
 
             // If the is_social is 1 then generate uid password and set the password
-            if ($request->is_social == 1 && !property_exists($user, 'password')) {
+            if (!$request->id && $request->is_social == 1 && !property_exists($user, 'password')) {
                 $randomString = bin2hex(random_bytes(8));
                 $user->password = bcrypt($randomString);
             }
@@ -417,7 +417,7 @@ class CustomerUsersController extends Controller
 
 
             // if password is provided then set the password
-            if ($request->password) {
+            if (!$request->id && $request->password) {
                 $user->password = bcrypt($request->password);
             }
 
