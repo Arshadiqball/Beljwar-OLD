@@ -21,7 +21,7 @@ class CustomerUserDetail extends Model
     protected function profilePicture(): Attribute
     {
         return Attribute::make(
-            get: fn (string $value) => $value ? get_uploaded_image_url($value, 'customer_user') : '',
+            get: fn (?string $value) => $value ? get_uploaded_image_url($value, 'customer_user') : '',
         );
     }
 
