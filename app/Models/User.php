@@ -83,7 +83,7 @@ class User extends Authenticatable
     // vendor_details
     public function vendor_details()
     {
-        return $this->hasOne(VendorUserDetail::class, 'id', 'user_id');
+        return $this->hasOne(VendorUserDetail::class);
     }
 
     // yatches
