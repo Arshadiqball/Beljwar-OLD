@@ -796,8 +796,11 @@ class PackageBookingController extends Controller
         if ($order) {
             $order->booking_status = $request->status;
             $order->save();
-            exec("php " . base_path() . "/artisan app:send-booking-notification " . $order->id . " > /dev/null 2>&1 & ");
-            exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $order->id . " > /dev/null 2>&1 & ");
+
+            send_booking_email($order->id);
+
+            // exec("php " . base_path() . "/artisan app:send-booking-notification " . $order->id . " > /dev/null 2>&1 & ");
+            // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $order->id . " > /dev/null 2>&1 & ");
             return $returnResponse("1", "Status updated successfully!", []);
         } else {
             return $returnResponse("0", "Order not found!", []);

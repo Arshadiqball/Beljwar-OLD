@@ -1998,6 +1998,7 @@ class HomeApiController extends Controller
     }
 
     public function complete_booking(REQUEST $request){
+        
         $status = "0";
         $message = "";
         $o_data = [];
@@ -2138,8 +2139,14 @@ class HomeApiController extends Controller
                     $message = "Booking completed successfully";
                     $o_data['invoice_id'] = (string)$booking->booking_id;
 
-                    exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
-                    exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
+                    $mailbody =  view("emails.booking-yatch",compact('booking', 'user'));
+                    send_email($user->email,'New Booking',$mailbody);
+                    
+                    $mailbody =  view("emails.booking-yatch-provider",compact('booking', 'user'));
+                    send_email($user->email,'New Booking',$mailbody);
+                    
+                    // exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
+                    // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
                 }
             }else{
                 $status = "0";
@@ -2404,8 +2411,18 @@ class HomeApiController extends Controller
                 $item->save();
                 $status = "1";
                 $message = "booking cancelled successfully";
-                exec("php " . base_path() . "/artisan app:send-booking-notification " . $item->id . " > /dev/null 2>&1 & ");
-                exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $item->id . " > /dev/null 2>&1 & ");
+
+                $booking = $item;
+                $user = User::find($user_id);
+                
+                $mailbody =  view("emails.cancel-booking-yatch",compact('booking', 'user'));
+                send_email($user->email,'Cancel Booking',$mailbody);
+                
+                $mailbody =  view("emails.cancel-booking-yatch-provider",compact('booking', 'user'));
+                send_email($user->email,'Cancel Booking',$mailbody);
+
+                // exec("php " . base_path() . "/artisan app:send-booking-notification " . $item->id . " > /dev/null 2>&1 & ");
+                // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $item->id . " > /dev/null 2>&1 & ");
             }else{
                 $message = "invalid booking id";
             }

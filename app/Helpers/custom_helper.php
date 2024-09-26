@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
+use App\Models\Bookings;
+use Illuminate\Support\Facades\Mail;
 
 if (!function_exists('isAdmin')) {
     function isAdmin()
@@ -438,6 +440,140 @@ function url_title($str, $separator = '-', $lowercase = FALSE)
     }
 
     return trim($str, $separator);
+}
+
+function send_booking_email_provider($id)
+{
+    $booking = Bookings::with(['provider'])->where(['id'=>$id])->get();
+    if($booking->count() > 0){
+        $booking = $booking->first();
+        
+            $notification_id = time();
+            $ntype= '';
+            if($booking->booking_status == config('global.order_status_pending')){
+                $ntype = 'pending_booking_provider';
+                $title = "New Booking";
+                $description = "You have new booking";
+            }
+
+            if($booking->booking_status == config('global.order_status_accepted')){
+                $ntype = 'booking_accepted_provider';
+                $title = "Booking Accepted";
+                $description = "Your booking #".$booking->booking_id." has been accepted";
+            }
+            if($booking->booking_status == config('global.order_completed')){
+                $ntype = 'booking_completed_provider';
+                $title = "Booking Completed";
+                $description = "Your booking #".$booking->booking_id." has been completed";
+            }
+
+            if($booking->booking_status == config('global.order_status_cancelled')){
+                $ntype = 'booking_cancelled_provider';
+                $title = "Booking Cancelled";
+                $description = "Your booking #".$booking->booking_id." has been cancelled";
+            }
+
+            if($booking->booking_type=='yatch'){
+                sendYatchEmailProvider($booking);
+
+            }
+            elseif($booking->booking_type=='pacakge'){
+                sendPackageEmailProvider($booking);
+            }
+    }
+}
+
+function send_booking_email($id)
+{
+    $booking = Bookings::with(['customer'])->where(['id'=>$id])->get();
+    if($booking->count() > 0){
+        $booking = $booking->first();
+        if(!empty($booking->customer)){
+            $notification_id = time();
+            $ntype= '';
+            if($booking->booking_status == config('global.order_status_pending')){
+                $ntype = 'pending_booking';
+                $title = "New Booking";
+                $description = "You have succssfully placed the booking";
+            }
+
+            if($booking->booking_status == config('global.order_status_accepted')){
+                $ntype = 'booking_accepted';
+                $title = "Booking Accepted";
+                $description = "Your booking #".$booking->booking_id." has been accepted";
+            }
+            if($booking->booking_status == config('global.order_completed')){
+                $ntype = 'booking_completed';
+                $title = "Booking Completed";
+                $description = "Your booking #".$booking->booking_id." has been completed";
+            }
+
+            if($booking->booking_status == config('global.order_status_cancelled')){
+                $ntype = 'booking_cancelled';
+                $title = "Booking Cancelled";
+                $description = "Your booking #".$booking->booking_id." has been cancelled";
+            }
+
+            if($booking->booking_type=='yatch'){
+                sendYatchEmail($booking);
+
+            }
+            elseif($booking->booking_type=='pacakge'){
+                sendPackageEmail($booking);
+            }
+
+
+        }else{
+            echo "no user data";
+        }
+    }
+}
+
+function sendYatchEmailProvider($booking)
+{
+
+    $user = \App\Models\User::where(['id'=>$booking->provider])->first();
+    $booking = Bookings::with(['package','yatch','booking_addons','booking_addons.addon_product','booking_products','booking_products.product','category_texts'])->where(['id'=>$booking->id])->first();
+    Mail::send('emails.booking-yatch-provider', compact('user','booking'), function($message) use ($user) {
+        $message->to($user->email);
+        $message->subject('New Booking');
+        
+        
+    });
+}
+
+function sendPackageEmailProvider($booking){
+    $user = \App\Models\User::where(['id'=>$booking->customer])->first();
+    $booking_list = Bookings::with(['package','yatch','booking_addons','booking_addons.addon_product','booking_products','booking_products.product','category_texts'])->where(['id'=>$booking->id])->first();
+    Mail::send('emails.booking-package-provider', compact('user','booking_list'), function($message) use ($user) {
+        $message->to($user->email);
+        $message->subject('New Booking');
+        
+        
+    });
+}
+
+function sendYatchEmail($booking)
+{
+    $user = \App\Models\User::where(['id'=>$booking->customer->id])->first();
+    $booking = Bookings::with(['package','yatch','booking_addons','booking_addons.addon_product','booking_products','booking_products.product','category_texts'])->where(['id'=>$booking->id])->first();
+    Mail::send('emails.booking-yatch', compact('user','booking'), function($message) use ($user) {
+        $message->to($user->email);
+        $message->subject('New Booking');
+        
+        
+    });
+}
+
+function sendPackageEmail($booking){
+    $user = \App\Models\User::where(['id'=>$booking->customer->id])->first();
+    $booking_list = Bookings::with(['package','yatch','booking_addons','booking_addons.addon_product','booking_products','booking_products.product','category_texts'])->where(['id'=>$booking->id])->first();
+    Mail::send('emails.booking-package', compact('user','booking_list'), function($message) use ($user) {
+        $message->to($user->email);
+        $message->subject('New Booking');
+        
+        
+    });
 }
 
 function send_email($to, $subject, $mailbody)
