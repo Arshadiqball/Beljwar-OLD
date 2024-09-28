@@ -16,6 +16,7 @@ use App\Models\YatchNormalRates;
 use App\Models\SpecialDayRates;
 use App\Models\TodayRates;
 use App\Models\Setting;
+use App\Models\Wallet;
 use App\Models\Vendor\ProductCategory;
 use App\Models\Vendor\Product;
 use App\Models\Vendor\PackageProduct;
@@ -2389,9 +2390,9 @@ class HomeApiController extends Controller
         $errors = [];
         $validator = Validator::make($request->all(), [
             'access_token' => 'required',
-            'booking_id' => 'required'
+            'booking_id' => 'required',
+            'refund_choice' => 'required'
         ]);
-
         if ($validator->fails()) {
             $status = "0";
             $message = "Kindly fill all the required fields";
@@ -2399,18 +2400,63 @@ class HomeApiController extends Controller
         } else {
             $user_id= $this->getUser($request);
             $booking_id = $request->booking_id;
+            $refund_choice = $request->refund_choice;
 
-            $list = Bookings::where(['user_id'=>$user_id,'id'=>$booking_id]);
-
-
-            $list=$list->orderBy('id','desc')->get();
+            $list = Bookings::where(['user_id' => $user_id, 'id' => $booking_id])->orderBy('id', 'desc')->get();
             if($list->count() > 0){
                 $item = Bookings::find($list->first()->id);
+
+                // Calculate the time difference between now and booking time
+                date_default_timezone_set('Asia/Dubai');
+                $current_time = new \DateTime('now');
+                $booking_time_str = $item->booking_date . ' ' . $item->slot_from;
+                $booking_time = new \DateTime($booking_time_str);
+    
+                // Calculate the time difference in hours
+                $interval = $current_time->diff($booking_time);
+                $hours_difference = $interval->h + ($interval->days * 24);
+
+                // Determine refund amount based on time difference
+                $refund_percentage = 0;
+                if ($hours_difference > 48) {
+                    $refund_percentage = 100;
+                } elseif ($hours_difference <= 48 && $hours_difference > 24) {
+                    $refund_percentage = 50; 
+                } elseif ($hours_difference <= 24) {
+                    $refund_percentage = 0; 
+                }
+
+                // Calculate refund amount
+                $refund_amount = ($item->grand_total * $refund_percentage) / 100;
+
+                // Process refund based on user choice (wallet or account)
+                if ($refund_choice == 'wallet') {
+                    // Check if user has a wallet, if not create one
+                    $wallet = Wallet::firstOrCreate(
+                        ['user_id' => $user_id],
+                        ['balance' => 0]
+                    );
+
+                    // Add refund amount to user's wallet
+                    $wallet->balance += $refund_amount;
+                    $wallet->save();
+
+                    $user = User::find($user_id);
+                    $user->wallet_amount += $refund_amount;
+                    $user->save();
+
+                    $message = "Booking cancelled successfully, $refund_amount has been added to your wallet.";
+                } elseif ($refund_choice == 'account') {
+                    
+                    
+                    $message = "Booking cancelled successfully, $refund_amount will be refunded to your bank account.";
+                }
+                
+                // Update booking status to cancelled
                 $item->booking_status = config('global.order_status_cancelled');
+                $item->refund = $refund_amount;  
                 $item->updated_at = gmdate('Y-m-d H:i:s');
                 $item->save();
-                $status = "1";
-                $message = "booking cancelled successfully";
 
                 $booking = $item;
                 $user = User::find($user_id);

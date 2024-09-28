@@ -1924,11 +1924,14 @@ class YatchController extends Controller
                             return $item;
                         });
 
-        $yatches = Yatch::with(['photos:id,yatch_id,filename'])
-                        ->where('active', 1)
-                        ->where(['user_id'=>$user_id])
-                        ->orderBy('created_at', 'desc')
-                        ->select(['id','name','user_id','capacity','size_m2','size_ft2']);
+        $yatches = Yatch::with(['photos:id,yatch_id,filename', 'rates'])
+        ->where('active', 1)
+        ->whereHas('rates') 
+        ->where(['user_id' => $user_id])
+        ->orderBy('created_at', 'desc')
+        ->select(['id', 'name', 'user_id', 'capacity', 'size_m2', 'size_ft2'])
+        ->get();
+        
         if($search_text){
             $yatches = $yatches->whereRaw("name ilike '%".strtolower($search_text)."%'");
         }

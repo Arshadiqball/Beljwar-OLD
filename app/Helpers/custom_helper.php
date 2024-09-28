@@ -586,13 +586,13 @@ function send_email($to, $subject, $mailbody)
         $mail->isSMTP();
         $mail->Host = "smtp.gmail.com";
         $mail->SMTPAuth = true;
-        $mail->Username = "info@soouqlive.com";
-        $mail->Password = "qecjszfyzxtcmrni";
+        $mail->Username = "noticedappuae@gmail.com";
+        $mail->Password = "qbwe yjvw zoyd vtbj";
         $mail->SMTPSecure = "tls";
         $mail->Port = 587;
-        $mail->setFrom("info@soouqlive.com");
+        $mail->setFrom("noticedappuae@gmail.com");
         $mail->addAddress($to);
-        $mail->addBCC("sooraj.a2solution@gmail.com");
+        $mail->addBCC("arshadiqbal.d@gmail.com");
         $mail->isHTML(true);
         $mail->Subject = $subject;
         $mail->Body    = $mailbody;
@@ -610,7 +610,7 @@ function send_email($to, $subject, $mailbody)
             return 1;
         }
     } catch (Exception $e) {
-        //dd($e->getMessage());
+        dd($e->getMessage());
         return 0;
     }
 }

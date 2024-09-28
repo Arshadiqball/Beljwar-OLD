@@ -127,4 +127,9 @@ class User extends Authenticatable
         return DB::table("users")->where("fcm_token",'=',$fcm_token)->update(['fcm_token' => null]);
     }
 
+    public function wallet()
+    {
+        return $this->hasOne(Wallet::class);
+    }
+
 }
