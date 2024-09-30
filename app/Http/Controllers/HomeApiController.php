@@ -2620,6 +2620,7 @@ class HomeApiController extends Controller
                 $mailbody =  view("emails.cancel-booking-yatch-provider",compact('booking', 'user'));
                 send_email(User::find($booking->provider_user_id)->email,'Cancel Booking',$mailbody);
 
+                $status = "1";
                 // exec("php " . base_path() . "/artisan app:send-booking-notification " . $item->id . " > /dev/null 2>&1 & ");
                 // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $item->id . " > /dev/null 2>&1 & ");
             }else{
