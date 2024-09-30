@@ -2518,7 +2518,7 @@ class HomeApiController extends Controller
                 $item = Bookings::find($list->first()->id);
     
                 $refund_amount_full = ($item->grand_total * 100) / 100;
-                $refund_amount_half = ($item->grand_total * 50) / 100;
+                $refund_amount_half = $refund_amount_full/2;
                 
 
             }else{
