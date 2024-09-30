@@ -1929,8 +1929,7 @@ class YatchController extends Controller
         ->whereHas('rates') 
         ->where(['user_id' => $user_id])
         ->orderBy('created_at', 'desc')
-        ->select(['id', 'name', 'user_id', 'capacity', 'size_m2', 'size_ft2'])
-        ->get();
+        ->select(['id', 'name', 'user_id', 'capacity', 'size_m2', 'size_ft2']);
         
         if($search_text){
             $yatches = $yatches->whereRaw("name ilike '%".strtolower($search_text)."%'");

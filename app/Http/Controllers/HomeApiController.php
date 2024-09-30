@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
 use App\Models\VendorPackageCategories;
 use App\Models\VendorPackageFacilities;
@@ -38,9 +39,17 @@ use App\Models\User;
 use App\Models\WalletHistory;
 use DB,Validator,DateTime;
 use Illuminate\Support\Facades\Hash;
+use App\Services\WhatsAppService;
 
 class HomeApiController extends Controller
 {
+    protected $whatsAppService;
+
+    public function __construct(WhatsAppService $whatsAppService)
+    {
+        $this->whatsAppService = $whatsAppService;
+    }
+
     //
     public function getUser($request){
          $request->headers->set('Authorization', 'Bearer ' . $request->access_token);
@@ -1998,6 +2007,16 @@ class HomeApiController extends Controller
         return compact( 'payment_ref');
     }
 
+    public function sendMessage($phone_number, $message)
+    {
+        $phoneNumber = $phone_number;
+        $message = $message;
+
+        $response = $this->whatsAppService->sendMessage($phoneNumber, $message);
+
+        return response()->json($response);
+    }
+
     public function complete_booking(REQUEST $request){
         
         $status = "0";
@@ -2050,7 +2069,7 @@ class HomeApiController extends Controller
                     $booking->provider_user_id = $temp_data->provider_user_id;
                     $booking->is_manual = $temp_data->is_manual;
                     $booking->booking_type = $temp_data->booking_type;
-                    $booking->user_id = $temp_data->user_id;
+                    $booking->user_id = $user_id;
                     $booking->created_for = $temp_data->user_id;
                     $booking->booking_id = $temp_data->booking_id;
                     $booking->yatch_id = $temp_data->yatch_id;
@@ -2118,9 +2137,10 @@ class HomeApiController extends Controller
                     }
                     $status = "1";
                     $output['booking_id'] = (string)$booking->id;
-                    $output['invoice_id'] = (string)$booking->booking_id;;
+                    $output['invoice_id'] = (string)$booking->booking_id;
+                    
+                    $user=User::find($user_id);
                     if($temp_data->payment_type != PAYMENT_TYPE_WALLET){
-                        $user=User::find($user_id);
                         $user->wallet_amount = $user->wallet_amount - $booking->grand_total;
                         $user->updated_at = gmdate('Y-m-d H:i:s');
                         $user->save();
@@ -2144,8 +2164,54 @@ class HomeApiController extends Controller
                     send_email($user->email,'New Booking',$mailbody);
                     
                     $mailbody =  view("emails.booking-yatch-provider",compact('booking', 'user'));
-                    send_email($user->email,'New Booking',$mailbody);
-                    
+                    send_email(User::find($booking->provider_user_id)->email,'New Booking',$mailbody);
+                  
+                    $yatch = Yatch::find($booking->yatch_id);
+                    try{
+                        $wp_message = "Dear {$user->first_name} {$user->last_name},
+
+                        Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
+                        
+                        Booking Details:
+                        
+                        Yacht Name: {$yatch->name}
+                        Location: {$yatch->location}
+                        Number of Guests: {$booking->no_of_adults} Adults, {$booking->no_of_children} Children
+                        Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
+                        Yacht Price: AED {$booking->sub_total}
+                        Extra Products: AED {$booking->extra_product_prices}
+                        Discount: AED {$booking->discount}
+                        VAT: AED {$booking->tax}
+                        Grand Total: AED {$booking->grand_total}
+                        
+                        Captain Details:
+                        
+                        Captain Name: {$yatch->captain_name}
+                        Captain Phone Number: +{$yatch->captain_dial_code} {$yatch->captain_phone}
+                        
+                        Best regards,
+                        Beljwar Team";
+                        
+                        // Now send the message using sendMessage function
+                        $response = $this->sendMessage($booking->dial_code . $booking->phone_number, $wp_message);
+                        Log::error('General Exception', [
+                            'message' => $response
+                        ]);
+                        } catch (\GuzzleHttp\Exception\RequestException $e) {
+                            // Catch and log Guzzle HTTP request exceptions
+                            Log::error('Guzzle Request Exception', [
+                                'message' => $e->getMessage(),
+                                'request' => $e->getRequest(),
+                                'response' => $e->hasResponse() ? $e->getResponse()->getBody()->getContents() : null
+                            ]);
+                        } catch (\Exception $e) {
+                            // Catch all other exceptions and log them
+                            Log::error('General Exception', [
+                                'message' => $e->getMessage(),
+                                'trace' => $e->getTraceAsString()
+                            ]);
+                        }
+
                     // exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
                     // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
                 }
@@ -2383,7 +2449,7 @@ class HomeApiController extends Controller
         ]);
     }
 
-    public function cancel_booking(REQUEST $request){
+    public function cancel_booking_provider(REQUEST $request){
         $status = "0";
         $message = "";
         $o_data = [];
@@ -2403,6 +2469,7 @@ class HomeApiController extends Controller
             $refund_choice = $request->refund_choice;
 
             $list = Bookings::where(['user_id' => $user_id, 'id' => $booking_id])->orderBy('id', 'desc')->get();
+
             if($list->count() > 0){
                 $item = Bookings::find($list->first()->id);
 
@@ -2454,7 +2521,7 @@ class HomeApiController extends Controller
                 
                 // Update booking status to cancelled
                 $item->booking_status = config('global.order_status_cancelled');
-                $item->refund = $refund_amount;  
+                $item->refund = (int) $refund_amount;  
                 $item->updated_at = gmdate('Y-m-d H:i:s');
                 $item->save();
 
@@ -2465,7 +2532,105 @@ class HomeApiController extends Controller
                 send_email($user->email,'Cancel Booking',$mailbody);
                 
                 $mailbody =  view("emails.cancel-booking-yatch-provider",compact('booking', 'user'));
+                send_email(User::find($booking->provider_user_id)->email,'Cancel Booking',$mailbody);
+
+                // exec("php " . base_path() . "/artisan app:send-booking-notification " . $item->id . " > /dev/null 2>&1 & ");
+                // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $item->id . " > /dev/null 2>&1 & ");
+            }else{
+                $message = "invalid booking id";
+            }
+        }
+        return response()->json([
+            'status' => (string)$status,
+            'message' => $message,
+            'data' => (object)$o_data,
+            'errors' => (object)$errors
+        ]);
+    }
+
+    public function cancel_booking(REQUEST $request){
+        $status = "0";
+        $message = "";
+        $o_data = [];
+        $errors = [];
+        $validator = Validator::make($request->all(), [
+            'access_token' => 'required',
+            'booking_id' => 'required',
+            'refund_choice' => 'required'
+        ]);
+        if ($validator->fails()) {
+            $status = "0";
+            $message = "Kindly fill all the required fields";
+            $errors = $validator->messages();
+        } else {
+            $user_id= $this->getUser($request);
+            $booking_id = $request->booking_id;
+            $refund_choice = $request->refund_choice;
+
+            $list = Bookings::where(['user_id' => $user_id, 'id' => $booking_id])->orderBy('id', 'desc')->get();
+
+            if($list->count() > 0){
+                $item = Bookings::find($list->first()->id);
+
+                // Calculate the time difference between now and booking time
+                date_default_timezone_set('Asia/Dubai');
+                $current_time = new \DateTime('now');
+                $booking_time_str = $item->booking_date . ' ' . $item->slot_from;
+                $booking_time = new \DateTime($booking_time_str);
+    
+                // Calculate the time difference in hours
+                $interval = $current_time->diff($booking_time);
+                $hours_difference = $interval->h + ($interval->days * 24);
+
+                // Determine refund amount based on time difference
+                $refund_percentage = 0;
+                if ($hours_difference > 48) {
+                    $refund_percentage = 100;
+                } elseif ($hours_difference <= 48 && $hours_difference > 24) {
+                    $refund_percentage = 50; 
+                } elseif ($hours_difference <= 24) {
+                    $refund_percentage = 0; 
+                }
+
+                // Calculate refund amount
+                $refund_amount = ($item->grand_total * $refund_percentage) / 100;
+
+                // Process refund based on user choice (wallet or account)
+                if ($refund_choice == 'wallet') {
+                    // Check if user has a wallet, if not create one
+                    $wallet = Wallet::firstOrCreate(
+                        ['user_id' => $user_id],
+                        ['balance' => 0]
+                    );
+
+                    // Add refund amount to user's wallet
+                    $wallet->balance += $refund_amount;
+                    $wallet->save();
+
+                    $user = User::find($user_id);
+                    $user->wallet_amount += $refund_amount;
+                    $user->save();
+
+                    $message = "Booking cancelled successfully, $refund_amount has been added to your wallet.";
+                } elseif ($refund_choice == 'account') {
+                    
+                    $message = "Booking cancelled successfully, $refund_amount will be refunded to your bank account.";
+                }
+                
+                // Update booking status to cancelled
+                $item->booking_status = config('global.order_status_cancelled');
+                $item->refund = (int) $refund_amount;  
+                $item->updated_at = gmdate('Y-m-d H:i:s');
+                $item->save();
+
+                $booking = $item;
+                $user = User::find($user_id);
+                
+                $mailbody =  view("emails.cancel-booking-yatch",compact('booking', 'user'));
                 send_email($user->email,'Cancel Booking',$mailbody);
+                
+                $mailbody =  view("emails.cancel-booking-yatch-provider",compact('booking', 'user'));
+                send_email(User::find($booking->provider_user_id)->email,'Cancel Booking',$mailbody);
 
                 // exec("php " . base_path() . "/artisan app:send-booking-notification " . $item->id . " > /dev/null 2>&1 & ");
                 // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $item->id . " > /dev/null 2>&1 & ");

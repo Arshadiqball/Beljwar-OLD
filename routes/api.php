@@ -299,6 +299,7 @@ Route::namespace("App\Http\Controllers")->prefix('v1')->name("api.v1")->group(fu
     Route::post("/get_booking_details","HomeApiController@get_booking_details")->name("user.get_booking_details");
     Route::post("/rate_review","HomeApiController@rate_review")->name("user.rate_review");
     Route::post("/cancel_booking","HomeApiController@cancel_booking")->name("user.cancel_booking");
+    Route::post("/cancel_booking_provider","HomeApiController@cancel_booking_provider")->name("provider.cancel_booking_provider");
 
     Route::post('/change_password','HomeApiController@change_password');
     Route::post('/change_phone_number','HomeApiController@change_phone_number');
