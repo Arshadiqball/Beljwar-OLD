@@ -2530,7 +2530,7 @@ class HomeApiController extends Controller
             'message' => $message,
             'data' => (object)[
                 "refundHeading"=>"Are u sure you cant to cancel this booking?",
-                "refundSubHeading"=>"<html><body><p><b>Refund policy</b></p><p>For Booking slot start time:</p><p>48 hr - Full refund (<b>AED $refund_amount_full</b>)</p><p>Upto 24 hr - 50% refund (<b>AED $refund_amount_half</b>)</p><p>Less than 24 hr - No refund</p></body></html>",
+                "refundSubHeading"=>"<html><body><p><b>Refund policy</b></p><p>For Booking slot start time:</p><p>Upto 48 hr - Full refund (<b>AED $refund_amount_full</b>)</p><p>Upto 24 hr - 50% refund (<b>AED $refund_amount_half</b>)</p><p>Less than 24 hr - No refund</p></body></html>",
             ],
             'errors' => (object)$errors
         ]);
