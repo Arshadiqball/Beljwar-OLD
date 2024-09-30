@@ -2159,10 +2159,10 @@ class HomeApiController extends Controller
                     $status = "1";
                     $message = "Booking completed successfully";
                     $o_data['invoice_id'] = (string)$booking->booking_id;
-
                     $yatch = Yatch::find($booking->yatch_id);
                     if (!empty($booking->package_id)) {
                         $package = VendorPackage::find($booking->package_id);
+                        $booking_list = $booking;
 
                         $mailbody =  view("emails.booking-package",compact('booking', 'user', 'package'));
                         send_email($user->email,'New Booking',$mailbody);
