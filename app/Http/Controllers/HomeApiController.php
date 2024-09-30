@@ -2160,14 +2160,57 @@ class HomeApiController extends Controller
                     $message = "Booking completed successfully";
                     $o_data['invoice_id'] = (string)$booking->booking_id;
 
-                    $mailbody =  view("emails.booking-yatch",compact('booking', 'user'));
-                    send_email($user->email,'New Booking',$mailbody);
-                    
-                    $mailbody =  view("emails.booking-yatch-provider",compact('booking', 'user'));
-                    send_email(User::find($booking->provider_user_id)->email,'New Booking',$mailbody);
-                  
                     $yatch = Yatch::find($booking->yatch_id);
+                    if (!empty($booking->package_id)) {
+                        $package = VendorPackage::find($booking->package_id);
+
+                        $mailbody =  view("emails.booking-package",compact('booking', 'user', 'package'));
+                        send_email($user->email,'New Booking',$mailbody);
+                        
+                        $mailbody =  view("emails.booking-package-provider",compact('booking', 'user', 'package'));
+                        send_email(User::find($booking->provider_user_id)->email,'New Booking',$mailbody);
+                    
+                    } else {
+                        $mailbody =  view("emails.booking-yatch",compact('booking', 'user'));
+                        send_email($user->email,'New Booking',$mailbody);
+                        
+                        $mailbody =  view("emails.booking-yatch-provider",compact('booking', 'user'));
+                        send_email(User::find($booking->provider_user_id)->email,'New Booking',$mailbody);
+                    
+                    }
+                    
                     try{
+                       
+                    if (!empty($booking->package_id)) {
+                        $package = VendorPackage::find($booking->package_id);
+
+                        $wp_message = "Dear {$user->first_name} {$user->last_name},
+                        
+                        Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
+                        
+                        Booking Details:
+                        
+                        Package Name: {$package->name}
+                        Yacht Name: {$yatch->name}
+                        Location: {$package->location}
+                        Number of Guests: {$booking->no_of_adults} Adults, {$booking->no_of_children} Children
+                        Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
+                        Package Price: AED {$booking->sub_total}
+                        Addons: AED {$booking->add_on_total}
+                        Extra Products: AED {$booking->extra_product_prices}
+                        Discount: AED {$booking->discount}
+                        VAT: AED {$booking->tax}
+                        Grand Total: AED {$booking->grand_total}
+                        
+                        Captain Details:
+                        
+                        Captain Name: {$booking->provider->name}
+                        Captain Phone Number: {$booking->provider->phone}
+                        
+                        Best regards,
+                        Beljwar Team";
+                        
+                    } else{
                         $wp_message = "Dear {$user->first_name} {$user->last_name},
 
                         Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
@@ -2191,6 +2234,9 @@ class HomeApiController extends Controller
                         
                         Best regards,
                         Beljwar Team";
+
+                        
+                    }
                         
                         // Now send the message using sendMessage function
                         $response = $this->sendMessage($booking->dial_code . $booking->phone_number, $wp_message);
@@ -2449,15 +2495,14 @@ class HomeApiController extends Controller
         ]);
     }
 
-    public function cancel_booking_provider(REQUEST $request){
+    public function cancel_init_requirement(REQUEST $request){
         $status = "0";
         $message = "";
         $o_data = [];
         $errors = [];
         $validator = Validator::make($request->all(), [
             'access_token' => 'required',
-            'booking_id' => 'required',
-            'refund_choice' => 'required'
+            'booking_id' => 'required'
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -2466,84 +2511,30 @@ class HomeApiController extends Controller
         } else {
             $user_id= $this->getUser($request);
             $booking_id = $request->booking_id;
-            $refund_choice = $request->refund_choice;
 
             $list = Bookings::where(['user_id' => $user_id, 'id' => $booking_id])->orderBy('id', 'desc')->get();
 
             if($list->count() > 0){
                 $item = Bookings::find($list->first()->id);
-
-                // Calculate the time difference between now and booking time
-                date_default_timezone_set('Asia/Dubai');
-                $current_time = new \DateTime('now');
-                $booking_time_str = $item->booking_date . ' ' . $item->slot_from;
-                $booking_time = new \DateTime($booking_time_str);
     
-                // Calculate the time difference in hours
-                $interval = $current_time->diff($booking_time);
-                $hours_difference = $interval->h + ($interval->days * 24);
-
-                // Determine refund amount based on time difference
-                $refund_percentage = 0;
-                if ($hours_difference > 48) {
-                    $refund_percentage = 100;
-                } elseif ($hours_difference <= 48 && $hours_difference > 24) {
-                    $refund_percentage = 50; 
-                } elseif ($hours_difference <= 24) {
-                    $refund_percentage = 0; 
-                }
-
-                // Calculate refund amount
-                $refund_amount = ($item->grand_total * $refund_percentage) / 100;
-
-                // Process refund based on user choice (wallet or account)
-                if ($refund_choice == 'wallet') {
-                    // Check if user has a wallet, if not create one
-                    $wallet = Wallet::firstOrCreate(
-                        ['user_id' => $user_id],
-                        ['balance' => 0]
-                    );
-
-                    // Add refund amount to user's wallet
-                    $wallet->balance += $refund_amount;
-                    $wallet->save();
-
-                    $user = User::find($user_id);
-                    $user->wallet_amount += $refund_amount;
-                    $user->save();
-
-                    $message = "Booking cancelled successfully, $refund_amount has been added to your wallet.";
-                } elseif ($refund_choice == 'account') {
-                    
-                    
-                    $message = "Booking cancelled successfully, $refund_amount will be refunded to your bank account.";
-                }
+                $refund_amount_full = ($item->grand_total * 100) / 100;
+                $refund_amount_half = ($item->grand_total * 50) / 100;
                 
-                // Update booking status to cancelled
-                $item->booking_status = config('global.order_status_cancelled');
-                $item->refund = (int) $refund_amount;  
-                $item->updated_at = gmdate('Y-m-d H:i:s');
-                $item->save();
 
-                $booking = $item;
-                $user = User::find($user_id);
-                
-                $mailbody =  view("emails.cancel-booking-yatch",compact('booking', 'user'));
-                send_email($user->email,'Cancel Booking',$mailbody);
-                
-                $mailbody =  view("emails.cancel-booking-yatch-provider",compact('booking', 'user'));
-                send_email(User::find($booking->provider_user_id)->email,'Cancel Booking',$mailbody);
-
-                // exec("php " . base_path() . "/artisan app:send-booking-notification " . $item->id . " > /dev/null 2>&1 & ");
-                // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $item->id . " > /dev/null 2>&1 & ");
             }else{
                 $message = "invalid booking id";
             }
         }
         return response()->json([
-            'status' => (string)$status,
+            'status' => (string) 1,
             'message' => $message,
-            'data' => (object)$o_data,
+            'data' => (object)[
+                "refundHeading"=>"Are u sure you cant to cancel this booking?",
+                "refundSubHeading"=>"For Booking slot start time  
+                48 hr - Full refund (AED $refund_amount_full) 
+                Upto 24 hr - 50% refund  (AED $refund_amount_half) 
+                Less than 24 hr - No refund (AED 0)",
+            ],
             'errors' => (object)$errors
         ]);
     }
