@@ -63,6 +63,8 @@ Route::namespace('App\Http\Controllers\admin')->prefix('admin')->middleware('adm
     Route::get('settings', 'PagesController@settings')->name('settings');
     Route::post('setting_store', 'PagesController@setting_store')->name('settings.store');
 
+    // Coupon
+    Route::resource("coupons", "CouponController");
 
     // Country
     Route::resource("country", "CountryController");

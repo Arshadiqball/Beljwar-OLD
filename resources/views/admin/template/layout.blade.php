@@ -55,6 +55,9 @@
         </div>
         <ul class="sub-menu">
             <li>
+                <a href="{{ url('admin/coupons') }}">Coupons </a>
+            </li>
+            <li>
                 <a href="{{ url('admin/country') }}">Country </a>
             </li>
             <li>

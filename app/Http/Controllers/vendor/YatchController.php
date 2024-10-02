@@ -2589,7 +2589,7 @@ class YatchController extends Controller
         
         if($package_id > 0){
             $pacakge_data = $pacakge_data->first();
-            $sub_total = $pacakge_data->offer_price;
+            $sub_total = $pacakge_data->offer_price ?? 0;
 
             $yatch_details = $yatch_data->first();
                 $rate = [];

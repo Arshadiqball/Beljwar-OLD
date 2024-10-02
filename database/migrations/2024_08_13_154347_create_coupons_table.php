@@ -25,7 +25,7 @@ return new class extends Migration
             $table->double("coupon_maximum_spend")->default(0);
             $table->integer("usage_per_coupon")->nullable();
             $table->integer("usage_per_user")->nullable();
-            $table->integer("provider_id")->default(0);
+            $table->string("provider_id")->nullable();
             $table->integer("coupon_status")->default(1);
             $table->timestamps();
             $table->softDeletes();
