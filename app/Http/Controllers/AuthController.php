@@ -15,6 +15,7 @@ class AuthController extends Controller
 {
     public function login(Request $request)
     {
+        $login_type = $request->login_type;
         $credentials = $request->only('email', 'password');
 
         if (Auth::attempt($credentials)) {
@@ -27,9 +28,17 @@ class AuthController extends Controller
             $more_info = null;
 
             if ((string)$user->user_type_id == "2") {
-                $more_info = CustomerUserDetail::where('user_id', $user->id)->first()->toArray();
+                if($login_type == "user"){
+                    $more_info = CustomerUserDetail::where('user_id', $user->id)->first()->toArray();
+                } else{
+                    return response()->error('Invalid credintials');
+                }
             } elseif ((string)$user->user_type_id == "3") {
-                $more_info = VendorUserDetail::where('user_id', $user->id)->first()->toArray();
+                if($login_type == "vendor"){
+                    $more_info = VendorUserDetail::where('user_id', $user->id)->first()->toArray();
+                } else{
+                    return response()->error('Invalid credintials');
+                }
             }
 
 

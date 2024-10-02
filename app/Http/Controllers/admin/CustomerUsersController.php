@@ -661,6 +661,7 @@ class CustomerUsersController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'email' => 'required|email',
+                'login_type' => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -668,7 +669,18 @@ class CustomerUsersController extends Controller
             }
 
             $user = User::where('email', $request->email)->first();
-
+            $login_type = $request->login_type;
+            if ((string)$user->user_type_id == "2") {
+                if($login_type == "user"){
+                } else{
+                    return response()->error('Invalid email');
+                }
+            } elseif ((string)$user->user_type_id == "3") {
+                if($login_type == "vendor"){
+                } else{
+                    return response()->error('Invalid email');
+                }
+            }
 
             if (!$user) {
                 return response()->error("User not found");
