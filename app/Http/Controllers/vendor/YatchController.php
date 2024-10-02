@@ -3089,6 +3089,10 @@ class YatchController extends Controller
                 if(empty($v['package'])){
                     $o_data['list'][$k]['package'] = (object)[];
                 }
+                
+                if(empty($v['yatch'])){
+                    $o_data['list'][$k]['yatch'] = (object)[];
+                }
             }
         }
         return response()->json([
