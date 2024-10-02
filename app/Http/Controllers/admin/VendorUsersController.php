@@ -902,7 +902,7 @@ class VendorUsersController extends Controller
                 Auth::logout();
             }
             $user->delete();
-            return $this->sendResponse($success, 'User deleted successfully.');
+            return $this->sendResponse([], 'User deleted successfully.');
         }
         return $this->sendError('No authenticated user found.');
     }
