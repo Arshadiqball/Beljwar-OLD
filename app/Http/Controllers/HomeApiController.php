@@ -829,7 +829,7 @@ class HomeApiController extends Controller
                     $q->select(['id','name','email','dial_code','phone']);
                 },'user.vendorUserDetail',
                 'photos','facilities',
-                'normal_rates'])->whereHas('normal_rates')->where(['active'=>1])->select(['*']);
+                'normal_rates','yatchType'])->whereHas('normal_rates')->where(['active'=>1])->select(['*']);
 
 
             $data= $data->addSelect(['is_wishlisted'=>WishList::selectRaw("count(id)")->where(['user_id'=>$user_id])->whereColumn('yatch_id','yatches.id')]);

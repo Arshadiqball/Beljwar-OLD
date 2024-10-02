@@ -103,6 +103,9 @@ class Yatch extends Model
     }
 
     
-
+    public function getTypeTextAttribute()
+    {
+        return $this->yatchType ? $this->yatchType->name : null;
+    }
 
 }
