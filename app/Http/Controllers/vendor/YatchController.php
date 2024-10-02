@@ -3144,6 +3144,9 @@ class YatchController extends Controller
                 if(empty($o_data['package'])){
                     $o_data['package'] = (object)[];
                 }
+                if(empty($o_data['yatch'])){
+                    $o_data['yatch'] = (object)[];
+                }
             }else{
                 $message = "invalid booking id";
             }
