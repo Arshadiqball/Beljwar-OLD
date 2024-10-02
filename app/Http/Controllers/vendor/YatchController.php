@@ -2587,7 +2587,7 @@ class YatchController extends Controller
                         });
 
         
-        if($package_id > 0){
+        if($pacakge_data->count() > 0){
             $pacakge_data = $pacakge_data->first();
             $sub_total = $pacakge_data->offer_price ?? 0;
 
@@ -2655,53 +2655,55 @@ class YatchController extends Controller
         }else{
             
             $yatch_details = $yatch_data->first();
-            $rate = [];
-            if($yatch_details->is_today_overrided == 1){
-                $check_today_rate = TodayRates::whereDate('date','=',$booking_date)->where(['yatch_id'=>$yatch_id])->get();
-                if($check_today_rate->count() > 0){
-                    $rate =  $check_today_rate->first();
-                }
-            }
-            if(empty($rate) && $yatch_details->is_special_day_overrided == 1){
-                $check_special_rate = SpecialDayRates::whereDate('date','=',$booking_date)->where(['yatch_id'=>$yatch_id])->get();
-                if($check_special_rate->count() > 0){
-                    $rate =  $check_special_rate->first();
-                }
-            }
-
-            if(empty($rate)){
-                $normal_rates = YatchNormalRates::where(['yatch_id'=>$yatch_id,'day'=>strtolower($day)])->get();
-                if($normal_rates->count() > 0){
-                    $rate = $normal_rates->first();
-                }
-            }
-            $o_data['rates'] = (object)[];
-            if(empty($rate)){
-                $status = "3";
-                $message = "No rates are added for this yatch";
-            }else{
-                
-                if($slot_to >0 && $slot_from > 0){
-                    $morning_slot_start = $rate->morning_from??'09:00';
-                    $morning_slot_end = $rate->morning_to??'12:00';
-                    $afternonn_slot_from = $rate->afternoon_from??'12:00';
-                    $afternonn_slot_end = $rate->afternoon_to??'15:00';
-                    $evening_slot_start = $rate->evening_from??'15:00';
-                    $evening_slot_end = $rate->evening_to??'21:00';
-
-                    if($slot_from < $morning_slot_start){
-                        $morning_slot_start = $slot_from;
+            if($yatch_details){
+                $rate = [];
+                if($yatch_details->is_today_overrided == 1){
+                    $check_today_rate = TodayRates::whereDate('date','=',$booking_date)->where(['yatch_id'=>$yatch_id])->get();
+                    if($check_today_rate->count() > 0){
+                        $rate =  $check_today_rate->first();
                     }
-                    if($slot_to > $evening_slot_end){
-                        $evening_slot_end = $slot_to;
+                }
+                if(empty($rate) && $yatch_details->is_special_day_overrided == 1){
+                    $check_special_rate = SpecialDayRates::whereDate('date','=',$booking_date)->where(['yatch_id'=>$yatch_id])->get();
+                    if($check_special_rate->count() > 0){
+                        $rate =  $check_special_rate->first();
                     }
+                }
 
-                    $times = $this->calculatePhaseHours($slot_from,$slot_to,$morning_slot_start,$morning_slot_end,$afternonn_slot_from,$afternonn_slot_end,$evening_slot_start,$evening_slot_end);
+                if(empty($rate)){
+                    $normal_rates = YatchNormalRates::where(['yatch_id'=>$yatch_id,'day'=>strtolower($day)])->get();
+                    if($normal_rates->count() > 0){
+                        $rate = $normal_rates->first();
+                    }
+                }
+                $o_data['rates'] = (object)[];
+                if(empty($rate)){
+                    $status = "3";
+                    $message = "No rates are added for this yatch";
+                }else{
                     
-                    $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
-                    $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
-                    $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
-                    $sub_total = $morning_rate + $afternoon_rate + $evening_rate;                    
+                    if($slot_to >0 && $slot_from > 0){
+                        $morning_slot_start = $rate->morning_from??'09:00';
+                        $morning_slot_end = $rate->morning_to??'12:00';
+                        $afternonn_slot_from = $rate->afternoon_from??'12:00';
+                        $afternonn_slot_end = $rate->afternoon_to??'15:00';
+                        $evening_slot_start = $rate->evening_from??'15:00';
+                        $evening_slot_end = $rate->evening_to??'21:00';
+
+                        if($slot_from < $morning_slot_start){
+                            $morning_slot_start = $slot_from;
+                        }
+                        if($slot_to > $evening_slot_end){
+                            $evening_slot_end = $slot_to;
+                        }
+
+                        $times = $this->calculatePhaseHours($slot_from,$slot_to,$morning_slot_start,$morning_slot_end,$afternonn_slot_from,$afternonn_slot_end,$evening_slot_start,$evening_slot_end);
+                        
+                        $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
+                        $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
+                        $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
+                        $sub_total = $morning_rate + $afternoon_rate + $evening_rate;                    
+                    }
                 }
             }
             
