@@ -566,14 +566,20 @@ function sendYatchEmail($booking)
 }
 
 function sendPackageEmail($booking){
-    $user = \App\Models\User::where(['id'=>$booking->customer->id])->first();
-    $booking_list = Bookings::with(['package','yatch','booking_addons','booking_addons.addon_product','booking_products','booking_products.product','category_texts'])->where(['id'=>$booking->id])->first();
-    Mail::send('emails.booking-package', compact('user','booking_list'), function($message) use ($user) {
-        $message->to($user->email);
-        $message->subject('New Booking');
-        
-        
-    });
+    $user = \App\Models\User::find($booking->customer->id);
+    $booking_list = Bookings::with(['package','yatch','booking_addons','booking_addons.addon_product','booking_products','booking_products.product','category_texts'])
+        ->find($booking->id);
+    
+    try {
+        Mail::send('emails.booking-package', compact('user', 'booking_list'), function ($message) use ($user) {
+            $message->to($user->email)
+                    ->subject('New Booking');
+        });
+
+    } catch (\Exception $e) {
+        \Log::error('Error sending booking email: ' . $e->getMessage());
+        // Optionally return or throw an error for further handling
+    }
 }
 
 function send_email($to, $subject, $mailbody)
