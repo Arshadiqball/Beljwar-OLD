@@ -868,4 +868,16 @@ class CustomerUsersController extends Controller
 
     }
 
+    public function delete_user(Request $request)
+    {
+        $user = Auth::guard()->user();
+        if ($user) {
+            if (Auth::guard() instanceof \Illuminate\Auth\SessionGuard) {
+                Auth::logout();
+            }
+            $user->delete();
+            return $this->sendResponse($success, 'User deleted successfully.');
+        }
+        return $this->sendError('No authenticated user found.');
+    }
 }

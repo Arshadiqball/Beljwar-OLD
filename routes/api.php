@@ -91,6 +91,8 @@ Route::namespace('App\Http\Controllers\admin')->prefix("v1/packages")->name("api
 Route::namespace('App\Http\Controllers\admin')->middleware(['sanctum.custom_token', 'is_vendor'])->prefix("v1/vendor")->name("api.v1.vendor.")->group(function () {
 
 
+    Route::post('delete_user', 'API\VendorUsersController@delete_user');
+
     // update vendor profile
     Route::post("/update-profile", "VendorUsersController@apiUpdateProfile");
 });
@@ -270,6 +272,10 @@ Route::namespace('App\Http\Controllers\admin')->prefix("v1")->name("api.v1.")->g
         Route::post("/register", "CustomerUsersController@apiRegisterUser");
     });
     Route::middleware('sanctum.custom_token')->prefix("customer")->name("customer.")->group(function () {
+        
+
+        Route::post('delete_user', 'CustomerUsersController@delete_user');
+
         Route::post("/update-profile", "CustomerUsersController@apiUpdateProfile")->name('update-profile');
     });
 
