@@ -876,7 +876,12 @@ class CustomerUsersController extends Controller
                 Auth::logout();
             }
             $user->delete();
-            return $this->sendResponse([], 'User deleted successfully.');
+            return response()->json([
+                'status' => (string) 1,
+                'message' => 'User deleted successfully.',
+                'data' => (object) [],
+                'errors' => (object) []
+            ], 200);
         }
         return $this->sendError('No authenticated user found.');
     }
