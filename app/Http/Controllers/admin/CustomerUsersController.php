@@ -784,7 +784,7 @@ class CustomerUsersController extends Controller
                 return response()->error("Validation failed", $validator->errors());
             }
 
-            $user = User::select("user_phone_otp")->where('password_reset_code', $request->password_reset_code)->where('user_phone_otp', $request->otp)->first();
+            $user = User::where('password_reset_code', $request->password_reset_code)->where('user_phone_otp', $request->otp)->first();
 
 
             if (!$user) {
