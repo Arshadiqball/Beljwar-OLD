@@ -887,45 +887,7 @@ class CustomerUsersController extends Controller
         return $this->sendError('No authenticated user found.');
     }
 
-    private function validateAccesToken($access_token)
-    {
-
-        $user = User::where(['user_access_token' => $access_token])->get();
-
-        if ($user->count() == 0) {
-            http_response_code(401);
-            echo json_encode([
-                'status' => "0",
-                'message' => 'Invalid login',
-                'oData' => [],
-                'errors' => (object) [],
-            ]);
-            exit;
-
-        } else {
-            $user = $user->first();
-            if ($user != null) { //$user->active == 1
-                return $user->id;
-            } else {
-                http_response_code(401);
-                echo json_encode([
-                    'status' => "0",
-                    'message' => 'Invalid login',
-                    'oData' => [],
-                    'errors' => (object) [],
-                ]);
-                exit;
-                return response()->json([
-                    'status' => "0",
-                    'message' => 'Invalid login',
-                    'oData' => [],
-                    'errors' => (object) [],
-                ], 401);
-                exit;
-            }
-        }
-    }
-
+    
     public function wallet_payment_init(Request $request)
     {
         $status = "0";
@@ -933,7 +895,7 @@ class CustomerUsersController extends Controller
         $errors = [];
         $message = "Unable to initialize the payment";
 
-        $user_id = $this->validateAccesToken($request->access_token);
+        $user_id = $this->getUser($request);
         $validator = Validator::make($request->all(), [
             'access_token' => 'required',
             'amount' => 'required|integer|min:1',
@@ -993,7 +955,7 @@ class CustomerUsersController extends Controller
         $errors = [];
         $message = "Failed to recharge the wallet";
 
-        $user_id = $this->validateAccesToken($request->access_token);
+        $user_id = $this->getUser($request);
         $validator = Validator::make($request->all(), [
             'access_token' => 'required',
             'invoice_id' => 'required',
@@ -1038,7 +1000,7 @@ class CustomerUsersController extends Controller
         $errors = [];
         $message = "";
 
-        $user_id = $this->validateAccesToken($request->access_token);
+        $user_id = $this->getUser($request);
         $validator = Validator::make($request->all(), [
             'access_token' => 'required',
         ]);
