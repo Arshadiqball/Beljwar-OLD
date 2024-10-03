@@ -887,6 +887,19 @@ class CustomerUsersController extends Controller
         return $this->sendError('No authenticated user found.');
     }
 
+    public function getUser($request){
+        $request->headers->set('Authorization', 'Bearer ' . $request->access_token);
+
+           // Authenticate the user using Sanctum
+           $user = Auth::guard('sanctum')->user();
+
+           if ($user) {
+
+              return $user->id;
+           }else{
+               return 0;
+           }
+    }
     
     public function wallet_payment_init(Request $request)
     {
