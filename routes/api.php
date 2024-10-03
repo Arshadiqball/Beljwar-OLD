@@ -58,6 +58,11 @@ Route::middleware('sanctum.custom_token')->get('/user', function (Request $reque
 // Non protected: Customer routes
 Route::controller(\App\Http\Controllers\admin\CustomerUsersController::class)->prefix("v1/customer")->name("api.v1.")->group(function () {
     Route::post("/verify-otp", "apiVerifyOtp");
+
+    Route::post('/wallet_payment_init','wallet_payment_init');
+    Route::post('/wallet_recharge','wallet_recharge');
+    Route::post('/wallet_details','wallet_details');
+
 });
 
 
@@ -319,7 +324,4 @@ Route::namespace("App\Http\Controllers")->prefix('v1')->name("api.v1")->group(fu
     Route::post('faq','CMSController@faq')->name('cms.faq');
 
     
-    Route::post('/wallet_payment_init','CustomerUsersController@wallet_payment_init');
-    Route::post('/wallet_recharge','CustomerUsersController@wallet_recharge');
-    Route::post('/wallet_details','CustomerUsersController@wallet_details');
 } );
