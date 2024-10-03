@@ -97,6 +97,13 @@
                         </select>
                     </div>
                 </div>
+
+                <!-- Placeholder for Yatch Providers dropdown -->
+                <div id="yatch_providers_container" style="display:none;">
+                    <label>Select Yatch Providers:</label>
+                    <select id="yatch_providers" class="form-control" multiple></select>
+                </div>
+
                 <div class="col-md-6 mb-2">
                     <div class="form-group">
                         <button type="submit" class="btn btn-primary">Submit</button>
@@ -181,5 +188,46 @@
             }
         });
     });
+
+    $(document).ready(function() {
+    // Ensure the #applied_to element exists before attaching the event listener
+    const appliedToElement = $('#applied_to');
+    
+    if (appliedToElement.length) {
+        appliedToElement.change(function() {
+            if ($(this).val() === 'yatch') {
+                // Show the Yatch Providers dropdown
+                $('#yatch_providers_container').show();
+
+                // Fetch Yatch providers via AJAX
+                fetchYatchProviders();
+            } else {
+                // Hide the Yatch Providers dropdown
+                $('#yatch_providers_container').hide();
+            }
+        });
+    }
+
+    function fetchYatchProviders() {
+        $.ajax({
+            url: "{{ route('admin.yatch.providers') }}", 
+            type: 'GET',
+            success: function(data) {
+                // Clear previous options
+                $('#yatch_providers').empty();
+
+                // Populate Yatch providers in the select dropdown
+                $.each(data.providers, function(index, provider) {
+                    $('#yatch_providers').append('<option value="' + provider.id + '">' + provider.name + '</option>');
+                });
+            },
+            error: function(error) {
+                console.log('Error fetching Yatch providers:', error);
+            }
+        });
+    }
+});
+
+
 </script>
 @stop

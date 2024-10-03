@@ -75,6 +75,7 @@ Route::namespace('App\Http\Controllers\admin')->prefix('admin')->middleware('adm
     // Yacht Type
     Route::resource("vendors/yacht_type", "YachtTypeController", ['as' => 'vendors']);
 
+    Route::get('/yatch-providers', [YatchController::class, 'getProviders'])->name('yatch.providers');
 
     // Package Category
     Route::get("category", "Category@index")->name("package.category");

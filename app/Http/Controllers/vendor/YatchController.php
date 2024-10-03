@@ -3103,6 +3103,24 @@ class YatchController extends Controller
         ]);
     }
 
+    public function getProviders()
+    {
+        // Fetch all yatch providers
+        $providers = Yatch::with('user')->get();
+
+        // Format the response
+        $formattedProviders = $providers->map(function ($yatch) {
+            return [
+                'id' => $yatch->id,
+                'name' => $yatch->name . ' (' . $yatch->user->name . ')'
+            ];
+        });
+
+        // Return the response as JSON
+        return response()->json(['providers' => $formattedProviders]);
+    }
+
+
     public function get_booking_details(REQUEST $request){
         $status = "0";
         $message = "";
