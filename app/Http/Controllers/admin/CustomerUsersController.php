@@ -887,7 +887,45 @@ class CustomerUsersController extends Controller
         return $this->sendError('No authenticated user found.');
     }
 
-    
+    private function validateAccesToken($access_token)
+    {
+
+        $user = User::where(['user_access_token' => $access_token])->get();
+
+        if ($user->count() == 0) {
+            http_response_code(401);
+            echo json_encode([
+                'status' => "0",
+                'message' => 'Invalid login',
+                'oData' => [],
+                'errors' => (object) [],
+            ]);
+            exit;
+
+        } else {
+            $user = $user->first();
+            if ($user != null) { //$user->active == 1
+                return $user->id;
+            } else {
+                http_response_code(401);
+                echo json_encode([
+                    'status' => "0",
+                    'message' => 'Invalid login',
+                    'oData' => [],
+                    'errors' => (object) [],
+                ]);
+                exit;
+                return response()->json([
+                    'status' => "0",
+                    'message' => 'Invalid login',
+                    'oData' => [],
+                    'errors' => (object) [],
+                ], 401);
+                exit;
+            }
+        }
+    }
+
     public function wallet_payment_init(Request $request)
     {
         $status = "0";
