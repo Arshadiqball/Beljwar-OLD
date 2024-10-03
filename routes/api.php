@@ -317,4 +317,9 @@ Route::namespace("App\Http\Controllers")->prefix('v1')->name("api.v1")->group(fu
     //cms
     Route::post('get_page','CMSController@get_page')->name('cms.get_page');
     Route::post('faq','CMSController@faq')->name('cms.faq');
+
+    
+    Route::post('/wallet_payment_init','CustomerUsersController@wallet_payment_init');
+    Route::post('/wallet_recharge','CustomerUsersController@wallet_recharge');
+    Route::post('/wallet_details','CustomerUsersController@wallet_details');
 } );

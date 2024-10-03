@@ -9,6 +9,7 @@ use App\Models\CountryModel;
 use Illuminate\Http\Request;
 use App\Exports\ExcelExporter;
 use App\Models\CustomerUserDetail;
+use App\Models\WalletPaymentReport;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -885,4 +886,160 @@ class CustomerUsersController extends Controller
         }
         return $this->sendError('No authenticated user found.');
     }
+
+    
+    public function wallet_payment_init(Request $request)
+    {
+        $status = "0";
+        $o_data = [];
+        $errors = [];
+        $message = "Unable to initialize the payment";
+
+        $user_id = $this->validateAccesToken($request->access_token);
+        $validator = Validator::make($request->all(), [
+            'access_token' => 'required',
+            'amount' => 'required|integer|min:1',
+            'payment_type' => 'required|integer|min:1',
+        ]);
+
+        if ($validator->fails()) {
+            $status = "0";
+            $message = "Validation error occured";
+            $errors = $validator->messages();
+        } else {
+
+            $amount = $request->amount;
+            $user = User::find($user_id);
+            
+            \Stripe\Stripe::setApiKey(env('STRIPE_SECRET'));
+                $checkout_session = \Stripe\PaymentIntent::create([
+                    'amount' => $amount * 100,
+                    'currency' => 'SAR',
+                    'description' => 'Wallet Recharge (via App)',
+                    'shipping' => [
+                        'name' => $user->name ?? $user->first_name . ' ' . $user->last_name,
+                        'address' => [
+                            'line1' => 'dubai mall',
+                            'city' => 'dubai',
+                            'state' => 'dubai',
+                            'country' => 'uae',
+                        ],
+                    ],
+                ]);
+
+            $ref = $checkout_session->id;
+            $invoice_id = $user_id . uniqid() . time();
+            $paymentreport = [
+                'transaction_id' => $invoice_id,
+                'payment_status' => 'P',
+                'user_id' => $user->id,
+                'ref_id' => $ref,
+                'amount' => $amount,
+                'method_type' => $request->payment_type,
+                'created_at' => gmdate('Y-m-d H:i:s'),
+            ];
+
+            WalletPaymentReport::insert($paymentreport);
+            $o_data['payment_ref'] = $checkout_session->client_secret;
+            $o_data['invoice_id'] = $invoice_id;
+            $status = 1;
+            $message = "";
+        }
+        return response()->json(['status' => $status, 'message' => $message, 'errors' => (object)$errors, 'oData' => (object)$o_data]);
+    }
+
+    public function wallet_recharge(Request $request)
+    {
+        $status = "0";
+        $o_data = [];
+        $errors = [];
+        $message = "Failed to recharge the wallet";
+
+        $user_id = $this->validateAccesToken($request->access_token);
+        $validator = Validator::make($request->all(), [
+            'access_token' => 'required',
+            'invoice_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $status = "0";
+            $message = "Validation error occured";
+            $errors = $validator->messages();
+        } else {
+            $payment_det = WalletPaymentReport::where(['transaction_id' => $request->invoice_id, 'user_id' => $user_id, 'payment_status' => 'P'])->first();
+            if ($payment_det) {
+                $payamount = $payment_det->amount;
+                $user = User::find($user_id);
+                if ($user !== null) {
+                    $user->wallet_amount = $user->wallet_amount + $payamount;
+                    if ($user->save()) {
+                        $data = [
+                            'user_id' => $user_id,
+                            'wallet_amount' => $payamount,
+                            'pay_type' => 'RECHARGED',
+                            'pay_method' => $payment_det->method_type,
+                            'description' => 'Wallet Top up ',
+                        ];
+
+                        if (wallet_history($data)) {
+                            WalletPaymentReport::where(['transaction_id' => $request->invoice_id, 'user_id' => $user_id])->update(['payment_status' => 'A']);
+                            $status = "1";
+                            $message = "Wallet recharged successfully";
+                        }
+                    }
+                }
+            }
+        }
+        return response()->json(['status' => $status, 'message' => $message, 'errors' => (object)$errors, 'oData' => (object)$o_data]);
+    }
+
+    public function wallet_details(Request $request)
+    {
+        $status = "1";
+        $o_data = [];
+        $errors = [];
+        $message = "";
+
+        $user_id = $this->validateAccesToken($request->access_token);
+        $validator = Validator::make($request->all(), [
+            'access_token' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $status = "0";
+            $message = "Validation error occured";
+            $errors = $validator->messages();
+        } else {
+            
+            $last_history_det = \App\Models\WalletHistory::where(['user_id'=>$user_id])->orderBy('id','desc')->get()->first();
+            $user = User::find($user_id);
+            
+            
+            
+            $wallet_history = \App\Models\WalletHistory::where(['user_id'=>$user_id])->orderBy('id','desc')->get();
+            foreach($wallet_history as $key=>$val){
+              $wallet_history[$key]->transaction_id = 'GM-TR-'.$val->id.strtotime($val->created_at);
+              $wallet_history[$key]->wallet_amount = round($val->wallet_amount,2);
+              $pay_method = '';
+              if($val->pay_method==PAYMENT_TYPE_CARD){
+                $pay_method = 'Credit Card';
+              }
+              if($val->pay_method==PAYMENT_TYPE_APPLE_PAY){
+                $pay_method = 'Apple Pay';
+              }
+              $wallet_history[$key]->pay_method = $pay_method;
+            }
+            $o_data['currenct_code'] = config('global.default_currency_code');
+            $o_data['current_balance'] = (string) $user->wallet_amount;
+            $o_data['transaction']['list'] = $wallet_history;
+            if($last_history_det){
+                $o_data['last_transaction']=$last_history_det->toArray();
+            }else{
+                $o_data['last_transaction']= (object)[];
+            }
+        }
+        $o_data = convert_all_elements_to_string($o_data);
+        return response()->json(['status' => $status, 'message' => $message, 'errors' => (object)$errors, 'oData' =>(object) $o_data]);
+    }
+
 }
