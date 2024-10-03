@@ -1518,10 +1518,10 @@ function wallet_history($data = [])
 {
     $data = (object)$data;
     $WalletHistory = new \App\Models\WalletHistory();
-    $WalletHistory->user_id            = $data->user_id;
-    $WalletHistory->wallet_amount    = $data->wallet_amount;
-    $WalletHistory->pay_type        = $data->pay_type;
-    $WalletHistory->description        = $data->description;
+    $WalletHistory->user_id           = $data->user_id;
+    $WalletHistory->amount            = $data->wallet_amount;
+    $WalletHistory->pay_type          = $data->pay_type;
+    $WalletHistory->description       = $data->description;
     $WalletHistory->is_earning        = isset($data->is_earning) ? $data->is_earning : 0;
     $WalletHistory->pay_method        = isset($data->pay_method) ? $data->pay_method : 0;
     $WalletHistory->created_at        = gmdate('Y-m-d H:i:00');
