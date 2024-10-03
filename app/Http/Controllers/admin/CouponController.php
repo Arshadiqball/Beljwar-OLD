@@ -112,6 +112,7 @@ class CouponController extends Controller
                 'provider_id' => $request->provider_id,
                 'coupon_status' => $request->coupon_status,
                 'applied_to' => $request->applied_to,
+                'provider_id' => 10,
             ];
     
             if (!empty($id)) { // Check if id is provided (update case)
