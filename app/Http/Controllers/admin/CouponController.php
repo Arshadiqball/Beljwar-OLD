@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Coupons;
+use App\Models\Vendor\Yatch;
 use Illuminate\Http\Request;
 use Validator;
 use Illuminate\Validation\Rule;
@@ -45,13 +46,23 @@ class CouponController extends Controller
         $usage_per_coupon = 0;
         $usage_per_user = 0;
         $coupon_status = 1; 
-        $applied_to = "package"; 
+        $applied_to = "yatch"; 
+        
+        $providers = Yatch::with('user')->get();
+
+        // Format the response
+        $formattedProviders = $providers->map(function ($yatch) {
+            return [
+                'id' => $yatch->id,
+                'name' => $yatch->name . ' (' . $yatch->user->name . ')'
+            ];
+        });
     
         return view("admin.coupons.create", compact(
             'page_heading', 'mode', 'id', 'coupon_title', 'coupon_code', 'coupon_amount', 
             'amount_type', 'coupon_description', 'coupon_start_date', 'coupon_end_date', 
             'coupon_minimum_spend', 'coupon_maximum_spend', 'usage_per_coupon', 
-            'usage_per_user', 'coupon_status', 'applied_to'
+            'usage_per_user', 'coupon_status', 'applied_to', 'formattedProviders'
         ));
     }
 
@@ -131,6 +142,16 @@ class CouponController extends Controller
             $page_heading = "Edit Coupon";
             $mode = "edit";
     
+            $providers = Yatch::with('user')->get();
+
+            // Format the response
+            $formattedProviders = $providers->map(function ($yatch) {
+                return [
+                    'id' => $yatch->id,
+                    'name' => $yatch->name . ' (' . $yatch->user->name . ')'
+                ];
+            });
+
             // Ensure that you're passing the values for the form fields.
             return view("admin.coupons.create", [
                 'page_heading' => $page_heading,
@@ -148,7 +169,9 @@ class CouponController extends Controller
                 'usage_per_coupon' => $coupon->usage_per_coupon,
                 'usage_per_user' => $coupon->usage_per_user,
                 'coupon_status' => $coupon->coupon_status,
-                'applied_to' => $coupon->applied_to
+                'applied_to' => $coupon->applied_to,
+                'provider_id' => $coupon->provider_id,
+                'formattedProviders' => $formattedProviders
             ]);
         } else {
             abort(404);
