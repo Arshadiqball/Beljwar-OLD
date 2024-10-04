@@ -2322,8 +2322,9 @@ class YatchController extends Controller
 
         $offers = YachtOffer::where(['yacht_id'=>$yatch_id,'package_id'=>$package_id??0])->get();
         $o_data['offers'] = convert_all_elements_to_string($offers->toArray());
-        if($package_id > 0){
-            $pacakge_data = $pacakge_data->first();
+        
+        $pacakge_data = $pacakge_data->first();
+        if (!is_null($pacakge_data)) {
             $sub_total = $pacakge_data->offer_price;
             
             $yatch_details = $yatch_data->first();
