@@ -1881,6 +1881,7 @@ class HomeApiController extends Controller
                 if($request->payment_type == PAYMENT_TYPE_WALLET){
                     $user = User::find($user_id);
                     if($user->wallet_amount < $grand_total){
+                        $status = "3";
                         $message = "You dont have enough amount in your wallet";
                     }else{
                         $check_success = 1;
@@ -2056,6 +2057,7 @@ class HomeApiController extends Controller
                 if($temp_data->payment_type == PAYMENT_TYPE_WALLET){
                     $user = User::find($user_id);
                     if($user->wallet_amount < $temp_data->grand_total){
+                        $status = "3";
                         $message = "You dont have enough amount in your wallet";
                     }else{
                         $check_success = 1;
