@@ -1930,7 +1930,7 @@ class YatchController extends Controller
 
         $yatches = Yatch::with(['photos:id,yatch_id,filename', 'rates'])
         ->where('active', 1)
-        ->whereHas('rates') 
+        ->whereHas('normal_rates') 
         ->where(['user_id' => $user_id])
         ->orderBy('created_at', 'desc')
         ->select(['id', 'name', 'user_id', 'capacity', 'size_m2', 'size_ft2']);
