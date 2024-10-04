@@ -8,4 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 class CouponYatches extends Model
 {
     use HasFactory;
+
+    protected $fillable = ['coupon_id', 'yatch_id'];
 }
