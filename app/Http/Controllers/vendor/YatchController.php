@@ -2323,8 +2323,8 @@ class YatchController extends Controller
         $offers = YachtOffer::where(['yacht_id'=>$yatch_id,'package_id'=>$package_id??0])->get();
         $o_data['offers'] = convert_all_elements_to_string($offers->toArray());
         
-        $pacakge_data = $pacakge_data->first();
-        if (!is_null($pacakge_data)) {
+        if ($pacakge_data->exists()) {
+            $pacakge_data = $pacakge_data->first();
             $sub_total = $pacakge_data->offer_price;
             
             $yatch_details = $yatch_data->first();
@@ -2469,6 +2469,7 @@ class YatchController extends Controller
 
         $tax = ( ($amount_total - $discount) * $tax_percentage) /  100;
         $grand_total = $amount_total + $tax - $discount; 
+        $coupon_discount = 0;
         if(!empty($coupon_data)){
             $ret = $this->processCouponData($coupon_data,($amount_total - $discount),$user_id,$request);
             if($ret['status'] == 1){
@@ -2487,7 +2488,7 @@ class YatchController extends Controller
         $o_data['addon_prices'] = (string)$addon_prices;
         $o_data['extra_product_prices'] = (string)$extra_product_prices;
         $o_data['discount'] = (string)$discount;
-        $o_data['coupon_discount']= (string)$coupon_discount ?? "";
+        $o_data['coupon_discount']= (string)$coupon_discount ?? 0;
         $o_data['tax'] = (string)$tax;
         $o_data['tax_percentage'] = (string)$tax_percentage;
         $o_data['grand_total'] = (string)$grand_total;
