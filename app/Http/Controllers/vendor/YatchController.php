@@ -1912,6 +1912,7 @@ class YatchController extends Controller
         // Fetch Yatch and VendorPackage entries
         $packages = VendorPackage::with(['images:id,vendor_package_id,filename', 'facilities'])
                                   ->orderBy('created_at', 'desc')
+                                  ->where('is_published', 1)
                                   ->where(['user_id'=>$user_id])
                                   ->select(['id','name','user_id','price','offer_price','yatch_id','what_includes']);
         if($search_text){
