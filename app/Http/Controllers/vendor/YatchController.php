@@ -2487,7 +2487,7 @@ class YatchController extends Controller
         $o_data['addon_prices'] = (string)$addon_prices;
         $o_data['extra_product_prices'] = (string)$extra_product_prices;
         $o_data['discount'] = (string)$discount;
-        $o_data['coupon_discount']= (string)$coupon_discount;
+        $o_data['coupon_discount']= (string)$coupon_discount ?? "";
         $o_data['tax'] = (string)$tax;
         $o_data['tax_percentage'] = (string)$tax_percentage;
         $o_data['grand_total'] = (string)$grand_total;
