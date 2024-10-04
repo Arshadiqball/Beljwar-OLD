@@ -909,6 +909,16 @@ class CustomerUsersController extends Controller
         $message = "Unable to initialize the payment";
 
         $user_id = $this->getUser($request);
+        if($user_id == 0){
+            $message = "session expired please login to continue";
+            return response()->json([
+                'status' => (string)$status,
+                'message' => $message,
+                'data' => (object)$o_data,
+                'errors' => (object)$errors
+            ],401);
+        }
+
         $validator = Validator::make($request->all(), [
             'access_token' => 'required',
             'amount' => 'required|integer|min:1',
@@ -969,6 +979,16 @@ class CustomerUsersController extends Controller
         $message = "Failed to recharge the wallet";
 
         $user_id = $this->getUser($request);
+        if($user_id == 0){
+            $message = "session expired please login to continue";
+            return response()->json([
+                'status' => (string)$status,
+                'message' => $message,
+                'data' => (object)$o_data,
+                'errors' => (object)$errors
+            ],401);
+        }
+        
         $validator = Validator::make($request->all(), [
             'access_token' => 'required',
             'invoice_id' => 'required',
@@ -1014,6 +1034,16 @@ class CustomerUsersController extends Controller
         $message = "";
 
         $user_id = $this->getUser($request);
+        if($user_id == 0){
+            $message = "session expired please login to continue";
+            return response()->json([
+                'status' => (string)$status,
+                'message' => $message,
+                'data' => (object)$o_data,
+                'errors' => (object)$errors
+            ],401);
+        }
+        
         $validator = Validator::make($request->all(), [
             'access_token' => 'required',
         ]);
