@@ -2518,6 +2518,21 @@ class YatchController extends Controller
         $extra_products = $request->extra_products??[];
         $addons = $request->addons??[];
         $category_text = $request->category_text??[];
+        $coupon_code = $request->coupon_code??'';
+        $o_data['coupon_applied_status'] = "0";
+        $o_data['coupon_message'] = "";
+        $coupon_data = [];
+        if($coupon_code !=''){
+            $check_coupon = Coupons::where(['coupon_code'=>$coupon_code,'coupon_status'=>1])->whereDate('coupon_end_date','>=',date('Y-m-d'))->whereDate('coupon_start_date','<=',date('Y-m-d'))->get();
+
+            if($check_coupon->count() == 0){
+                $status = "4";
+                $o_data['coupon_message'] = "invalid coupon code provided";
+                $message = "invalid coupon code provided";
+            }else{
+                $coupon_data = $check_coupon->first();
+            }
+        }
         
         if($package_id > 0){
             $pacakge_data = VendorPackage::with(['images:id,vendor_package_id,filename', 'facilities','ad_ons','ad_ons.addon'])
@@ -2728,6 +2743,18 @@ class YatchController extends Controller
 
         $tax = ( ($amount_total - $discount) * $tax_percentage) /  100;
         $grand_total = $amount_total + $tax - $discount; 
+        if(!empty($coupon_data)){
+            $ret = $this->processCouponData($coupon_data,($amount_total - $discount),$user_id,$request);
+            if($ret['status'] == 1){
+                $o_data['coupon_applied_status'] = (string)$ret['status'];
+                $o_data['coupon_message'] = "coupon applied successfully";
+                $coupon_discount = $ret['coupon_discount'];
+                $tax = ( ($amount_total - $discount - $coupon_discount) * $tax_percentage) /  100;
+                $grand_total = $amount_total + $tax - $discount - $coupon_discount;
+            }else{
+                $o_data['coupon_message'] = $ret['coupon_message'];
+            }
+        }
         
         $o_data['sub_total'] = (string)$sub_total;
         $o_data['discount'] = (string)$discount;
@@ -2829,6 +2856,136 @@ class YatchController extends Controller
         'errors' => (object)$errors
     ]);
   }
+
+    private function processCouponData($coupon_data,$amount,$user_id,$request){
+        $coupon_discount = 0;
+        $status = "0";
+        $coupon_message = 'Invalid coupon code';
+        if($coupon_data->applied_to == 'package'){
+            $check_valid = CouponPackages::where(['coupon_id'=>$coupon_data->id,'package_id'=>$request->package_id])->get();
+            if($check_valid->count() > 0){
+                if($coupon_data->coupon_minimum_spend > $amount ){
+                    $status = "4";
+                    $coupon_message = "You need to spend a minimum of ".$coupon_data->coupon_minimum_spend." after offer discount to avail this code";
+                }else{
+                    $used_count = Bookings::where(['coupon_id'=>$coupon_data->id])->count();
+                    if($used_count >= $coupon_data->usage_per_coupon){
+                        $status = "4";
+                        $coupon_message = "Coupon expired";
+                    }else{
+                        $used_count = Bookings::where(['coupon_id'=>$coupon_data->id,'user_id'=>$user_id])->count();
+                        if($used_count >= $coupon_data->usage_per_user){
+                            $status = "4";
+                            $coupon_message = "You have used mnaximum limit for this coupon";
+                        }else{
+                            if($coupon_data->amount_type == 1){
+                                //percentage
+                                $percentage = $coupon_data->coupon_amount;
+                                $coupon_discount = ($amount * $percentage)/100;
+                                if($coupon_discount > $coupon_data->coupon_maximum_spend){
+                                    $coupon_discount = $coupon_data->coupon_maximum_spend;
+                                }
+                            }else{
+                                if($amount < $coupon_data->coupon_amount){
+                                    $coupon_discount = $amount;
+                                }else{
+                                    $coupon_discount = $coupon_data->coupon_amount;
+                                }
+                            }
+                            $status = "1";
+                        }
+                    }
+                }
+            }else{
+                $status = "4";
+                $coupon_message = "invalid coupon code";
+            }
+        }else if($coupon_data->applied_to == 'yatch'){
+            $check_valid = CouponYatches::where(['coupon_id'=>$coupon_data->id,'yatch_id'=>$request->yatch_id])->get();
+            if($check_valid->count() > 0){
+                if($coupon_data->coupon_minimum_spend > $amount ){
+                    $status = "4";
+                    $coupon_message = "You need to spend a minimum of ".$coupon_data->coupon_minimum_spend." after offer discount to avail this code";
+                }else{
+                    $used_count = Bookings::where(['coupon_id'=>$coupon_data->id])->count();
+                    if($used_count >= $coupon_data->usage_per_coupon){
+                        $status = "4";
+                        $coupon_message = "Coupon expired";
+                    }else{
+                        $used_count = Bookings::where(['coupon_id'=>$coupon_data->id,'user_id'=>$user_id])->count();
+                        if($used_count >= $coupon_data->usage_per_user){
+                            $status = "4";
+                            $coupon_message = "You have used mnaximum limit for this coupon";
+                        }else{
+                            if($coupon_data->amount_type == 1){
+                                //percentage
+                                $percentage = $coupon_data->coupon_amount;
+                                $coupon_discount = ($amount * $percentage)/100;
+                                if($coupon_discount > $coupon_data->coupon_maximum_spend){
+                                    $coupon_discount = $coupon_data->coupon_maximum_spend;
+                                }
+                            }else{
+                                if($amount < $coupon_data->coupon_amount){
+                                    $coupon_discount = $amount;
+                                }else{
+                                    $coupon_discount = $coupon_data->coupon_amount;
+                                }
+                            }
+                            $status = "1";
+                        }
+                    }
+                }
+            }else{
+                $status = "4";
+                $coupon_message = "invalid coupon code";
+            }
+        }else if($coupon_data->applied_to == 'package_category'){
+            $pack_cats= VendorPackageCategories::where(['vendor_package_id'=>$request->package_id])->get()->toArray();
+            $coupon_cats = CouponCategories::where(['coupon_id'=>$coupon_data->id])->get()->toArray();
+            $coupon_cats = array_column($coupon_cats,'category_id');
+            $pack_cats = array_column($pack_cats,'category_id');
+            //printr($pack_cats);
+            if(array_intersect($coupon_cats,$pack_cats)){
+                if($coupon_data->coupon_minimum_spend > $amount ){
+                    $status = "4";
+                    $coupon_message = "You need to spend a minimum of ".$coupon_data->coupon_minimum_spend." after offer discount to avail this code";
+                }else{
+                    $used_count = Bookings::where(['coupon_id'=>$coupon_data->id])->count();
+                    if($used_count >= $coupon_data->usage_per_coupon){
+                        $status = "4";
+                        $coupon_message = "Coupon expired";
+                    }else{
+                        $used_count = Bookings::where(['coupon_id'=>$coupon_data->id,'user_id'=>$user_id])->count();
+                        if($used_count >= $coupon_data->usage_per_user){
+                            $status = "4";
+                            $coupon_message = "You have used mnaximum limit for this coupon";
+                        }else{
+                            if($coupon_data->amount_type == 1){
+                                //percentage
+                                $percentage = $coupon_data->coupon_amount;
+                                $coupon_discount = ($amount * $percentage)/100;
+                                if($coupon_discount > $coupon_data->coupon_maximum_spend){
+                                    $coupon_discount = $coupon_data->coupon_maximum_spend;
+                                }
+                            }else{
+                                if($amount < $coupon_data->coupon_amount){
+                                    $coupon_discount = $amount;
+                                }else{
+                                    $coupon_discount = $coupon_data->coupon_amount;
+                                }
+                            }
+                            $status = "1";
+                        }
+                    }
+                }
+            }else{
+                $status = "4";
+                $coupon_message = "invalid coupon code";
+            }
+        }
+
+        return ['status'=>$status,'coupon_message'=>$coupon_message,'coupon_discount'=>$coupon_discount];
+    }
 
   public function complete_manual_booking_old(REQUEST $request){
     $status = "1";
