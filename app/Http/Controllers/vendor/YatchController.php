@@ -2836,7 +2836,6 @@ class YatchController extends Controller
 
         $status = "1";
         $message = "booking created successfully";
-        $o_data = [];
         if($booking->user_id > 0){
             
             send_booking_email($booking->id);
