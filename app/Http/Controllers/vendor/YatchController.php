@@ -2216,7 +2216,21 @@ class YatchController extends Controller
         $message = "Kindly fill all the required fields";
         $errors = $validator->messages();
     } else {
-        
+        $coupon_code = $request->coupon_code??'';
+        $o_data['coupon_applied_status'] = "0";
+        $o_data['coupon_message'] = "";
+        $coupon_data = [];
+        if($coupon_code !=''){
+            $check_coupon = Coupons::where(['coupon_code'=>$coupon_code,'coupon_status'=>1])->whereDate('coupon_end_date','>=',date('Y-m-d'))->whereDate('coupon_start_date','<=',date('Y-m-d'))->get();
+
+            if($check_coupon->count() == 0){
+                $status = "4";
+                $o_data['coupon_message'] = "invalid coupon code provided";
+                $message = "invalid coupon code provided";
+            }else{
+                $coupon_data = $check_coupon->first();
+            }
+        }
         $tax_data = Setting::where(['meta_key'=>'tax'])->get()->first();
         $tax_percentage = $tax_data->meta_value;
         $user_id = Auth::id();
@@ -2453,12 +2467,25 @@ class YatchController extends Controller
 
         $tax = ( ($amount_total - $discount) * $tax_percentage) /  100;
         $grand_total = $amount_total + $tax - $discount; 
+        if(!empty($coupon_data)){
+            $ret = $this->processCouponData($coupon_data,($amount_total - $discount),$user_id,$request);
+            if($ret['status'] == 1){
+                $o_data['coupon_applied_status'] = (string)$ret['status'];
+                $o_data['coupon_message'] = "coupon applied successfully";
+                $coupon_discount = $ret['coupon_discount'];
+                $tax = ( ($amount_total - $discount - $coupon_discount) * $tax_percentage) /  100;
+                $grand_total = $amount_total + $tax - $discount - $coupon_discount;
+            }else{
+                $o_data['coupon_message'] = $ret['coupon_message'];
+            }
+        }
         
         $o_data['sub_total'] = (string)$sub_total;
         $o_data['amount_total'] = (string)$amount_total;
         $o_data['addon_prices'] = (string)$addon_prices;
         $o_data['extra_product_prices'] = (string)$extra_product_prices;
         $o_data['discount'] = (string)$discount;
+        $o_data['coupon_discount']= (string)$coupon_discount;
         $o_data['tax'] = (string)$tax;
         $o_data['tax_percentage'] = (string)$tax_percentage;
         $o_data['grand_total'] = (string)$grand_total;
@@ -2790,6 +2817,7 @@ class YatchController extends Controller
         $booking->sub_total = $sub_total;
         $booking->discount= $discount;
         $booking->tax = $tax;
+        $booking->coupon_id = $coupon_data->id??0;
         $booking->tax_percentage= $tax_percentage;
         $booking->grand_total = $grand_total;
         $booking->extra_product_prices = $extra_product_prices;
