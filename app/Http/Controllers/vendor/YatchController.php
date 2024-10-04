@@ -2634,7 +2634,7 @@ class YatchController extends Controller
                         });
 
         
-        if($pacakge_data->count() > 0){
+        if($package_id > 0 && $pacakge_data->count() > 0){
             $pacakge_data = $pacakge_data->first();
             $sub_total = $pacakge_data->offer_price ?? 0;
 
@@ -2877,7 +2877,7 @@ class YatchController extends Controller
             
         }
         
-        send_booking_email_provider($booking->id);
+        // send_booking_email_provider($booking->id);
         // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
         
     }
