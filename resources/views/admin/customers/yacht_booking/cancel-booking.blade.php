@@ -43,7 +43,7 @@
 
         // Perform AJAX call to submit form
         $.ajax({
-            url: '{{ config("app.url") }}admin/customers/package_booking/cancel',
+            url: '{{ config("app.url") }}/admin/customers/package_booking/cancel',
             method: 'POST',
             data: formData,
             headers: {

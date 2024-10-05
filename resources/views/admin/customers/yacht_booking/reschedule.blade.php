@@ -97,7 +97,7 @@
 
         // Make an AJAX request to fetch slots for the selected date
         $.ajax({
-            url: '{{ config("app.url") }}admin/customers/package_booking/get-available-slots',
+            url: '{{ config("app.url") }}/admin/customers/package_booking/get-available-slots',
             method: 'POST',
             data: {
                 yacht_id: yachtId,
@@ -141,7 +141,7 @@
 
         // Perform AJAX call to submit form
         $.ajax({
-            url: '{{ config("app.url") }}admin/customers/package_booking/reschedule',
+            url: '{{ config("app.url") }}/admin/customers/package_booking/reschedule',
             method: 'POST',
             data: formData,
             headers: {

@@ -324,7 +324,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
 
         // Perform AJAX call to fetch the modal HTML
         $.ajax({
-            url: '{{ config('app.url') }}admin/customers/package_booking/' + bookingId + '/reschedule',
+            url: '{{ config('app.url') }}/admin/customers/package_booking/' + bookingId + '/reschedule',
             method: 'GET',
             success: function(response) {
                 // Remove existing modal if any
@@ -347,7 +347,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
 
         // Perform AJAX call to fetch the modal HTML
         $.ajax({
-            url: '{{ config('app.url') }}admin/customers/package_booking/' + bookingId + '/cancel',
+            url: '{{ config('app.url') }}/admin/customers/package_booking/' + bookingId + '/cancel',
             method: 'GET',
             success: function(response) {
                 // Remove existing modal if any
