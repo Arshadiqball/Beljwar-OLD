@@ -2709,8 +2709,8 @@ class YatchController extends Controller
           $help->created_by = $user_id;
           $help->title = $request->subject;
           $help->description = $request->message;
-          $help->created_at = getCreatedAt();
-          $help->updated_at = getCreatedAt();
+          $help->created_at = gmdate('Y-m-d H:i:s');
+          $help->updated_at = gmdate('Y-m-d H:i:s');
           $help->active = 0;
           $help->save();
           $status  = "1";
