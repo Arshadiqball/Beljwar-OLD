@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\admin\UsersController;
 use App\Http\Middleware\IsAdmin;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
@@ -18,7 +19,7 @@ Route::get('/clear', function () {
 
 
 Route::get('/change_order_status', function () {
-   
+
     // // change all package orders and yacht orders rows status to upcoming
     // $package_orders = DB::table('package_orders')->update(['status' => 'upcoming']);
     // $yacht_orders = DB::table('yacht_orders')->update(['status' => 'upcoming']);
@@ -78,6 +79,7 @@ Route::namespace('App\Http\Controllers\admin')->prefix('admin')->middleware('adm
     Route::get('/yatch-providers', [YatchController::class, 'getProviders'])->name('yatch.providers');
 
     // Package Category
+    Route::get("category/all", "Category@getAllCategories")->name("package.category.all");
     Route::get("category", "Category@index")->name("package.category");
     Route::get("category/create", "Category@create");
     Route::post("category/change_status", "Category@change_status");
@@ -97,6 +99,7 @@ Route::namespace('App\Http\Controllers\admin')->prefix('admin')->middleware('adm
 
     // Users
     Route::get('all', 'AdminUserController@all_users')->name('all');
+    Route::get('/users/category/{categoryId}', [UsersController::class, 'getProvidersByCategory']);
     // Route::get('customers', 'AdminUserController@customers')->name('customers');
 
     // Customer User
@@ -176,7 +179,7 @@ Route::namespace('App\Http\Controllers\vendor')->prefix('admin')->middleware('ad
     Route::get('customers/package_booking/view/{type}/{user_id}/{id}', 'PackageBookingController@view')->name('package_booking.view');
     Route::get('customers/package-booking_v2/{type}/{user_id}', 'PackageBookingController@index_v2')->name('package_booking.index_v2');
     Route::get('customers/package_booking/view_v2/{id}', 'PackageBookingController@view_v2')->name('package_booking.view_v2');
-    
+
     // Yacht booking
     Route::get('customers/yacht-booking/{type}/{user_id}', 'YachtBookingController@index')->name('yacht_booking.index');
     Route::get('customers/yacht-booking_v2/{type}/{user_id}', 'YachtBookingController@index_v2')->name('yacht_booking.index_v2');

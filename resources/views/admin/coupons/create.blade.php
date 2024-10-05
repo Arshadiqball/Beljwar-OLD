@@ -1,6 +1,9 @@
 {{-- Extends layout --}}
 @extends('admin.template.layout')
 
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
 {{-- Content --}}
 @section('content')
 <div class="card mb-5">
@@ -90,20 +93,61 @@
                 <div class="col-md-6 mb-2">
                     <div class="form-group">
                         <label>Applied To<b class="text-danger">*</b></label>
-                        <select name="applied_to" class="form-control" required>
+                        <select name="applied_to" id="applied_to" class="form-control" required>
                             <option value="package" {{ $applied_to == 'package' ? 'selected' : '' }}>Package</option>
                             <option value="yatch" {{ $applied_to == 'yatch' ? 'selected' : '' }}>Yatch</option>
                         </select>
                     </div>
                 </div>
-                <div id="yatch_providers_container" class="form-group">
-                    <label>Select Yatch Providers:</label>
-                    <select name="provider_ids[]" id="yatch_providers" class="form-control yatch-select" multiple>
-                        @foreach($formattedProviders as $provider)
-                            <option value="{{ $provider['id'] }}">{{ $provider['name'] }}</option>
-                        @endforeach
-                    </select>
+                @php
+                    $selectedProviderIds = [];
+                    if(!empty($provider_id)){
+                        // Convert the comma-separated string to an array
+                        $selectedProviderIds = explode(',', $provider_id);
+                    }
+                @endphp
+
+                <?php // echo "<pre>"; print_r($selectedProviderIds); ?>
+
+                <div class="col-md-6 mb-2" id="appliedDropdownBased">
+
+                    <div id="yatch_providers_container" class="form-group" style="{{ $applied_to == 'yatch' ? '' : 'display: none;' }}">
+                        <label>Select Yatch Providers:</label>
+                        <select name="provider_ids[]" id="yatch_providers" class="form-control basic-multiple yatch-select" multiple>
+                            @foreach($formattedProviders as $provider)
+                                <option value="{{ $provider['id'] }}" {{ ( $applied_to == 'yatch') && in_array($provider['id'], $selectedProviderIds) ? 'selected' : '' }}>{{ $provider['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div id="category_container" style="{{ $applied_to == 'package' ? '' : 'display: none;' }}">
+                        <label>Category</label>
+                        <select name="category" id="categoryDropdown" class="form-control category-select" >
+                            <option value="">Please Select Category</option>
+                            @if(!empty($categories))
+                                @foreach($categories as $category)
+                                    <option value="{{ $category['id'] }}" {{ (isset($cat_id) && $cat_id == $category['id']) ? 'selected' : ''  }}> {{ $category['name']}}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </div>
                 </div>
+
+                <div class="col-md-12 mb-2">
+                    <div class="col-md-6 mb-2" id="providerContainer" style="{{ $applied_to == 'package' ? '' : 'display: none;' }}">
+                        <label>Provider</label>
+                        <select name="provider[]" id="providerDropdown" class="form-control basic-multiple provider-select" multiple>
+                            <option value="">Please Select Provider</option>
+                            @if(!empty($users))
+                                @foreach($users as $user)
+                                    <option value="{{ $user->id }}" {{ in_array($user->id, $selectedProviderIds) ? 'selected' : '' }}> {{ $user->name }}</option>
+                                @endforeach
+                            @endif
+
+                        </select>
+                    </div>
+                </div>
+
                 <div class="col-md-6 mb-2">
                     <div class="form-group">
                         <button type="submit" class="btn btn-primary">Submit</button>
@@ -187,6 +231,124 @@
                 App.alert(e.responseText, 'Oops!');
             }
         });
+    });
+
+    $(document).ready(function() {
+
+        $('.basic-multiple').select2();
+
+        $('#applied_to').change(function() {
+            var selectedValue = $(this).val();
+
+            // // Hide both dropdowns initially
+            $('#category_container').hide();
+            $('#yatch_providers_container').hide();
+
+            // Make AJAX call based on selection
+            if (selectedValue === 'package') {
+                fetchCategories();
+                $('#category_container').show();
+                $('#providerContainer').show();
+            } else {
+                $('#yatch_providers_container').show();
+                $('#providerContainer').hide();
+                //fetchProviders();
+            }
+        });
+
+        function fetchCategories() {
+            var selectedCatId = '{{ $cat_id ?? null }}';
+
+            // AJAX call to fetch categories
+            $.ajax({
+                url: '/public/admin/category/all',  // Update the URL to your actual API endpoint
+                method: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    var categorySelect = $('#categoryDropdown');
+                    categorySelect.empty();
+
+                    categorySelect.append('<option>Please Select Catgeory </option>');
+
+                    // Iterate through each category in the data array and append options
+                    $.each(data, function(index, category) {
+                        var option = $('<option>', {
+                            value: category.id,  // Use the category's ID as the option value
+                            text: category.name  // Use the category's name as the option text
+                        });
+
+                        // Check if the category ID matches the selectedCatId (pre-select if they match)
+                        if (category.id == selectedCatId) {
+                            option.prop('selected', true); // Mark as selected
+                        }
+
+                        categorySelect.append(option); // Add the option to the dropdown
+                    });
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error fetching categories:', error);
+                }
+            });
+        }
+
+
+        $(document).on('change', '#categoryDropdown', function() {
+            // Get the selected value
+            var category_id = $(this).val();
+
+            if(category_id) {
+                $('#providerDropdown').empty();
+                // Perform AJAX call
+                $.ajax({
+                    url: '/public/admin/users/category/' + category_id, // Update with your actual API endpoint
+                    method: 'GET',
+
+                    success: function (response) {
+                        // Handle success response
+                        $('#providerContainer').show();
+                        console.log('Data received:', response);
+                        $.each(response, function (index, user) {
+                            $('#providerDropdown').append(
+                                $('<option>', {
+                                    value: user.id,  // Use the category's ID as the option value
+                                    text: user.name  // Use the category's name as the option text
+                                })
+                            );
+                        });
+                    },
+                    error: function (xhr, status, error) {
+                        // Handle error
+                        console.error('Error fetching data:', error);
+                    }
+                });
+            }
+        });
+
+        function fetchProviders() {
+            // AJAX call to fetch providers
+            $.ajax({
+                url: '/api/get-providers',  // Update the URL to your actual API endpoint
+                method: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    var providerSelect = $('#provider_select');
+                    $.each(data.providers, function(index, provider) {
+                        providerSelect.append(
+                            $('<option>', {
+                                value: provider.id,  // Assuming provider object has 'id'
+                                text: provider.name  // Assuming provider object has 'name'
+                            })
+                        );
+                    });
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error fetching providers:', error);
+                }
+            });
+        }
+
+        // Trigger change event on page load to set initial visibility
+        // $('#applied_to').trigger('change');
     });
 </script>
 @stop

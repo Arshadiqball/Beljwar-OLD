@@ -3,14 +3,23 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Categories;
 use App\Models\Coupons;
 use App\Models\Vendor\Yatch;
+use App\Services\UserService;
 use Illuminate\Http\Request;
 use Validator;
 use Illuminate\Validation\Rule;
 
 class CouponController extends Controller
 {
+    protected $userService;
+
+    public function __construct(UserService $userService)
+    {
+        $this->userService = $userService;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -32,7 +41,7 @@ class CouponController extends Controller
     {
         $page_heading = "Create Coupon";
         $mode = "create";
-        
+
         $id = "";
         $coupon_title = "";
         $coupon_code = "";
@@ -45,9 +54,9 @@ class CouponController extends Controller
         $coupon_maximum_spend = 0.00;
         $usage_per_coupon = 0;
         $usage_per_user = 0;
-        $coupon_status = 1; 
-        $applied_to = "yatch"; 
-        
+        $coupon_status = 1;
+        $applied_to = "yatch";
+
         $providers = Yatch::with('user')->get();
 
         // Format the response
@@ -57,12 +66,14 @@ class CouponController extends Controller
                 'name' => $yatch->name . ' (' . $yatch->user->name . ')'
             ];
         });
-    
+
+        $categories = Categories::all();
+
         return view("admin.coupons.create", compact(
-            'page_heading', 'mode', 'id', 'coupon_title', 'coupon_code', 'coupon_amount', 
-            'amount_type', 'coupon_description', 'coupon_start_date', 'coupon_end_date', 
-            'coupon_minimum_spend', 'coupon_maximum_spend', 'usage_per_coupon', 
-            'usage_per_user', 'coupon_status', 'applied_to', 'formattedProviders'
+            'page_heading', 'mode', 'id', 'coupon_title', 'coupon_code', 'coupon_amount',
+            'amount_type', 'coupon_description', 'coupon_start_date', 'coupon_end_date',
+            'coupon_minimum_spend', 'coupon_maximum_spend', 'usage_per_coupon',
+            'usage_per_user', 'coupon_status', 'applied_to', 'formattedProviders', 'categories'
         ));
     }
 
@@ -77,9 +88,9 @@ class CouponController extends Controller
         $status = "0";
         $message = "";
         $errors = [];
-        
+
         $id = $request->id ?? null; // Get id, or set it to null if not provided
-    
+
         $validator = Validator::make($request->all(), [
             'coupon_code' => [
                 'required',
@@ -90,12 +101,21 @@ class CouponController extends Controller
             'coupon_end_date' => 'required|date|after:coupon_start_date',
             'coupon_amount' => 'required|numeric',
         ]);
-    
+
         if ($validator->fails()) {
             $status = "0";
             $message = "Validation error occurred";
             $errors = $validator->messages();
         } else {
+
+            $providerIds = [];
+
+            // Check applied_to and fetch the correct array
+            $providerIds = $request->input('applied_to') == 'yatch' ? $request->input('provider_ids', []) : ($request->input('applied_to') == 'package' ? $request->input('provider', []) : []);
+
+            // Convert the providerIds array into a comma-separated string
+            $providerIdsString = implode(',', $providerIds);
+
             $data = [
                 'coupon_title' => $request->coupon_title,
                 'coupon_code' => strtoupper($request->coupon_code),
@@ -104,32 +124,43 @@ class CouponController extends Controller
                 'coupon_end_date' => $request->coupon_end_date,
                 'amount_type' => $request->amount_type,
                 'coupon_amount' => $request->coupon_amount,
-                'minimum_amount' => $request->minimum_amount ?? 0,  
+                'minimum_amount' => $request->minimum_amount ?? 0,
                 'coupon_minimum_spend' => $request->coupon_minimum_spend,
                 'coupon_maximum_spend' => $request->coupon_maximum_spend,
                 'usage_per_coupon' => $request->usage_per_coupon,
                 'usage_per_user' => $request->usage_per_user,
-                'provider_id' => $request->provider_id,
+                'provider_id' => $providerIdsString,
                 'coupon_status' => $request->coupon_status,
                 'applied_to' => $request->applied_to,
-                'provider_id' => 10,
             ];
-    
+
             if (!empty($id)) { // Check if id is provided (update case)
                 $coupon = Coupons::find($id);
                 $coupon->update($data);
                 $status = "1";
                 $message = "Coupon updated successfully";
             } else {
-                Coupons::create($data);
+                $coupon = Coupons::create($data);
                 $status = "1";
                 $message = "Coupon added successfully";
             }
+
+            // Sync the categories with the coupon
+            if (!empty($request->category)) {
+                $coupon->categories()->sync($request->category);
+            }
+
+            /*if (!empty($providerIds)) {
+                $type = $request->input('type',  $request->applied_to); // Get the type if provided
+                $coupon->providers()->sync(array_map(function ($providerId) use ($type) {
+                    return ['user_id' => $providerId, 'type' => $type]; // Prepare the array for sync
+                }, $providerIds));
+            }*/
         }
-    
+
         return response()->json(['status' => $status, 'message' => $message, 'errors' => $errors]);
     }
-  
+
     /**
      * Show the form for editing the specified resource.
      *
@@ -142,7 +173,7 @@ class CouponController extends Controller
         if ($coupon) {
             $page_heading = "Edit Coupon";
             $mode = "edit";
-    
+
             $providers = Yatch::with('user')->get();
 
             // Format the response
@@ -152,6 +183,15 @@ class CouponController extends Controller
                     'name' => $yatch->name . ' (' . $yatch->user->name . ')'
                 ];
             });
+
+            $categories = Categories::all();
+            $users  = [];
+            $cat_id = '';
+            if(count($coupon->categories) > 0){
+                $selectedCat = $coupon->categories;
+                $cat_id = ( !empty($selectedCat) && count($coupon->categories) > 0) ? $selectedCat[0]['id'] : '';
+                $users = $this->userService->getUsersByCategory($cat_id);
+            }
 
             // Ensure that you're passing the values for the form fields.
             return view("admin.coupons.create", [
@@ -172,12 +212,15 @@ class CouponController extends Controller
                 'coupon_status' => $coupon->coupon_status,
                 'applied_to' => $coupon->applied_to,
                 'provider_id' => $coupon->provider_id,
-                'formattedProviders' => $formattedProviders
+                'formattedProviders' => $formattedProviders,
+                'categories' => $categories,
+                'cat_id' => $cat_id,
+                'users' => $users,
             ]);
         } else {
             abort(404);
         }
-    }   
+    }
 
     /**
      * Remove the specified resource from storage.

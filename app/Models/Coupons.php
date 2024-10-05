@@ -27,4 +27,21 @@ class Coupons extends Model
         'coupon_status',
         'applied_to',
     ];
+
+    public function providers()
+    {
+        return $this->belongsToMany(User::class, 'coupon_providers', 'coupon_id', 'user_id')
+            ->withPivot('type')
+            ->withTimestamps();
+    }
+
+    public function categories()
+    {
+        return $this->belongsToMany(
+            Categories::class, // Related model
+            'coupon_categories',         // The pivot table name
+            'coupon_id',                 // Foreign key on the pivot table for the Coupons model
+            'category_id'                // Foreign key on the pivot table for the Category model
+        );
+    }
 }
