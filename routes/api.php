@@ -271,9 +271,9 @@ Route::namespace('App\Http\Controllers\admin')->prefix("v1")->name("api.v1.")->g
     // Routes prefix with general
     Route::prefix("general")->name("customer.")->group(function () {
 
-        Route::post('get_social_data', 'YatchController@get_social_data')->name('get_social_data');
+        Route::post('get_social_data', 'HearAboutUsController@get_social_data')->name('get_social_data');
 
-        Route::post('help_and_support', 'YatchController@helpAndSupport')->name('help_and_support');
+        Route::post('help_and_support', 'HearAboutUsController@helpAndSupport')->name('help_and_support');
     
         Route::get("/countries", "CountryController@apiGetCountries");
 
