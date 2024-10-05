@@ -2653,7 +2653,7 @@ class YatchController extends Controller
 
         // Canceled bookings (assuming 'canceled' status is stored in the booking_status column)
         $canceledBookings = Bookings::where('provider_user_id', $user_id)
-                                    ->where('booking_status', config('global.order_status_canceled')) // Update the status according to your config or database value
+                                    ->where('booking_status', config('global.order_status_cancelled')) // Update the status according to your config or database value
                                     ->count();
 
         // Upcoming bookings (assuming bookings with a future date are considered upcoming)
