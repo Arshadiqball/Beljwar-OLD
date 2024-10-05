@@ -42,6 +42,7 @@
                             <div class="form-group">
                                 <label>Reason for Reschedule</label>
                                 <textarea name="reschedule_reason" class="form-control" id="rescheduleReason"></textarea>
+                                <div id="cancelReasonError" class="text-danger" style="display:none;"></div>
                             </div>
                         </div>
                     </div>
@@ -153,6 +154,17 @@
             },
             error: function(xhr, status, error) {
                 console.error('Error saving changes:', error);
+
+                // Display error messages returned from backend
+                if (xhr.responseJSON && xhr.responseJSON.errors) {
+                    let errorMessages = xhr.responseJSON.errors;
+                    $.each(errorMessages, function(field, messages) {
+                        // Create a div for error message
+                        let errorDiv = $('<div class="error-message text-danger"></div>').text(messages.join(', '));
+                        // Append the error message below the corresponding field
+                        $('[name="' + field + '"]').after(errorDiv);
+                    });
+                }
             }
         });
     });
