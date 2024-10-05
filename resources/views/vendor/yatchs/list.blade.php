@@ -10,15 +10,138 @@
 <?php $permission_id = "yatchs"; ?>
 <div class="card mb-5">
     <?php /* if(get_user_permission({{$permission_id}},'c')) { */ ?>
-    @if ($user_id != "all")
+    {{-- @if ($user_id != "all") --}}
 
     <div class="card-header">
         <a href="{{ route(route_name_admin_vendor($type, 'yatch.create'), ['user_id' => $user_id, 'type' => $type]) }}" class="btn-custom btn mr-2 mt-2 mb-2"><i class="fa-solid fa-plus"></i> Add New Yatch</a>
     </div>
-    @endif
+    {{-- @endif --}}
     <?php /* } */ ?>
     <div class="card-body">
-        <div class="table-responsive">
+
+        <form id="fltr_form" action="" method="get">
+            <div class="row">
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" name="name" class="form-control" value="{{ $name }}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Captain Name</label>
+                            <input type="text" name="captain_name" class="form-control" value="{{ $captain_name }}">
+                        </div>
+                    </div>
+
+                    @if ($type == 'admin')
+                        <div class="col-md-6 cnd_indvl">
+                            <div class="form-group">
+                                <label>Vendors</label>
+                                <select class="form-control" name="vendor_sel" id="vendorSelect" autocomplete="off" >
+                                    <option value="">Please Select</option>
+                                    @foreach ($vendors as $vendor)
+                                    <option @if($vendor_sel==$vendor->user_id) selected @endif
+                                       value="{{ $vendor->user_id }}">{{ $vendor->user->name }}</option>
+                                    @endforeach;
+                                </select>
+                                <span id="mob_err"></span>
+                            </div>
+                        </div>
+                    @endif
+
+                    <div class="col-md-6 cnd_indvl">
+                        <div class="form-group">
+                            <label>Yatch Type</label>
+                            <select class="form-control" name="yatch_type" autocomplete="off" "">
+                                <option value="">Please chose</option>
+                                @foreach ($yacht_types_master as $entry)
+                                <option @if($yatch_type==$entry->id) selected @endif
+                                     value="{{ $entry->id }}">{{ $entry->name }}</option>
+                                @endforeach;
+                            </select>
+                            <span id="mob_err"></span>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Year/Refit</label>
+                            <input type="number" name="year_refit" class="form-control frmt_number" value="{{ $year_refit }}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Capacity</label>
+                            <input type="text" name="capacity" class="form-control" value="{{ $capacity }}">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Show in Special yatches</label>
+                            <select name="show_in_special_yatches" class="form-control">
+                                <option value="">Please chose</option>
+                                <option {{(request()->get('show_in_special_yatches') === 'yes')?'selected':''}} value="yes">Yes</option>
+                                <option {{(request()->get('show_in_special_yatches') === 'no')?'selected':''}} value="no">No</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Active Yatches</label>
+                            <select name="active" class="form-control">
+                                <option value="">Please chose</option>
+                                <option {{request()->get('active') === 'yes' ?'selected':''}} value="yes">Yes</option>
+                                <option {{request()->get('active') === 'no' ?'selected':''}} value="no">No</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label>Size (M<sup>2</sup>)</label>
+                                    <input type="text" name="size_m2" class="form-control" value="{{ $size_m2 }}" />
+                                </div>
+                                <div class="col-sm-6">
+                                    <label>Size (Ft<sup>2</sup>)</label>
+                                    <input type="text" name="size_ft2" class="form-control" value="{{ $size_ft2 }}"  />
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Facilities</label>
+                            <select class="form-control jqv-input product_catd" name="facilities">
+                                <option value="">Please chose</option>
+                                @foreach($facilities_master as $key => $val)
+                                <option value="{{ $val['id'] }}" {{ $val['id'] == $facilities ? 'selected' : '' }}>
+                                    {{ $val['name'] }}
+                                </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+
+                <div class="col-md-4 mt-4">
+
+                    <button type="submit" class="btn btn-primary mt-1">Filter</button>
+                    <button id="reset" type="button" class="btn btn-primary mt-1 ml-2 fltr_form_reset">Reset</button>
+
+                </div>
+            </div>
+        </form>
+
+        <div class="table-responsive mt-5">
             <table class="table table-condensed table-striped" id="example2">
                 <thead>
                     <tr>
@@ -53,7 +176,7 @@
                         <td>
                             <div class="d-flex align-items-center">
                                 <span class="ml-3">
-                                    <a href="#" class="yellow-color text-uppercase">{{ $yatch->user->vendor_details->account_type === "company" ?  $yatch->user->vendor_details->company_name : $yatch->user->name}}</a>
+                                    <a href="#" class="yellow-color text-uppercase">{{ isset($yatch->user->vendor_details) && $yatch->user->vendor_details->account_type === "company" ?  $yatch->user->vendor_details->company_name : $yatch->user->name}}</a>
                                     <div>{{$yatch->user->email}}</div>
                                     <div>+{{$yatch->user->dial_code}} {{$yatch->user->phone}}</div>
                                 </span>
@@ -99,7 +222,7 @@
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="{{route(route_name_admin_vendor($type, 'yacht_rate_schedule.edit'), ['user_id' => $uid, 'id' => $yatch->id, 'type' => $type])}}">Yatch Schedules</a>
                                     <a class="dropdown-item" href="{{route(route_name_admin_vendor($type, 'yacht_rate.index'), ['user_id' => $uid, 'id' => $yatch->id, 'type' => $type])}}">Yatch Rates</a>
-                                 
+
                                     <a class="dropdown-item" href="{{route(route_name_admin_vendor($type, 'yatch_offers.index'), ['user_id' => $uid, 'yacht_id' => $yatch->id, 'type' => $type])}}">Yatch Offers</a>
                                     <a class="dropdown-item" href="{{ route(route_name_admin_vendor($type, 'yacht_booking.create'), ['user_id' => $uid, 'id' => $yatch->id, 'type' => $type]) }}"><i class="flaticon-pencil-1"></i>Create Booking</a>
                                 </div>

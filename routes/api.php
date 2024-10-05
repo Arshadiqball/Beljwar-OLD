@@ -3,6 +3,7 @@
 use App\Http\Controllers\admin\FacilityController;
 use App\Http\Controllers\admin\YachtTypeController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\vendor\PackageController;
 use App\Http\Controllers\vendor\YacthRateController;
 use App\Http\Controllers\vendor\YacthRateScheduleController;
 use App\Models\Vendor\YachtRatesSchedule;
@@ -274,7 +275,7 @@ Route::namespace('App\Http\Controllers\admin')->prefix("v1")->name("api.v1.")->g
         Route::post('get_social_data', 'HearAboutUsController@get_social_data')->name('get_social_data');
 
         Route::post('help_and_support', 'HearAboutUsController@helpAndSupport')->name('help_and_support');
-    
+
         Route::get("/countries", "CountryController@apiGetCountries");
 
         //hear about us
@@ -333,5 +334,5 @@ Route::namespace("App\Http\Controllers")->prefix('v1')->name("api.v1")->group(fu
     Route::post('get_page','CMSController@get_page')->name('cms.get_page');
     Route::post('faq','CMSController@faq')->name('cms.faq');
 
-
+    Route::get('package_related_by_user_id/{userId}', [PackageController::class , 'get_package_related_by_user_id']);
 } );
