@@ -10,14 +10,146 @@
 <?php $permission_id = "vendor_package"; ?>
 <div class="card mb-5">
     <?php /* if(get_user_permission({{$permission_id}},'c')) { */ ?>
-    @if ($user_id != "all")
+    {{-- @if ($user_id != "all") --}}
     <div class="card-header">
         <a href="{{ route(route_name_admin_vendor($type, 'package.create'), ['user_id' => $user_id, 'type' => $type]) }}" class="btn-custom btn mr-2 mt-2 mb-2"><i class="fa-solid fa-plus"></i> Add New Package</a>
     </div>
-    @endif
+    {{-- @endif --}}
     <?php /* } */ ?>
     <div class="card-body">
-        <div class="table-responsive">
+        <form id="fltr_form" action="" method="get">
+            <div class="row">
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" name="name" class="form-control"  data-parsley-required-message="Enter Package Name" value="{{ $name }}">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Sub Title</label>
+                        <input type="text" name="sub_title" class="form-control"  data-parsley-required-message="Enter Sub Title" value="{{ $sub_title }}">
+                    </div>
+                </div>
+
+                @if ($type == 'admin')
+                    <div class="col-md-4 cnd_indvl">
+                        <div class="form-group">
+                            <label>Vendors</label>
+                            <select class="form-control" name="vendor_id" id="vendorSelect" autocomplete="off" >
+                                <option value="">Please Select</option>
+                                @foreach ($vendors as $vendor)
+                                <option @if($vendor_id==$vendor->user_id) selected @endif
+                                     value="{{ $vendor->user_id }}">{{ $vendor->user->name }}</option>
+                                @endforeach;
+                            </select>
+                            <span id="mob_err"></span>
+                        </div>
+                    </div>
+                @endif
+
+                <div class="col-md-4 cnd_indvl"> 
+                    <div class="form-group">
+                        <label>Yatch    <div class="spinner-border spinner-border-sm d-none" id="spinner-yatch" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                        </label>
+                        <select class="form-control" name="yatch_id" id="yachtSelect">
+                            <option value="">Please Select</option>
+                            @foreach ($yatches as $yatch)
+                            <option  @if($yatch_id==$yatch->id) selected @endif
+                            value="{{ $yatch->id }}">{{ $yatch->name }}</option>
+                            @endforeach;
+                        </select>
+                        <span id="mob_err"></span>
+                    </div>
+                </div>
+
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Price</label>
+                        <input type="number" name="price" class="form-control frmt_price"  data-parsley-required-message="Enter price" value="{{ $price }}">
+                    </div>
+                </div>
+
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Offer Price</label>
+                        <input type="number" name="offer_price" class="form-control frmt_price" data-parsley-required-message="Enter offer price" value="{{ $offer_price }}">
+                    </div>
+                </div>
+
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Package Category</label>
+                        <select class="form-control jqv-input product_catd" name="categories">
+                            <option value="">Select Categories</option>
+                            @foreach($package_categories as $key => $val)
+                            @if ($val->sub->count() > 0)
+                            <optgroup label="{{  $val->name }}">
+                                @foreach($val->sub as $sub)
+                                <option data-style="background-color: #ff0000;" value="{{ $sub->id }}" {{ in_array($sub->id, $categories) ? 'selected' : '' }}>
+                                    {!! str_repeat('&nbsp;', 4) !!} {{ $sub->name }}
+                                </option>
+                                @endforeach
+                            </optgroup>
+                            @else
+                            
+                            <option value="{{ $val->id }}" {{ $val->id == $categories ? 'selected' : '' }}>
+                                {{ $val->name }}
+                            </option>
+                            @endif
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Addons</label>
+                        <select class="form-control jqv-input product_catd"  name="addons" >
+                            <option value="">Please chose</option>
+                            @foreach($addons_master as $key => $val)
+                            <option value="{{ $val['id'] }}" {{ $val['id'] == $addons ? 'selected' : '' }}>
+                                {{ $val['name'] }}
+                            </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Facilities</label>
+                        <select class="form-control jqv-input product_catd" name="facilities">
+                            <option value="">Please chose</option>
+                            @foreach($facilities_master as $key => $val)
+                            <option value="{{ $val['id'] }}" {{ $val['id'] == $facilities ? 'selected' : '' }}>
+                                {{ $val['name'] }}
+                            </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+
+                <div class="col-md-4 mt-4">
+
+                    <button type="submit" class="btn btn-primary mt-1">Filter</button>
+                    <button id="reset" type="button" class="btn btn-primary mt-1 ml-2 fltr_form_reset">Reset</button>
+
+                </div>
+
+            </div>
+        </form>
+
+        <div class="table-responsive mt-5">
             <table class="table table-condensed table-striped" id="example2">
                 <thead>
                     <tr>
@@ -33,7 +165,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    
+
                 <?php $i = $packages->perPage() * ($packages->currentPage() - 1); ?>
 
                     @foreach ($packages as $package)
@@ -92,7 +224,7 @@
                                     <a class="dropdown-item" href="{{ route(route_name_admin_vendor($type, 'package.edit'), ['user_id' => $uid, 'id' => $package->id, 'type' => $type]) }}"><i class="flaticon-pencil-1"></i> Edit</a>
                                     <?php /* <!-- @endif  --> */ ?>
                                     <?php /*  <!-- @if(get_user_permission({{$permission_id}},'d')) --> */ ?>
-                                    <a class="dropdown-item cstm_lst_delete_itm" data-userid="{{$uid}}" data-itemid="{{$package->id}}" data-csrf="{{ csrf_token() }}" data-redirect="{{ route(route_name_admin_vendor($type, 'package.index'), ['user_id' => $uid, 'type' => $type]) }}" href="{{ route(route_name_admin_vendor($type, 'package.delete')) }}"><i class="flaticon-delete-1"></i> Delete</a>
+                                    <a class="dropdown-item cstm_lst_delete_itm" data-userid="{{$uid}}" data-itemid="{{$package->id}}" data-csrf="{{ csrf_token() }}" data-redirect="{{ route(route_name_admin_vendor($type, 'package.index'), ['user_id' => $user_id, 'type' => $type]) }}" href="{{ route(route_name_admin_vendor($type, 'package.delete')) }}"><i class="flaticon-delete-1"></i> Delete</a>
 
                                     <!-- <a class="dropdown-item" href="{{ route(route_name_admin_vendor($type, 'package_booking.create'), ['user_id' => $uid, 'id' => $package->id, 'type' => $type]) }}"><i class="flaticon-pencil-1"></i>Create Booking</a> -->
                                     <?php /*  <!-- @endif        --> */ ?>
@@ -189,5 +321,55 @@
         "autoWidth": true,
         "responsive": true,
     });
+
+
+    $(document).ready(function () {
+
+        const type = `{{ $type }}`
+        if(type === 'admin'){
+            $('#vendorSelect').on('change', function () {
+                var userId = $(this).val();
+                if (userId) {
+                    // $('#spinner-yatch').removeClass('d-none');
+                    $.ajax({
+                        url: '/api/v1/package_related_by_user_id/' +  userId, // Route to fetch data for all selects
+                        type: 'GET',
+                        // beforeSend: function() {
+                        //     $('#spinner-yatch').show();
+                        // },
+                        success: function (response) {
+                            console.log('response',response);
+                            // Update yatch Select
+                            $('#yachtSelect').empty().append('<option value="">Please Select</option>');
+                            $.each(response.yatches, function (key, yatch) {
+                                console.log('this tach select', yatch , $('#yachtSelect'));
+                                $('#yachtSelect').append('<option value="' + yatch.id + '">' + yatch.name + '</option>');
+                            });
+                            $('#')
+
+                            // Update addons_master Select
+                            $('#addons_master').empty().append('<option value="">Please Select</option>');
+                            $.each(response.addons_master, function (key, addon) {
+                                $('#addons_master').append('<option value="' + addon.id + '">' + addon.name + '</option>');
+                            });
+
+                            // Similarly, update other selects
+                        },
+                        error: function (error) {
+                            console.log(error);
+                        },
+                        // complete: function() {
+                        //     console.log('finsihed',$('#spinner-yatch'));
+                        //     $('#spinner-yatch').addClass('d-none');
+                        // }
+                    });
+                } else {
+                    $('#yachtSelect addons_master').empty().append('<option value="">Please select a vendor first</option>');
+                }
+            });
+        }
+    });
+
+
 </script>
 @stop

@@ -159,15 +159,15 @@
                         <td>
                             <div class="d-flex align-items-center">
                                 <span class="ml-3">
-                                    <a href="#" class="yellow-color text-uppercase">{{ $vendor->vendor_details->account_type === "company" ?  $vendor->vendor_details->company_name : $vendor->name}}</a>
+                                    <a href="#" class="yellow-color text-uppercase">{{ isset($vendor->vendor_details) && $vendor->vendor_details->account_type === "company" ?  $vendor->vendor_details->company_name : $vendor->name}}</a>
                                     <div>{{$vendor->email}}</div>
                                     <div>+{{$vendor->dial_code}} {{$vendor->phone}}</div>
                                 </span>
 
                             </div>
                         </td>
-                        <td> <span class="text-uppercase">{{ $vendor->vendor_details->gender}}</span></td>
-                        <td> <span class="text-uppercase">{{ $vendor->vendor_details->account_type}}</span></td>
+                        <td> <span class="text-uppercase">{{ isset($vendor->vendor_details) &&  $vendor->vendor_details->gender}}</span></td>
+                        <td> <span class="text-uppercase">{{ isset($vendor->vendor_details) &&  $vendor->vendor_details->account_type}}</span></td>
                         <td>
                             <label class="switch s-icons s-outline  s-outline-warning mt-2 mb-2 mr-2">
                                 <input type="checkbox" class="change_status" data-id="{{ $vendor->id }}" data-url="{{ route('admin.vendors.change_status') }}" @if ($vendor->active) checked @endif>
@@ -226,7 +226,7 @@
 
     $('body').off('submit', '#fltr_form');
     $('body').on('submit', '#fltr_form', function(e) {
-      
+
         var $form = $(this);
         var formData = new FormData(this);
         $(".invalid-feedback").remove();

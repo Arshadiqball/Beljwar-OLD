@@ -92,11 +92,30 @@ if (!function_exists('ifProductActive')) {
                         </div>
                     </div>
 
+                    @if ($type == 'admin')
+                        <div class="col-md-4 cnd_indvl">
+                            <div class="form-group">
+                                <label>Vendors<b class="text-danger">*</b></label>
+                                <select class="form-control" name="vendor_id" id="vendorSelect" autocomplete="off" required data-parsley-required-message="">
+                                    <option value="">Please Select</option>
+                                    @foreach ($vendors as $vendor)
+                                    <option @if($id) @if($vendor_id==$vendor->user_id) selected @endif
+                                        @endif value="{{ $vendor->user_id }}">{{ $vendor->user->name }}</option>
+                                    @endforeach;
+                                </select>
+                                <span id="mob_err"></span>
+                            </div>
+                        </div>
+                    @endif
 
                     <div class="col-md-4 cnd_indvl">
                         <div class="form-group">
-                            <label>Yatch<b class="text-danger">*</b></label>
-                            <select class="form-control" name="yatch_id" autocomplete="off" required data-parsley-required-message="">
+                            <label>Yatch<b class="text-danger">*</b>
+                                <div class="spinner-border spinner-border-sm d-none" id="spinner-yatch" role="status">
+                                    <span class="sr-only">Loading...</span>
+                                </div>
+                            </label>
+                            <select class="form-control" name="yatch_id" id="yachtSelect" autocomplete="off" required data-parsley-required-message="">
                                 <option value="">Please Select</option>
                                 @foreach ($yatches as $yatch)
                                 <option @if($id) @if($yatch_id==$yatch->id) selected @endif
@@ -122,9 +141,6 @@ if (!function_exists('ifProductActive')) {
                             <input type="number" name="offer_price" class="form-control frmt_price" data-parsley-required-message="Enter offer price" value="{{ $offer_price }}">
                         </div>
                     </div>
-
-
-
 
                     <div class="col-md-4">
                         <div class="form-group">
@@ -153,7 +169,7 @@ if (!function_exists('ifProductActive')) {
                     <div class="col-md-4">
                         <div class="form-group">
                             <label>Addons</label>
-                            <select class="form-control jqv-input product_catd select2" name="addons[]" data-role="select2" data-placeholder="Select Addons" data-allow-clear="true" multiple="multiple">
+                            <select class="form-control jqv-input product_catd select2" id="addons_master" name="addons[]" data-role="select2" data-placeholder="Select Addons" data-allow-clear="true" multiple="multiple">
                                 @foreach($addons_master as $key => $val)
                                 <option value="{{ $val['id'] }}" {{ in_array($val['id'], $addons) ? 'selected' : '' }}>
                                     {{ $val['name'] }}
@@ -177,10 +193,10 @@ if (!function_exists('ifProductActive')) {
                             </select>
                         </div>
                     </div>
-                    
+
                     <div class="col-12"></div>
 
-    
+
                     <div class="col-12 mt-3">
                         <div class="form-group">
                             <label>What includes<b class="text-danger">*</b></label>
@@ -866,7 +882,7 @@ if (!function_exists('ifProductActive')) {
                 xhr.upload.addEventListener("progress", function(evt) {
                     if (evt.lengthComputable) {
                         var percentComplete = Math.round((evt.loaded / evt.total) * 100);
-                        
+
                         // Update progress bar here
                         $('.progress-bar').css('width', percentComplete + '%').text(percentComplete + '%');
                     }
@@ -963,6 +979,54 @@ if (!function_exists('ifProductActive')) {
     Fancybox.bind('[data-fancybox]', {
         //
     });
+
+    $(document).ready(function () {
+        const type = `{{ $type }}`
+        if(type === 'admin'){
+            $('#vendorSelect').on('change', function () {
+                var userId = $(this).val();
+                if (userId) {
+                    // $('#spinner-yatch').removeClass('d-none');
+                    $.ajax({
+                        url: '/api/v1/package_related_by_user_id/' +  userId, // Route to fetch data for all selects
+                        type: 'GET',
+                        // beforeSend: function() {
+                        //     $('#spinner-yatch').show();
+                        // },
+                        success: function (response) {
+                            console.log('response',response);
+                            // Update yatch Select
+                            $('#yachtSelect').empty().append('<option value="">Please Select</option>');
+                            $.each(response.yatches, function (key, yatch) {
+                                console.log('this tach select', yatch , $('#yachtSelect'));
+                                $('#yachtSelect').append('<option value="' + yatch.id + '">' + yatch.name + '</option>');
+                            });
+                            $('#')
+
+                            // Update addons_master Select
+                            $('#addons_master').empty().append('<option value="">Please Select</option>');
+                            $.each(response.addons_master, function (key, addon) {
+                                $('#addons_master').append('<option value="' + addon.id + '">' + addon.name + '</option>');
+                            });
+
+                            // Similarly, update other selects
+                        },
+                        error: function (error) {
+                            console.log(error);
+                        },
+                        // complete: function() {
+                        //     console.log('finsihed',$('#spinner-yatch'));
+                        //     $('#spinner-yatch').addClass('d-none');
+                        // }
+                    });
+                } else {
+                    $('#yachtSelect addons_master').empty().append('<option value="">Please select a vendor first</option>');
+                }
+            });
+        }
+    });
+
+
 </script>
 
 

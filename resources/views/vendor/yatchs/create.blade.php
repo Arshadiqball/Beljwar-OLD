@@ -10,7 +10,9 @@
         <div class="card-body">
             <div class="">
                 <input type="hidden" name="id" id="cid" value="{{ $id }}">
-                <input type="hidden" name="user_id" id="cid" value="{{ $user_id }}">
+                @if ($type !== 'admin')
+                    <input type="hidden" name="user_id" id="cid" value="{{ $user_id }}">
+                @endif
                 @csrf()
 
                 <div class="row">
@@ -21,6 +23,22 @@
                             <input type="text" name="name" class="form-control" required data-parsley-required-message="Enter Yatch Name" value="{{ $name }}">
                         </div>
                     </div>
+
+                    @if ($type == 'admin')
+                        <div class="col-md-6 cnd_indvl">
+                            <div class="form-group">
+                                <label>Vendors<b class="text-danger">*</b></label>
+                                <select class="form-control" name="user_id" id="vendorSelect" autocomplete="off" required data-parsley-required-message="">
+                                    <option value="">Please Select</option>
+                                    @foreach ($vendors as $vendor)
+                                    <option @if($id) @if($user_id==$vendor->user_id) selected @endif
+                                        @endif value="{{ $vendor->user_id }}">{{ $vendor->user->name }}</option>
+                                    @endforeach;
+                                </select>
+                                <span id="mob_err"></span>
+                            </div>
+                        </div>
+                    @endif
 
                     <div class="col-md-6 cnd_indvl">
                         <div class="form-group">
@@ -37,7 +55,7 @@
                     </div>
 
 
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <div class="form-group">
                             <label>Year/Refit<b class="text-danger">*</b></label>
                             <input type="number" name="year_refit" class="form-control frmt_number" required data-parsley-required-message="Enter Year Refit" value="{{ $year_refit }}">
@@ -61,7 +79,7 @@
                     </div>
 
 
-                    
+
 
 
                     <div class="col-md-4">
@@ -76,7 +94,7 @@
                                     <input type="text" name="size_ft2" class="form-control" required data-parsley-required-message="Enter Yatch Size Ft2" value="{{ $size_ft2 }}"  />
                                 </div>
                             </div>
-                            
+
                         </div>
                     </div>
 
@@ -103,7 +121,7 @@
                         </div>
                     </div>
 
-                   
+
 
 
                     <div class="form-group col-md-12">
@@ -527,7 +545,7 @@
                         App.alert(res['message'], 'Success!');
                         _this.closest('.prev_div').remove();
 
-        
+
 
                     } else {
                         App.alert(res['message'] || 'Unable to delete the document.', 'Oops!');

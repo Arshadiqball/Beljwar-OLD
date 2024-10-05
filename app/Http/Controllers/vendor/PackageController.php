@@ -4,6 +4,7 @@ namespace App\Http\Controllers\vendor;
 
 use App\Models\Vendor\VendorPackage;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\Vendor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Validator;
@@ -16,6 +17,7 @@ use App\Models\Vendor\PackageProduct;
 use App\Models\Vendor\Product;
 use App\Models\Vendor\ProductCategory;
 use App\Models\Vendor\VendorPackageInclude;
+use App\Models\Vendor\VendorUserDetail;
 use Exception;
 use Illuminate\Database\QueryException;
 
@@ -26,11 +28,21 @@ class PackageController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index($type, $user_id)
+    public function index(Request $request , $type, $user_id)
     {
         // if (!get_user_permission('categories','r')) {
         //     return redirect()->route('admin.restricted_page');
         // }
+        $name = $request->name ?? null;
+        $sub_title = $request->sub_title ?? null;
+        $vendor_id = $request->vendor_id ?? null;
+        $yatch_id = $request->yatch_id ?? null;
+        $price = $request->price ?? null;
+        $offer_price = $request->offer_price ?? null;
+        $categories = $request->categories ?? null;
+        $addons = $request->addons ?? null;
+        $facilities = $request->facilities ?? null;
+
         $page_heading = "Package";
 
 
@@ -51,10 +63,77 @@ class PackageController extends Controller
             $packages_query->where('user_id', $iUserId);
         }
 
+        
+
+        if($user_id == 'all'){
+            $vendors = VendorUserDetail::all();
+            // get the addons
+            $addons_master = collect([]);
+            // Get the yatches data
+            $yatches = collect([]);
+            // Get product categories and their attached products
+            $productCategories = collect([]);
+            // Get the package includes for the user_id
+            $package_includes = collect([]);
+        }else{
+            $vendors = [];
+            // get the addons
+            $addons_master = VendorAddon::where('user_id', $user_id)->get()->toArray();
+            // Get the yatches data
+            $yatches = Yatch::where('user_id', $user_id)->get();
+            // Get product categories and their attached products
+            $productCategories = $productCategoriesWithProducts = ProductCategory::with('products')->where('user_id', $user_id)->get();
+            // Get the package includes for the user_id
+            $package_includes = VendorPackageInclude::where('vendor_user_id', $user_id)->get();
+        }
+
+        $package_categories = Categories::GetFormatedCategories();
+
+        // get the facility
+        $facilities_master = Facility::get();
+
+        if($name){
+            $packages_query->where('name', 'like', '%' . $name . '%');
+        }
+
+        if($sub_title){
+            $packages_query->where('captain_name', 'like', '%' . $sub_title . '%');
+        }
+
+        if($yatch_id){
+            $packages_query->where('yatch_id', $yatch_id);
+        }
+
+        if($price){
+            $packages_query->where('price', $price);
+        }
+
+        if($offer_price){
+            $packages_query->where('offer_price', $offer_price);
+        }
+
+        if($categories){
+            $packages_query->whereHas('categories', function($q) use ($categories){
+                $q->where('category_id', $categories);
+            });
+        }
+        if($addons){
+            $packages_query->whereHas('addons', function($q) use ($addons){
+                $q->where('addon_id', $addons);
+            });
+        }
+
+        if($facilities){
+            $packages_query->whereHas('facilities', function($q) use ($facilities){
+                $q->where('facility_id', $facilities);
+            });
+        }
+
         $packages = $packages_query->paginate(10);
 
         // Pass the yachts data to the view
-        return view('vendor.package.list', compact('page_heading', 'packages', 'type', 'user_id'));
+        return view('vendor.package.list', compact('page_heading', 'packages', 'type', 'user_id', 'name' , 'sub_title' , 
+        'vendor_id' , 'yatch_id' ,'price' , 'offer_price' ,'categories' , 'addons' , 'facilities' , 'vendors' , 'addons_master' , 'yatches' , 'package_categories' , 'productCategories' , 'package_includes', 'facilities_master'));
     }
 
 
@@ -94,26 +173,44 @@ class PackageController extends Controller
         // get the package categories where deleted is 0
         $package_categories = Categories::GetFormatedCategories();
 
-        // get the addons
-        $addons_master = VendorAddon::where('user_id', $user_id)->get()->toArray();
-
-        // Get the yatches data
-        $yatches = Yatch::where('user_id', $user_id)->get();
+        if($user_id == 'all'){
+            $vendors = VendorUserDetail::all();
+            // get the addons
+            $addons_master = collect([]);
+            // Get the yatches data
+            $yatches = collect([]);
+            // Get product categories and their attached products
+            $productCategories = collect([]);
+            // Get the package includes for the user_id
+            $package_includes = collect([]);
+        }else{
+            $vendors = [];
+            // get the addons
+            $addons_master = VendorAddon::where('user_id', $user_id)->get()->toArray();
+            // Get the yatches data
+            $yatches = Yatch::where('user_id', $user_id)->get();
+            // Get product categories and their attached products
+            $productCategories = $productCategoriesWithProducts = ProductCategory::with('products')->where('user_id', $user_id)->get();
+            // Get the package includes for the user_id
+            $package_includes = VendorPackageInclude::where('vendor_user_id', $user_id)->get();
+        }
 
         // get the facility
         $facilities_master = Facility::get();
 
-        // Get product categories and their attached products
-        $productCategories = $productCategoriesWithProducts = ProductCategory::with('products')->where('user_id', $user_id)->get();
-
-        // Get the package includes for the user_id
-        $package_includes = VendorPackageInclude::where('vendor_user_id', $user_id)->get();
-
-
         $products = [];
 
-        return view('vendor.package.create', compact('page_heading', 'id', 'categories', 'name', 'sub_title', 'price', 'offer_price', 'what_includes', 'package_details', 'departure_info', 'return_info', 'additional_info', 'cancellation_policy', 'faq_info', 'help_info', 'location', 'starting_point', 'yatch_id', 'medias', 'package_categories', 'user_id', 'type', 'addons', 'yatches', 'facilities', 'facilities_master', 'addons_master', 'productCategories', 'products', 'lattitude', 'longitude', 'videos', 'package_includes', 'includes'));
-    
+        return view('vendor.package.create', compact('vendors', 'page_heading', 'id', 'categories', 'name', 'sub_title', 'price', 'offer_price', 'what_includes', 'package_details', 'departure_info', 'return_info', 'additional_info', 'cancellation_policy', 'faq_info', 'help_info', 'location', 'starting_point', 'yatch_id', 'medias', 'package_categories', 'user_id', 'type', 'addons', 'yatches', 'facilities', 'facilities_master', 'addons_master', 'productCategories', 'products', 'lattitude', 'longitude', 'videos', 'package_includes', 'includes'));
+    }
+
+
+    public function get_package_related_by_user_id($userId){
+        $yatches = Yatch::where('user_id', $userId)->get();
+        $addons_master = VendorAddon::where('user_id', $userId)->get()->toArray();
+        $productCategories = $productCategoriesWithProducts = ProductCategory::with('products')->where('user_id', $userId)->get();
+        $package_includes = VendorPackageInclude::where('vendor_user_id', $userId)->get();
+
+        return response(compact('yatches','addons_master', 'productCategories'  , 'package_includes'));
     }
 
 
@@ -251,7 +348,7 @@ class PackageController extends Controller
 
         try {
 
-            $validator = Validator::make($request->all(), [
+            $rules = [
                 'name' => 'required',
                 'categories' => 'required',
                 'facilities' => 'required',
@@ -271,7 +368,13 @@ class PackageController extends Controller
                 'newMedias.*' => 'image|mimes:jpeg,png,jpg',
                 'newVidMedias.*' => 'mimes:mp4'
 
-            ]);
+            ];
+
+            if($request->user_id == 'all'){
+                $rules['vendor_id'] = 'required';
+            }
+
+            $validator = Validator::make($request->all(), $rules);
 
             if ($validator->fails()) {
                 $status = "0";
@@ -284,6 +387,9 @@ class PackageController extends Controller
 
                 $package = null;
                 $userId = $request->user_id;
+                if($userId === 'all'){
+                    $userId = $request->vendor_id;
+                }
 
                 if ($request->id) {
                     // Update existing package
@@ -629,7 +735,7 @@ class PackageController extends Controller
         $categoryId = $request->category_id;
 
 
-        // Find the package by the id and categoryId, using the VendorPackage->categories() relationship 
+        // Find the package by the id and categoryId, using the VendorPackage->categories() relationship
         $packages =  VendorPackage::with('vendor.vendor_details','medias', 'yatch.photos', 'facilities', 'categories')
             ->whereHas('categories', function ($query) use ($categoryId) {
                 $query->where('category_id', $categoryId);

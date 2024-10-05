@@ -37,6 +37,7 @@ use App\Models\BookingProducts;
 use App\Models\CategoryTexts;
 use App\Models\ModifyRequest;
 use App\Models\User;
+use App\Models\Vendor\VendorUserDetail;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use DateTime;
@@ -50,11 +51,35 @@ class YatchController extends Controller
      * @param {"admin" | "vendor"}  $type
      * @return \Illuminate\Http\Response
      */
-    public function index($type, $user_id)
+    public function index(Request $request , $type, $user_id)
     {
         // if (!get_user_permission('categories','r')) {
         //     return redirect()->route('admin.restricted_page');
         // }
+
+        $name = $request->name ?? null;
+        $capacity = $request->capacity ?? null;
+        $size_m2 = $request->size_m2 ?? null;
+        $size_ft2 = $request->size_ft2 ?? null;;
+        $facilities = $request->facilities ?? null;
+        $vendor_sel = $request->vendor_sel ?? null;
+        $yatch_type = $request->yatch_type ?? null;
+        $captain_name = $request->captain_name ?? null;
+        $year_refit = $request->year_refit ?? null;
+        $active = $request->active ?? null;
+        $show_in_special_yatches = $request->show_in_special_yatches ?? null;
+
+        // Get countries using model object not db object
+        $countries = CountryModel::all();
+
+        // Get the facilities using the model object
+        $facilities_master = Facility::all();
+
+        //Vendors of yatch
+        $vendors =  $type == 'admin' ?  VendorUserDetail::all() : [];
+
+        $yacht_types_master = YachtType::where(['deleted' => 0, 'active' => 1])->orderBy('id', 'desc')->get();
+
         $page_heading = "Yatchs";
 
         $isAdmin = $type === 'admin' ? true : false;
@@ -66,22 +91,68 @@ class YatchController extends Controller
         }
 
         // Retrieve all yachts belonging to the logged-in user
-        $yachts_query = Yatch::with(['yatchType', 'user.vendor_details'])->orderBy('id', 'desc');
+        $query = Yatch::with(['yatchType', 'user.vendor_details'])->orderBy('id', 'desc');
 
         // if !isAdmin or the !$user_id is not all then add the user_id
         if (!isAdmin() || $user_id !== 'all') {
 
             $iUserId = $isAdmin ? $user_id : Auth::id();
 
-            $yachts_query->where('user_id', $iUserId);
+            $query->where('user_id', $iUserId);
         }
 
+        if($name){
+            $query->where('name', 'like', '%' . $name . '%');
+        }
 
-        $yachts = $yachts_query->paginate(10);
+        if($captain_name){
+            $query->where('captain_name', 'like', '%' . $captain_name . '%');
+        }
 
+        if($capacity){
+            $query->where('capacity', $capacity);
+        }
+
+        if($vendor_sel){
+            $query->where('user_id', $vendor_sel);
+        }
+
+        if($yatch_type){
+            $query->where('type',$yatch_type);
+        }
+
+        if($year_refit){
+            $query->where('year_refit' , $year_refit);
+        }
+
+        if($active === 'yes' || $active === 'no'){
+            $query->where('active', $active === 'yes' ? 1 : 0);
+        }
+
+        if($show_in_special_yatches === 'yes' || $show_in_special_yatches === 'no'){
+            $query->where('show_in_special_yatches',$show_in_special_yatches === 'yes' ? 1 : 0);
+        }
+
+        if($size_ft2){
+            $query->where('size_ft2',$size_ft2);
+        }
+
+        if($size_m2){
+            $query->where('size_m2',$size_m2);
+        }
+
+        if($facilities){
+            $query->whereHas('facilities', function($q) use ($facilities){
+                $q->where('facility_id', $facilities);
+            });
+        }
+
+        $yachts = $query->paginate(10);
+
+        $type = $type;
 
         // Pass the yachts data to the view
-        return view('vendor.yatchs.list', compact('page_heading', 'yachts', 'isAdmin', 'type', 'user_id'));
+        return view('vendor.yatchs.list', compact('page_heading', 'yachts', 'isAdmin', 'type', 'user_id', 'vendor_sel' , 'name' , 'capacity' , 'size_m2' , 'size_ft2' , 'facilities' , 'captain_name' , 'yatch_type', 'year_refit' , 'active', 'show_in_special_yatches' , 'facilities_master','vendors','yacht_types_master' ));
     }
 
     public function yatch_schedules()
@@ -186,9 +257,12 @@ class YatchController extends Controller
         // Get the facilities using the model object
         $facilities_master = Facility::all();
 
+        //Vendors of yatch
+        $vendors =  $type == 'admin' ?  VendorUserDetail::all() : [];
+
         $yacht_types_master = YachtType::where(['deleted' => 0, 'active' => 1])->orderBy('id', 'desc')->get();
 
-        return view('vendor.yatchs.create', compact('page_heading', 'id', 'name', 'year_refit', 'capacity', 'size_m2', 'size_ft2', 'rules', 'images', 'user_id', 'type', 'yatch_type', 'location_name', 'lattitude','show_in_special_yatches', 'longitude', 'document', 'captain_name', 'captain_dial_code', 'captain_phone', 'countries', 'facilities', 'facilities_master', 'yacht_types_master', 'active'));
+        return view('vendor.yatchs.create', compact('page_heading', 'id', 'name', 'year_refit', 'capacity', 'size_m2', 'size_ft2', 'rules', 'images', 'user_id', 'type', 'yatch_type', 'location_name', 'lattitude','show_in_special_yatches', 'longitude', 'document', 'captain_name', 'captain_dial_code', 'captain_phone', 'countries', 'facilities', 'facilities_master', 'yacht_types_master', 'active','vendors'));
     }
 
 
@@ -241,7 +315,10 @@ class YatchController extends Controller
 
         $yacht_types_master = YachtType::all();
 
-        return view('vendor.yatchs.create', compact('page_heading', 'id','show_in_special_yatches', 'name', 'year_refit', 'capacity', 'size_m2', 'size_ft2', 'rules', 'images', 'user_id', 'type', 'yatch_type', 'location_name', 'lattitude', 'longitude', 'document', 'captain_name', 'captain_dial_code', 'captain_phone', 'countries', 'facilities', 'facilities_master',  'yacht_types_master', 'active'));
+        //Vendors of yatch
+        $vendors =  $type == 'admin' ?  VendorUserDetail::all() : [];
+
+        return view('vendor.yatchs.create', compact('page_heading', 'id','show_in_special_yatches', 'name', 'year_refit', 'capacity', 'size_m2', 'size_ft2', 'rules', 'images', 'user_id', 'type', 'yatch_type', 'location_name', 'lattitude', 'longitude', 'document', 'captain_name', 'captain_dial_code', 'captain_phone', 'countries', 'facilities', 'facilities_master',  'yacht_types_master', 'active','vendors'));
     }
 
 
@@ -801,7 +878,7 @@ class YatchController extends Controller
             $errors = $validator->messages();
         } else {
             $yatch_id = $request->yatch_id;
-            
+
             $list = Facility::select(['*'])->selectRaw("(select count(id) from yacht_attach_facilities where facility_id=facilities.id and yacht_id=".$yatch_id.") as is_selected")->orderBy('name','asc')->get();
             if($list->count() > 0){
                 $o_data['list'] = convert_all_elements_to_string($list->toArray());
@@ -810,7 +887,7 @@ class YatchController extends Controller
             }else{
                 $message = "no data to list";
             }
-            
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -905,13 +982,13 @@ class YatchController extends Controller
                     ['upload' => 'image']
                 )->passes();
 
-                
+
 
                 if (!$is_image) {
                     $fail(':attribute must be image.');
                 }
 
-                
+
 
                 if ($is_image) {
                     $validator = Validator::make(
@@ -924,7 +1001,7 @@ class YatchController extends Controller
                 }
             },
             'videos.*'    => function ($attribute, $value, $fail) {
-                
+
                 $is_video = Validator::make(
                     ['upload' => $value],
                     ['upload' => 'mimetypes:video/avi,video/mpeg,video/quicktime,video/mp4']
@@ -944,7 +1021,7 @@ class YatchController extends Controller
                     }
                 }
 
-                
+
             }
         ]);
         if ($validator->fails()) {
@@ -1013,7 +1090,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             'id' => 'required',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1038,7 +1115,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             //'yatch_id' => 'required',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1065,7 +1142,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             //'category_id' => 'numeric',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1104,7 +1181,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             //'yatch_id' => 'required',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1133,7 +1210,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             //'category_id' => 'numeric',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1172,7 +1249,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             'package_id' => 'numeric',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1196,7 +1273,7 @@ class YatchController extends Controller
                         }else{
                             $item= new PackageProduct();
                         }
-                        
+
                         $item->package_id = $package_id;
                         $item->product_id = $p;
                         $item->included = $v??0;
@@ -1220,7 +1297,7 @@ class YatchController extends Controller
                             }else{
                                 $pck= new VendorPackageAddons();
                             }
-                            
+
                             $pck->vendor_package_id = $package_id;
                             $pck->addon_id = $k;
                             $pck->save();
@@ -1234,7 +1311,7 @@ class YatchController extends Controller
             }else{
                 $message = "invalid packageid passed";
             }
-            
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -1247,7 +1324,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             'package_id' => 'numeric',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1280,7 +1357,7 @@ class YatchController extends Controller
             }else{
                 $message = "invalid packageid passed";
             }
-            
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -1293,7 +1370,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             'id' => 'required',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1317,7 +1394,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             'id' => 'required',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1340,7 +1417,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             'package_id' => 'required',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1356,8 +1433,8 @@ class YatchController extends Controller
             }else{
                 $message = "invalid package id";
             }
-            
-            
+
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -1370,7 +1447,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             'package_id' => 'required',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1385,15 +1462,15 @@ class YatchController extends Controller
             $item->save();
             $data = VendorPackage::with(['categories','videos','images','products','products.product','ad_ons','ad_ons.addon','facilities'])->where(['id'=>$request->package_id])->get()->first();
             if($data){
-                
+
                 $status = "1";
                 $message = "package made active for review";
                 $o_data = convert_all_elements_to_string($data->toArray());
             }else{
                 $message = "invalid package id";
             }
-            
-            
+
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -1406,7 +1483,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             'access_token' => 'required',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1429,8 +1506,8 @@ class YatchController extends Controller
             }else{
                 $message = "no data to list";
             }
-            
-            
+
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -1466,12 +1543,12 @@ class YatchController extends Controller
                 }else{
                     $message = "package published successfully";
                 }
-                
+
             }else{
                 $message = "invalid package id passed";
             }
-            
-            
+
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -1504,8 +1581,8 @@ class YatchController extends Controller
             }else{
                 $message = "invalid package id passed";
             }
-            
-            
+
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -1519,7 +1596,7 @@ class YatchController extends Controller
             'name' => 'required',
             'status'=>'required',
             'image'=>'mimes:jpg,png,jpeg'
-            
+
         ];
         if(!$request->id){
             $rules['image'] = 'required|mimes:jpg,png,jpeg';
@@ -1559,8 +1636,8 @@ class YatchController extends Controller
             }else{
                 $message = "Category added successfully";
             }
-            
-            
+
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -1573,7 +1650,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             //'yatch_id' => 'required',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1601,7 +1678,7 @@ class YatchController extends Controller
         $errors = [];
         $rules = [
             'id' => 'required'
-            
+
         ];
         $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
@@ -1618,8 +1695,8 @@ class YatchController extends Controller
             }else{
                 $message = "invalid request id passed";
             }
-            
-            
+
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -1633,7 +1710,7 @@ class YatchController extends Controller
             'category_id'=>'required',
             'image'=>'mimes:jpg,png,jpeg',
             'price'=>'required'
-            
+
         ];
         if(!$request->id){
             $rules['image'] = 'required|mimes:jpg,png,jpeg';
@@ -1675,11 +1752,11 @@ class YatchController extends Controller
                 }else{
                     $message = "Product added successfully";
                 }
-                
+
             }
-            
-            
-            
+
+
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -1692,7 +1769,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             //'yatch_id' => 'required',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1727,7 +1804,7 @@ class YatchController extends Controller
         $errors = [];
         $rules = [
             'id' => 'required'
-            
+
         ];
         $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
@@ -1749,8 +1826,8 @@ class YatchController extends Controller
             }else{
                 $message = "invalid request id passed";
             }
-            
-            
+
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -1765,7 +1842,7 @@ class YatchController extends Controller
             'category_id'=>'required',
             'image'=>'mimes:jpg,png,jpeg',
             'price'=>'required'
-            
+
         ];
         if(!$request->id){
             $rules['image'] = 'required|mimes:jpg,png,jpeg';
@@ -1807,11 +1884,11 @@ class YatchController extends Controller
                 }else{
                     $message = "Product added successfully";
                 }
-                
+
             }
-            
-            
-            
+
+
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -1824,7 +1901,7 @@ class YatchController extends Controller
 
         $validator = Validator::make($request->all(), [
             //'yatch_id' => 'required',
-            
+
         ]);
         if ($validator->fails()) {
             $status = "0";
@@ -1862,7 +1939,7 @@ class YatchController extends Controller
         $errors = [];
         $rules = [
             'id' => 'required'
-            
+
         ];
         $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
@@ -1884,8 +1961,8 @@ class YatchController extends Controller
             }else{
                 $message = "invalid request id passed";
             }
-            
-            
+
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -1938,7 +2015,7 @@ class YatchController extends Controller
         ->where(['user_id' => $user_id])
         ->orderBy('created_at', 'desc')
         ->select(['id', 'name', 'user_id', 'capacity', 'size_m2', 'size_ft2']);
-        
+
         if($search_text){
             $yatches = $yatches->whereRaw("name ilike '%".strtolower($search_text)."%'");
         }
@@ -1994,7 +2071,7 @@ class YatchController extends Controller
                 return $yatch_data->is_friday_available??0;
             case 'sat':
                 return $yatch_data->is_saturday_available??0;
-            
+
             default:
                 return 0;
         }
@@ -2057,7 +2134,7 @@ class YatchController extends Controller
 
                     $day_result[] = $res;
                     }
-                    
+
                 }
                 $o_data['list'] = convert_all_elements_to_string($day_result);
                 $status = "1";
@@ -2136,7 +2213,7 @@ class YatchController extends Controller
                         $day_result[] = $res;
                         }
                     }
-                    
+
                 }
                 $o_data['list'] = convert_all_elements_to_string($day_result);
                 $status = "1";
@@ -2147,7 +2224,7 @@ class YatchController extends Controller
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
-    
+
 
     private function calculatePhaseHours($start_time, $end_time,$morning_start,$morning_end,$afternoon_start,$afternoon_end,$evening_start,$evening_end) {
     // Define the phase boundaries
@@ -2254,7 +2331,7 @@ class YatchController extends Controller
         $o_data['booking_date'] = (string)$booking_date;
         $o_data['no_of_adults'] = (string)$request->no_of_adults??1;
         $o_data['no_of_children'] = (string)$request->no_of_children??1;
-        
+
         if($package_id > 0){
             $pacakge_data = VendorPackage::with(['images:id,vendor_package_id,filename', 'facilities','ad_ons','ad_ons.addon'])
                                   ->orderBy('created_at', 'desc')
@@ -2264,7 +2341,7 @@ class YatchController extends Controller
                                   ->get()
                                   ->map(function($item) use($addons, &$addon_prices){
                                       $item->capacity="";
-                                     
+
                                       $item->type = 'package';
                                       $item->package_id = (string)$item->id;
                                       $item->photos = [];
@@ -2273,9 +2350,9 @@ class YatchController extends Controller
                                         if(isset($addons[$adv->addon_id]) && $addons[$adv->addon_id] > 0){
                                             $addon_prices+= ($addons[$adv->addon_id] * $adv->addon->price);
                                         }
-                                        
+
                                       }
-                                      
+
                                       return $item;
                                   });
             if($pacakge_data->count() > 0){
@@ -2289,21 +2366,22 @@ class YatchController extends Controller
                         $prd_list= PackageProduct::with(['product'])->wherehas('product')->join('products','products.id','=','package_products.product_id')->where(['package_id'=>$package_id,'category_id'=>$v->id])->select(['package_products.*'])->get();
                         foreach($prd_list as $pk=>$pv){
                             $prd_list[$pk]->quantity_updated = (string)($extra_products[$pv->product_id]??"0");
-                        
+
                             if($pv->included == 0){
                                 if(isset($extra_products[$pv->product_id]) && $extra_products[$pv->product_id] > 0){
                                     $extra_product_prices+= ($extra_products[$pv->product_id] * $pv->product->price);
                                 }
                             }
                         }
-                        
+
                         $categories[$k]->product_list = $prd_list->toArray();
-                        
+
                     }
                     $o_data['package_data']['categories'] = convert_all_elements_to_string($categories->toArray());
                 }
-                
+
             }
+
         }
         $yatch_data = Yatch::with(['photos:id,yatch_id,filename'])
                         ->where('active', 1)
@@ -2327,7 +2405,7 @@ class YatchController extends Controller
         if($package_id > 0){
             $pacakge_data = $pacakge_data->first();
             $sub_total = $pacakge_data->offer_price;
-            
+
             $yatch_details = $yatch_data->first();
                 $rate = [];
                 if($yatch_details->is_today_overrided == 1){
@@ -2371,11 +2449,11 @@ class YatchController extends Controller
                         }
 
                         $times = $this->calculatePhaseHours($package_slot_to,$slot_to,$morning_slot_start,$morning_slot_end,$afternonn_slot_from,$afternonn_slot_end,$evening_slot_start,$evening_slot_end);
-                        
+
                         $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
                         $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
                         $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
-                        
+
                         // $o_data['morning_rate'] = $morning_rate;
                         // $o_data['afternoon_rate'] = $afternoon_rate;
                         // $o_data['evening_rate'] = $evening_rate;
@@ -2383,12 +2461,12 @@ class YatchController extends Controller
                         $package_exttra_hour_price = $morning_rate + $afternoon_rate + $evening_rate;
                         $sub_total = $sub_total + $package_exttra_hour_price;
                         // $tax = ($sub_total * $tax_percentage) /  100;
-                        // $grand_total = $sub_total + $tax; 
-                        
+                        // $grand_total = $sub_total + $tax;
+
                     }
                 }
         }else{
-            
+
             $yatch_details = $yatch_data->first();
             $rate = [];
             if($yatch_details->is_today_overrided == 1){
@@ -2432,23 +2510,23 @@ class YatchController extends Controller
                     }
 
                     $times = $this->calculatePhaseHours($slot_from,$slot_to,$morning_slot_start,$morning_slot_end,$afternonn_slot_from,$afternonn_slot_end,$evening_slot_start,$evening_slot_end);
-                    
+
                     $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
                     $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
                     $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
-                    
+
                     // $o_data['morning_rate'] = $morning_rate;
                     // $o_data['afternoon_rate'] = $afternoon_rate;
                     // $o_data['evening_rate'] = $evening_rate;
                     // $o_data['times'] = $times;
                     $sub_total = $morning_rate + $afternoon_rate + $evening_rate;
                     // $tax = ($sub_total * $tax_percentage) /  100;
-                    // $grand_total = $sub_total + $tax; 
-                    
+                    // $grand_total = $sub_total + $tax;
+
                 }
             }
-            
-            
+
+
         }
 
         $amount_total = $sub_total + $addon_prices + $extra_product_prices;
@@ -2717,7 +2795,7 @@ class YatchController extends Controller
         $message = "Kindly fill all the required fields";
         $errors = $validator->messages();
     } else {
-        
+
         $tax_data = Setting::where(['meta_key'=>'tax'])->get()->first();
         $tax_percentage = $tax_data->meta_value;
         $user_id = Auth::id();
@@ -2757,7 +2835,7 @@ class YatchController extends Controller
                                   ->get()
                                   ->map(function($item) use($addons, &$addon_prices){
                                       $item->capacity="";
-                                     
+
                                       $item->type = 'package';
                                       $item->package_id = (string)$item->id;
                                       $item->photos = [];
@@ -2766,9 +2844,9 @@ class YatchController extends Controller
                                         if(isset($addons[$adv->addon_id]) && $addons[$adv->addon_id] > 0){
                                             $addon_prices+= ($addons[$adv->addon_id] * $adv->addon->price);
                                         }
-                                        
+
                                       }
-                                      
+
                                       return $item;
                                   });
             if($pacakge_data->count() > 0){
@@ -2781,22 +2859,22 @@ class YatchController extends Controller
                         $prd_list= PackageProduct::with(['product'])->wherehas('product')->join('products','products.id','=','package_products.product_id')->where(['package_id'=>$package_id,'category_id'=>$v->id])->select(['package_products.*'])->get();
                         foreach($prd_list as $pk=>$pv){
                             $prd_list[$pk]->quantity_updated = (string)($extra_products[$pv->product_id]??"0");
-                        
+
                             if($pv->included == 0){
                                 if(isset($extra_products[$pv->product_id]) && $extra_products[$pv->product_id] > 0){
                                     $extra_product_prices+= ($extra_products[$pv->product_id] * $pv->product->price);
                                 }
                             }
                         }
-                        
+
                         $categories[$k]->product_list = $prd_list->toArray();
-                        
+
                     }
                     $o_data['package_data']['categories'] = convert_all_elements_to_string($categories->toArray());
                 }
-                
+
             }
-            
+
         }
         $yatch_data = Yatch::with(['photos:id,yatch_id,filename'])
                         ->where('active', 1)
@@ -2863,11 +2941,11 @@ class YatchController extends Controller
                         }
 
                         $times = $this->calculatePhaseHours($package_slot_to,$slot_to,$morning_slot_start,$morning_slot_end,$afternonn_slot_from,$afternonn_slot_end,$evening_slot_start,$evening_slot_end);
-                        
+
                         $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
                         $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
                         $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
-                        
+
                         // $o_data['morning_rate'] = $morning_rate;
                         // $o_data['afternoon_rate'] = $afternoon_rate;
                         // $o_data['evening_rate'] = $evening_rate;
@@ -2875,14 +2953,14 @@ class YatchController extends Controller
                         $package_exttra_hour_price = $morning_rate + $afternoon_rate + $evening_rate;
                         $sub_total = $sub_total + $package_exttra_hour_price;
                         // $tax = ($sub_total * $tax_percentage) /  100;
-                        // $grand_total = $sub_total + $tax; 
-                        
+                        // $grand_total = $sub_total + $tax;
+
                     }
                 }
-            
-            
+
+
         }else{
-            
+
             $yatch_details = $yatch_data->first();
             if($yatch_details){
                 $rate = [];
@@ -2910,7 +2988,7 @@ class YatchController extends Controller
                     $status = "3";
                     $message = "No rates are added for this yatch";
                 }else{
-                    
+
                     if($slot_to >0 && $slot_from > 0){
                         $morning_slot_start = $rate->morning_from??'09:00';
                         $morning_slot_end = $rate->morning_to??'12:00';
@@ -2927,16 +3005,16 @@ class YatchController extends Controller
                         }
 
                         $times = $this->calculatePhaseHours($slot_from,$slot_to,$morning_slot_start,$morning_slot_end,$afternonn_slot_from,$afternonn_slot_end,$evening_slot_start,$evening_slot_end);
-                        
+
                         $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
                         $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
                         $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
-                        $sub_total = $morning_rate + $afternoon_rate + $evening_rate;                    
+                        $sub_total = $morning_rate + $afternoon_rate + $evening_rate;
                     }
                 }
             }
-            
-            
+
+
         }
         $amount_total = $sub_total + $addon_prices + $extra_product_prices;
         if($offer_id > 0){
@@ -3052,16 +3130,16 @@ class YatchController extends Controller
         $status = "1";
         $message = "booking created successfully";
         if($booking->user_id > 0){
-            
+
             send_booking_email($booking->id);
 
             // exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
-            
+
         }
         
         // send_booking_email_provider($booking->id);
         // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
-        
+
     }
     return response()->json([
         'status' => (string)$status,
@@ -3228,7 +3306,7 @@ class YatchController extends Controller
         $message = "Kindly fill all the required fields";
         $errors = $validator->messages();
     } else {
-        
+
         $tax_data = Setting::where(['meta_key'=>'tax'])->get()->first();
         $tax_percentage = $tax_data->meta_value;
         $user_id = Auth::id();
@@ -3240,7 +3318,7 @@ class YatchController extends Controller
         $slot_from = ($request->slot_from !='')?date('H:i',strtotime($request->slot_from)):0;
         $slot_to = ($request->slot_to !='')?date('H:i',strtotime($request->slot_to)):0;
         $type = ($package_id > 0)?'pacakge':'yatch';
-        
+
         if($package_id > 0){
             $pacakge_data = VendorPackage::with(['images:id,vendor_package_id,filename', 'facilities'])
                                   ->orderBy('created_at', 'desc')
@@ -3250,7 +3328,7 @@ class YatchController extends Controller
                                   ->get()
                                   ->map(function($item) {
                                       $item->capacity="";
-                                     
+
                                       $item->type = 'package';
                                       $item->package_id = (string)$item->id;
                                       $item->photos = [];
@@ -3259,7 +3337,7 @@ class YatchController extends Controller
             if($pacakge_data->count() > 0){
                 $o_data['package_data'] = convert_all_elements_to_string($pacakge_data->first()->toArray());
             }
-            
+
         }
         $yatch_data = Yatch::with(['photos:id,yatch_id,filename'])
                         ->where('active', 1)
@@ -3278,14 +3356,14 @@ class YatchController extends Controller
                             return $item;
                         });
 
-        
+
         if($package_id > 0){
             $pacakge_data = $pacakge_data->first();
             $sub_total = $pacakge_data->offer_price;
-            
-            
+
+
         }else{
-            
+
             $yatch_details = $yatch_data->first();
             $rate = [];
             if($yatch_details->is_today_overrided == 1){
@@ -3312,7 +3390,7 @@ class YatchController extends Controller
                 $status = "3";
                 $message = "No rates are added for this yatch";
             }else{
-                
+
                 if($slot_to >0 && $slot_from > 0){
                     $morning_slot_start = $rate->morning_from??'09:00';
                     $morning_slot_end = $rate->morning_to??'12:00';
@@ -3329,15 +3407,15 @@ class YatchController extends Controller
                     }
 
                     $times = $this->calculatePhaseHours($slot_from,$slot_to,$morning_slot_start,$morning_slot_end,$afternonn_slot_from,$afternonn_slot_end,$evening_slot_start,$evening_slot_end);
-                    
+
                     $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
                     $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
                     $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
                     $sub_total = $morning_rate + $afternoon_rate + $evening_rate;                    
                 }
             }
-            
-            
+
+
         }
         if($offer_id > 0){
             $offer_data = YachtOffer::where(['id'=>$offer_id])->get()->first();
@@ -3356,8 +3434,8 @@ class YatchController extends Controller
         }
 
         $tax = ( ($sub_total - $discount) * $tax_percentage) /  100;
-        $grand_total = $sub_total + $tax - $discount; 
-        
+        $grand_total = $sub_total + $tax - $discount;
+
         $o_data['sub_total'] = (string)$sub_total;
         $o_data['discount'] = (string)$discount;
         $o_data['tax'] = (string)$tax;
@@ -3405,7 +3483,7 @@ class YatchController extends Controller
         $status = "1";
         $message = "booking created successfully";
         $o_data = [];
-        
+
     }
     return response()->json([
         'status' => (string)$status,
@@ -3460,7 +3538,7 @@ class YatchController extends Controller
                 if(empty($v['package'])){
                     $o_data['list'][$k]['package'] = (object)[];
                 }
-                
+
                 if(empty($v['yatch'])){
                     $o_data['list'][$k]['yatch'] = (object)[];
                 }
@@ -3528,7 +3606,7 @@ class YatchController extends Controller
                 $time2 = strtotime($data->slot_to);
                 $difference = round(abs($time2 - $time1) / 3600,2);
                 $data->hours = $difference;
-                
+
                 $o_data = convert_all_elements_to_string($data->toArray());
                 if(empty($o_data['package'])){
                     $o_data['package'] = (object)[];
@@ -3592,7 +3670,7 @@ class YatchController extends Controller
         $errors = [];
         $rules = [
             'id' => 'required'
-            
+
         ];
         $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
@@ -3614,8 +3692,8 @@ class YatchController extends Controller
             }else{
                 $message = "invalid request id passed";
             }
-            
-            
+
+
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
