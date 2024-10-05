@@ -132,7 +132,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
                     <tr>
                         <td>{{ $i }}</td>
                         <td>{{$booking->booking_id}}</td>
-                        
+
                         <td>
                             <div class="d-flex align-items-center">
                                 <span class="ml-3">
@@ -159,16 +159,16 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
 
                         <td>
 
-                           
+
 
                             @if ($editstatus)
-                            
+
                             <select class="form-control" name="status" id="status" data-bookingid="{{$booking->id}}" data-url="{{ route('admin.change_booking.status') }}">
                                 <option value="{{$booking->booking_status}}" selected>{{ucfirst(get_booking_status_text($booking->booking_status))}}</option>
 
                                 @php
                                 $nextStatus = nextBookingStatusUpdated($booking->booking_status);
-                               
+
                                 @endphp
 
                                 @if ($nextStatus)
@@ -191,9 +191,20 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
 
 
                         <td class="text-center">
-                           
 
-                            <a href="{{ route('admin.yacht_booking.view_v2', [ 'id' => $booking->id]) }}" class="btn btn-icon btn-primary"><i class="fa-regular fa-eye"></i></a>
+                            <div class="dropdown">
+                                <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    ....
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                    <a class="dropdown-item" href="{{ route('admin.yacht_booking.view_v2', [ 'id' => $booking->id]) }}">View</a>
+                                    <a class="dropdown-item" id="rescheduleBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Reshedule</a>
+                                    <a class="dropdown-item" id="cancelBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Cancel</a>
+                                </div>
+                            </div>
+
+
+{{--                            <a href="{{ route('admin.yacht_booking.view_v2', [ 'id' => $booking->id]) }}" class="btn btn-icon btn-primary"><i class="fa-regular fa-eye"></i></a>--}}
                         </td>
 
                     </tr>
@@ -306,6 +317,52 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
         "info": false,
         "autoWidth": true,
         "responsive": true,
+    });
+
+    $(document).on('click', '#rescheduleBtn', function() {
+        var bookingId = $(this).data('id'); // Get appointment ID from the clicked link
+
+        // Perform AJAX call to fetch the modal HTML
+        $.ajax({
+            url: '{{ config('app.url') }}admin/customers/package_booking/' + bookingId + '/reschedule',
+            method: 'GET',
+            success: function(response) {
+                // Remove existing modal if any
+                $('#resheduleModal').remove();
+
+                // Append the new modal to the body
+                $('body').append(response.html);
+
+                // Show the modal
+                $('#resheduleModal').modal('show');
+            },
+            error: function(xhr, status, error) {
+                console.error('Error fetching modal:', error);
+            }
+        });
+    });
+
+    $(document).on('click', '#cancelBtn', function() {
+        var bookingId = $(this).data('id'); // Get appointment ID from the clicked link
+
+        // Perform AJAX call to fetch the modal HTML
+        $.ajax({
+            url: '{{ config('app.url') }}admin/customers/package_booking/' + bookingId + '/cancel',
+            method: 'GET',
+            success: function(response) {
+                // Remove existing modal if any
+                $('#cancelModal').remove();
+
+                // Append the new modal to the body
+                $('body').append(response.html);
+
+                // Show the modal
+                $('#cancelModal').modal('show');
+            },
+            error: function(xhr, status, error) {
+                console.error('Error fetching modal:', error);
+            }
+        });
     });
 </script>
 @stop

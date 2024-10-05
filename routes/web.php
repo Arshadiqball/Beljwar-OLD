@@ -179,6 +179,13 @@ Route::namespace('App\Http\Controllers\vendor')->prefix('admin')->middleware('ad
     Route::get('customers/package_booking/view/{type}/{user_id}/{id}', 'PackageBookingController@view')->name('package_booking.view');
     Route::get('customers/package-booking_v2/{type}/{user_id}', 'PackageBookingController@index_v2')->name('package_booking.index_v2');
     Route::get('customers/package_booking/view_v2/{id}', 'PackageBookingController@view_v2')->name('package_booking.view_v2');
+    Route::get('customers/package_booking/{id}/reschedule', 'PackageBookingController@getRescheduleDetails')->name('package_booking.reschedule');
+    Route::post('customers/package_booking/reschedule', 'PackageBookingController@saveReschedule')->name('package_booking.save.reschedule');
+    Route::post('customers/package_booking/get-available-slots', 'PackageBookingController@getAvailableSlots')->name('package_booking.available.slots');
+
+    Route::get('customers/package_booking/{id}/cancel', 'PackageBookingController@cancelBookingPopup')->name('package_booking.cancel');
+    Route::post('customers/package_booking/cancel', 'PackageBookingController@saveCancel')->name('package_booking.save.cancel');
+
 
     // Yacht booking
     Route::get('customers/yacht-booking/{type}/{user_id}', 'YachtBookingController@index')->name('yacht_booking.index');
