@@ -2614,7 +2614,7 @@ class YatchController extends Controller
       $daysOfWeek = collect();
       for ($day = 0; $day < 7; $day++) {
           $currentDay = $startOfWeek->copy()->addDays($day)->format('Y-m-d');
-          $daysOfWeek->put($currentDay, 0);
+          $daysOfWeek->put($currentDay, (string) 0);
       }
   
       foreach ($bookings as $booking) {
