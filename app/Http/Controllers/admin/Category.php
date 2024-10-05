@@ -14,6 +14,16 @@ use Carbon\Carbon;
 
 class Category extends Controller
 {
+
+    public function getAllCategories() {
+        $categories = Categories::where(['deleted' => 0, 'parent_id' => 0])->orderBy('sort_order', 'asc')->get();
+        foreach ($categories as $key => $val) {
+            $child = Categories::where(['deleted' => 0, 'parent_id' => $val->id])->orderBy('created_at', 'desc')->get();
+            $categories[$key]->child = $child;
+        }
+        return $categories;
+    }
+
     /**
      * Display a listing of the resource.
      *

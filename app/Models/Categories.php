@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use DB;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Stripe\Coupon;
 
 class Categories extends Model
 {
@@ -19,19 +20,19 @@ class Categories extends Model
     // public function getProductCountAttribute(){
     //     return "0";
     // }
-    
+
     public function getImageAttribute($image){
 
         return get_uploaded_image_url( $image, 'category_image_upload_dir', 'placeholder.png' );
-    } 
+    }
 
     public function getBannerImageAttribute($banner_image){
 
         return get_uploaded_image_url( $banner_image, 'category_image_upload_dir', 'placeholder.png' );
-    } 
+    }
 
     public function children() {
-        return $this->hasMany('App\Models\Categories', 'parent_id', 'id'); 
+        return $this->hasMany('App\Models\Categories', 'parent_id', 'id');
     }
     // public function getBannerImageAttribute($value){
     //     if($value){
@@ -79,5 +80,9 @@ class Categories extends Model
         return $categories;
     }
 
+    public function coupons()
+    {
+        return $this->belongsToMany(Coupon::class, 'coupon_categories');
+    }
 
 }

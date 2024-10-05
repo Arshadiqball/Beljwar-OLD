@@ -6,6 +6,7 @@ use App\Categories;
 use App\CityModel;
 use App\CountryModel;
 use App\Http\Controllers\Controller;
+use App\Services\UserService;
 use App\StateModel;
 use App\UserDocsModel;
 use App\Models\User;
@@ -19,6 +20,13 @@ use App\Partnership;
 use Illuminate\Support\Facades\Auth;
 class UsersController extends Controller
 {
+    protected $userService;
+
+    public function __construct(UserService $userService)
+    {
+        $this->userService = $userService;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -30,7 +38,7 @@ class UsersController extends Controller
         return view("admin.users.buyer_list", compact("page_heading"));
     }
 
-  
+
     public function delete_user($id = '')
     {
         Users::delete_user($id);
@@ -83,7 +91,7 @@ class UsersController extends Controller
         }
         echo json_encode(['status' => $status, 'message' => $message]);
     }
-  
+
 
     /**
      * Show the form for creating a new resource.
@@ -365,7 +373,7 @@ class UsersController extends Controller
         echo json_encode(['status' => $status, 'message' => $message, 'errors' => $errors]);
     }
 
-    
+
     public function update_user(Request $request)
     {
         $status = "0";
@@ -671,5 +679,13 @@ class UsersController extends Controller
             }
         }
         echo json_encode(['status'=>$status,'messsage'=>$message]);
+    }
+
+    public function getProvidersByCategory($categoryId) {
+
+        $users = $this->userService->getUsersByCategory($categoryId);
+
+        // Return the users as JSON or pass to a view
+        return response()->json($users);
     }
 }
