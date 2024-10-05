@@ -287,7 +287,7 @@ Route::namespace('App\Http\Controllers\admin')->prefix("v1")->name("api.v1.")->g
         Route::post("/register", "CustomerUsersController@apiRegisterUser");
     });
     Route::middleware('sanctum.custom_token')->prefix("customer")->name("customer.")->group(function () {
-        
+
 
         Route::post('delete_user', 'CustomerUsersController@delete_user');
 
@@ -333,5 +333,5 @@ Route::namespace("App\Http\Controllers")->prefix('v1')->name("api.v1")->group(fu
     Route::post('get_page','CMSController@get_page')->name('cms.get_page');
     Route::post('faq','CMSController@faq')->name('cms.faq');
 
-    
+
 } );

@@ -168,7 +168,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
 
                                @if ($nextStatus)
                                    <option value="{{$nextStatus}}">{{ucfirst($nextStatus)}}</option>
-                                   
+
                                @endif
 
                             </select>
