@@ -2721,18 +2721,42 @@ class YatchController extends Controller
 
     }
 
-    public function get_social_data(REQUEST $request){
+    public function get_social_data(Request $request)
+    {
         $status = "1";
         $message = "";
-        $o_data  = [];
-        $errors  = [];
-            $contact = HearAboutUs::get();
-            if($contact){
-                $o_data = $contact->toArray();
-            }
-        $o_data                     = convert_all_elements_to_string($o_data);
-        return response()->json(['status' => $status, 'error' => (object) $errors, 'message' => $message, 'oData' => (object) $o_data], 200);
+        $o_data = [];
+        $errors = [];
+    
+        $contact = HearAboutUs::get();
+        if ($contact) {
+            // No need to convert it to an associative array with numeric keys
+            $o_data = $contact->map(function ($item) {
+                return convert_all_elements_to_string($item->toArray());
+            })->toArray();
+        }
+    
+        return response()->json([
+            'status' => $status,
+            'error' => (object) $errors,
+            'message' => $message,
+            'oData' => $o_data // Now it will be a proper array of objects
+        ], 200);
     }
+   
+    public function getUser($request){
+        $request->headers->set('Authorization', 'Bearer ' . $request->access_token);
+
+           // Authenticate the user using Sanctum
+           $user = Auth::guard('sanctum')->user();
+
+           if ($user) {
+
+              return $user->id;
+           }else{
+               return 0;
+           }
+   }
 
   public function complete_manual_booking(REQUEST $request){
     $status = "1";
