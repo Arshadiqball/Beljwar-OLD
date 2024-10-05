@@ -2638,6 +2638,50 @@ class YatchController extends Controller
       ]);
   }
 
+    public function dashboard_bookings()
+    {
+        // Get the provider user ID
+        $user_id = Auth::id();
+        
+        // Total bookings for this provider
+        $totalBookings = Bookings::where('provider_user_id', $user_id)->count();
+
+        // Completed bookings (assuming 'completed' status is stored in the booking_status column)
+        $completedBookings = Bookings::where('provider_user_id', $user_id)
+                                    ->where('booking_status', config('global.order_status_completed')) // Update the status according to your config or database value
+                                    ->count();
+
+        // Canceled bookings (assuming 'canceled' status is stored in the booking_status column)
+        $canceledBookings = Bookings::where('provider_user_id', $user_id)
+                                    ->where('booking_status', config('global.order_status_canceled')) // Update the status according to your config or database value
+                                    ->count();
+
+        // Upcoming bookings (assuming bookings with a future date are considered upcoming)
+        $upcomingBookings = Bookings::where('provider_user_id', $user_id)
+                                    ->where('booking_date', '>=', now())
+                                    ->count();
+
+        // Package bookings (where booking_type is 'package')
+        $packageBookings = Bookings::where('provider_user_id', $user_id)
+                                    ->where('booking_type', 'package')
+                                    ->count();
+
+        // Yacht bookings (where booking_type is 'yatch')
+        $yachtBookings = Bookings::where('provider_user_id', $user_id)
+                                    ->where('booking_type', 'yatch')
+                                    ->count();
+
+        // Return the data in JSON format
+        return response()->json([
+            'total_bookings' => $totalBookings,
+            'completed_bookings' => $completedBookings,
+            'canceled_bookings' => $canceledBookings,
+            'upcoming_bookings' => $upcomingBookings,
+            'package_bookings' => $packageBookings,
+            'yacht_bookings' => $yachtBookings,
+        ]);
+    }
+
   public function complete_manual_booking(REQUEST $request){
     $status = "1";
     $message = "";
