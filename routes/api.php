@@ -118,7 +118,7 @@ Route::namespace('App\Http\Controllers\vendor')->prefix("v1/provider/yachts")->m
     Route::post("/dashboard_finance", "YatchController@dashboard_finance");
 
     Route::post("/dashboard_customer", "YatchController@dashboard_customer");
-    
+
     Route::post("/dashboard_bookings", "YatchController@dashboard_bookings");
 
     // Delete image
@@ -283,7 +283,7 @@ Route::namespace('App\Http\Controllers\admin')->prefix("v1")->name("api.v1.")->g
         Route::post("/register", "CustomerUsersController@apiRegisterUser");
     });
     Route::middleware('sanctum.custom_token')->prefix("customer")->name("customer.")->group(function () {
-        
+
 
         Route::post('delete_user', 'CustomerUsersController@delete_user');
 
@@ -329,5 +329,5 @@ Route::namespace("App\Http\Controllers")->prefix('v1')->name("api.v1")->group(fu
     Route::post('get_page','CMSController@get_page')->name('cms.get_page');
     Route::post('faq','CMSController@faq')->name('cms.faq');
 
-    
+
 } );

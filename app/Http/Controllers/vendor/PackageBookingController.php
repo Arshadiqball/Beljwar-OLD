@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\vendor;
 
 use App\Exports\ExcelExporter;
+use App\Models\YachTimeSchedules;
 use Illuminate\Support\Facades\DB;
 use App\Models\Vendor\Yatch;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Validator;
 use Illuminate\Support\Facades\Auth;
 use App\Models\CountryModel;
@@ -32,7 +34,7 @@ class PackageBookingController extends Controller
      */
     public function index(Request $request,$type, $user_id)
     {
-        
+
         $reporting = $request->reporting ?? null;
 
 
@@ -65,7 +67,7 @@ class PackageBookingController extends Controller
         // Ger vendorId variable value from  request query
         $vendorId = request()->query('vendorid');
         $editstatus = request()->query('editstatus');
-        
+
         // if user id is not equals to the current logged-in user id, then check if it's not admin then redirect to restricted page
         if ($user_id != Auth::id() && Auth::user()->user_type_id !== 1) {
             return redirect()->route('admin.restricted_page');
@@ -143,7 +145,7 @@ class PackageBookingController extends Controller
         if ($to_date) {
             $query->where('date', '<=', $to_date);
         }
-        
+
 
         if ($export) {
             return $this->excelReporting($query);
@@ -158,7 +160,7 @@ class PackageBookingController extends Controller
 
     public function index_v2(Request $request,$type, $user_id)
     {
-        
+
         $reporting = $request->reporting ?? null;
 
 
@@ -191,7 +193,7 @@ class PackageBookingController extends Controller
         // Ger vendorId variable value from  request query
         $vendorId = request()->query('vendorid');
         $editstatus = request()->query('editstatus');
-        
+
         $booking_list = Bookings::with(['package','yatch','provider'])->where('booking_type','pacakge');
         // If the booking status is provided then add the where clause
         if($request->booking_status != ''){
@@ -209,13 +211,13 @@ class PackageBookingController extends Controller
                 $query->where('first_name', 'like', '%' . $customer_name . '%')
                       ->orWhere('last_name', 'like', '%' . $customer_name . '%');
             });
-            
+
 
         }
         if($customer_email){
-            
+
             $booking_list = $booking_list->where(['email'=>$customer_email]);
-            
+
 
         }
 
@@ -342,7 +344,7 @@ class PackageBookingController extends Controller
 
         // Get the package by the id and the user id
         $package = VendorPackage::with('medias')->with("products.product.category")->with("yatch.yatchType")->where('user_id', $vendor_user_id)->find($package_id);
-        
+
 
 
         // if the package is not found then redirect to the restricted page
@@ -568,7 +570,7 @@ class PackageBookingController extends Controller
             // convert hourly float and total amount to maximum 2 decimal points
             $total = number_format((float)$hourly_rate * $hours, 2, '.', '');
 
-          
+
             // --------------- Other ---------------------
 
             $packageOrder->vendor_id = $request->vendor_user_id;
@@ -720,7 +722,7 @@ class PackageBookingController extends Controller
             // Return success
             return $returnResponse("1", "Package booked successfully", [], $packageOrder->id);
 
-           
+
         } catch (QueryException $e) {
             DB::rollBack();
             return $returnResponse("0", "SQL Error", $e);
@@ -734,7 +736,7 @@ class PackageBookingController extends Controller
     // Update the package order status
     public function change_status(Request $request, $type, $vendor_user_id)
     {
-        
+
         $returnResponse = function ($status, $message, $errors = [], $data = null) {
             return json_encode(['status' => $status, 'message' => $message, 'errors' => $errors, 'data' => $data]);
         };
@@ -772,7 +774,7 @@ class PackageBookingController extends Controller
 
     public function change_status_v2(Request $request)
     {
-       
+
         $returnResponse = function ($status, $message, $errors = [], $data = null) {
             return json_encode(['status' => $status, 'message' => $message, 'errors' => $errors, 'data' => $data]);
         };
@@ -792,7 +794,7 @@ class PackageBookingController extends Controller
         // Find order by the order id and user id
         $order = Bookings::find($request->orderId);
 
-        
+
         if ($order) {
             $order->booking_status = $request->status;
             $order->save();
@@ -969,11 +971,11 @@ class PackageBookingController extends Controller
             $rows[$key]['i'] = $i;
             $rows[$key]['booking_id'] = $val->order_number;
 
-          
+
             $rows[$key]['products'] = $products;
             $rows[$key]['addons'] = $addons;
 
-   
+
             $rows[$key]['2'] = $val->total;
             $rows[$key]['2b'] = $val->discount;
             $rows[$key]['2c'] = $val->tax;
@@ -993,7 +995,7 @@ class PackageBookingController extends Controller
             $rows[$key]['14'] = '+' . ($val->package->user->dial_code != '') ? $val->package->user->dial_code . ' ' . $val->package->user->phone : '-';
 
             $rows[$key]['15'] = $val->package->name;
-            
+
             $rows[$key]['16'] = $val->send_as_gift ? "Yes" : "No";
 
 
@@ -1032,5 +1034,117 @@ class PackageBookingController extends Controller
 
 
         return ExcelExporter::exportToExcel($headings, $rows, $file_name);
+    }
+
+
+    public function getRescheduleDetails($id)
+    {
+
+        $booking = Bookings::where(['id'=>$id])->first();
+
+        if (!$booking) {
+            return response()->json(['error' => 'Booking not found'], 404);
+        }
+
+        $request = new Request([
+            'yatch_id'  => $booking['yatch_id'],
+            'date'      => $booking['booking_date'],
+            'package_id'=> $booking['package_id'],
+            'slot_from' => $booking['slot_from']
+        ]);
+
+        $slot_list = $this->getAvailableSlots($request);
+
+        // Return the HTML view with the data
+        return response()->json([
+            'html' => view('admin.customers.yacht_booking.reschedule', [
+                'booking'   => $booking,
+                'slots'     => $slot_list,
+            ])->render()
+        ]);
+    }
+
+    public function cancelBookingPopup($id)
+    {
+
+        $booking = Bookings::where(['id'=>$id])->first();
+
+        if (!$booking) {
+            return response()->json(['error' => 'Booking not found'], 404);
+        }
+
+
+        // Return the HTML view with the data
+        return response()->json([
+            'html' => view('admin.customers.yacht_booking.cancel-booking', [
+                'booking'   => $booking,
+            ])->render()
+        ]);
+    }
+
+    public function getAvailableSlots(Request $request) {
+        $slot_list = [];
+
+        // Call the function directly if it's public and static
+        $response = (new YatchController())->get_yatch_day_to_slots_for_package($request);
+
+        // Decode the JSON response
+        $slots = json_decode($response->getContent(), true); // Decode as an associative array
+
+        if($slots['status']){
+            $slot_list = $slots['data']['list'];
+        }
+
+        return $slot_list;
+    }
+
+    // Save the rescheduled appointment
+    public function saveReschedule(Request $request)
+    {
+        // Validate the incoming request data
+        $request->validate([
+            'date'              => 'required|date',
+            'reschedule_reason' => 'required|string',
+            'slot'              => 'required',
+        ]);
+
+
+        list($slot_from, $slot_to) = explode('-', $request->input('slot'));
+
+        // Find the appointment and update it with new details
+        $booking                    = Bookings::find($request->input('id'));
+        $booking->booking_date      = $request->input('date');
+        $booking->reschedule_reason = $request->input('reschedule_reason');
+        $booking->slot_from         = $slot_from;
+        $booking->slot_to           = $slot_to;
+        $booking->booking_status    = config('global.order_status_pending');
+        $booking->save();
+
+        // Return success response
+        return response()->json(['message' => 'Appointment rescheduled successfully']);
+    }
+
+
+    // Save the rescheduled appointment
+    public function saveCancel(Request $request)
+    {
+        // Validate the incoming request data
+        $request->validate([
+            'cancel_reason' => 'required|string',
+        ]);
+
+        if($request->id) {
+            // Find the appointment and update it with new details
+            $booking = Bookings::find($request->input('id'));
+            $booking->cancel_reason = $request->input('cancel_reason');
+            $booking->booking_status = config('global.order_status_cancelled');
+            $booking->save();
+
+            // Return success response
+            return response()->json(['message' => 'Appointment cancelled successfully']);
+        } else {
+            // Return response
+            return response()->json(['message' => 'Booking ID is missing']);
+        }
     }
 }
