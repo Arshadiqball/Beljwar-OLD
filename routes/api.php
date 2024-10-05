@@ -267,14 +267,14 @@ Route::namespace('App\Http\Controllers\vendor')->prefix("v1/yachts")->name("api.
 Route::namespace('App\Http\Controllers\admin')->prefix("v1")->name("api.v1.")->group(function () {
 
 
-    Route::post('get_social_data', 'YatchController@get_social_data')->name('get_social_data');
-
-    Route::post('help_and_support', 'YatchController@helpAndSupport')->name('help_and_support');
-
 
     // Routes prefix with general
     Route::prefix("general")->name("customer.")->group(function () {
 
+        Route::post('get_social_data', 'YatchController@get_social_data')->name('get_social_data');
+
+        Route::post('help_and_support', 'YatchController@helpAndSupport')->name('help_and_support');
+    
         Route::get("/countries", "CountryController@apiGetCountries");
 
         //hear about us
