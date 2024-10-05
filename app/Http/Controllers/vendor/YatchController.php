@@ -2671,15 +2671,32 @@ class YatchController extends Controller
                                     ->where('booking_type', 'yatch')
                                     ->count();
 
-        // Return the data in JSON format
         return response()->json([
-            'total_bookings' => (string) $totalBookings,
-            'completed_bookings' => (string) $completedBookings,
-            'canceled_bookings' => (string) $canceledBookings,
-            'upcoming_bookings' => (string) $upcomingBookings,
-            'package_bookings' => (string) $packageBookings,
-            'yacht_bookings' => (string) $yachtBookings,
+            'status' => (string) 1,
+            'message' => "Successfully get the date",
+            'data' => (object)[
+                'total_bookings' => (string) $totalBookings,
+                'completed_bookings' => (string) $completedBookings,
+                'canceled_bookings' => (string) $canceledBookings,
+                'upcoming_bookings' => (string) $upcomingBookings,
+                'package_bookings' => (string) $packageBookings,
+                'yacht_bookings' => (string) $yachtBookings,
+            ],
+            'errors' => (object)[]
         ]);
+    }
+
+    public function get_social_data(REQUEST $request){
+        $status = "1";
+        $message = "";
+        $o_data  = [];
+        $errors  = [];
+            $contact = HearAboutUs::first();
+            if($contact){
+                $o_data = $contact->toArray();
+            }
+        $o_data                     = convert_all_elements_to_string($o_data);
+        return response()->json(['status' => $status, 'error' => (object) $errors, 'message' => $message, 'oData' => (object) $o_data], 200);
     }
 
   public function complete_manual_booking(REQUEST $request){

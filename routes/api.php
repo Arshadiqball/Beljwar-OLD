@@ -106,6 +106,8 @@ Route::namespace('App\Http\Controllers\admin')->middleware(['sanctum.custom_toke
 // Vendor Protected Yacht routes
 Route::namespace('App\Http\Controllers\vendor')->prefix("v1/provider/yachts")->middleware(['sanctum.custom_token', 'is_vendor'])->name("api.v1.yacht.")->group(function () {
 
+    Route::post('get_social_data', 'YatchController@get_social_data')->name('get_social_data');
+
     // Get all yachts
     Route::post("/all", "YatchController@apiGetAllYachts");
 
@@ -118,7 +120,7 @@ Route::namespace('App\Http\Controllers\vendor')->prefix("v1/provider/yachts")->m
     Route::post("/dashboard_finance", "YatchController@dashboard_finance");
 
     Route::post("/dashboard_customer", "YatchController@dashboard_customer");
-    
+
     Route::post("/dashboard_bookings", "YatchController@dashboard_bookings");
 
     // Delete image
