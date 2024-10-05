@@ -2663,7 +2663,7 @@ class YatchController extends Controller
 
         // Package bookings (where booking_type is 'package')
         $packageBookings = Bookings::where('provider_user_id', $user_id)
-                                    ->where('booking_type', 'package')
+                                    ->where('booking_type', 'pacakge')
                                     ->count();
 
         // Yacht bookings (where booking_type is 'yatch')
