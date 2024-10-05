@@ -106,10 +106,6 @@ Route::namespace('App\Http\Controllers\admin')->middleware(['sanctum.custom_toke
 // Vendor Protected Yacht routes
 Route::namespace('App\Http\Controllers\vendor')->prefix("v1/provider/yachts")->middleware(['sanctum.custom_token', 'is_vendor'])->name("api.v1.yacht.")->group(function () {
 
-    Route::post('get_social_data', 'YatchController@get_social_data')->name('get_social_data');
-
-    Route::post('help_and_support', 'YatchController@helpAndSupport')->name('help_and_support');
-
     // Get all yachts
     Route::post("/all", "YatchController@apiGetAllYachts");
 
@@ -270,6 +266,10 @@ Route::namespace('App\Http\Controllers\vendor')->prefix("v1/yachts")->name("api.
 // Non protected routes
 Route::namespace('App\Http\Controllers\admin')->prefix("v1")->name("api.v1.")->group(function () {
 
+
+    Route::post('get_social_data', 'YatchController@get_social_data')->name('get_social_data');
+
+    Route::post('help_and_support', 'YatchController@helpAndSupport')->name('help_and_support');
 
 
     // Routes prefix with general
