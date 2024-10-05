@@ -261,7 +261,7 @@
 
             // AJAX call to fetch categories
             $.ajax({
-                url: '/public/admin/category/all',  // Update the URL to your actual API endpoint
+                url: '{{ config('app.url') }}/admin/category/all',
                 method: 'GET',
                 dataType: 'json',
                 success: function(data) {
@@ -300,9 +300,8 @@
                 $('#providerDropdown').empty();
                 // Perform AJAX call
                 $.ajax({
-                    url: '/public/admin/users/category/' + category_id, // Update with your actual API endpoint
+                    url: '{{ config('app.url') }}/admin/users/category/' + category_id,
                     method: 'GET',
-
                     success: function (response) {
                         // Handle success response
                         $('#providerContainer').show();
