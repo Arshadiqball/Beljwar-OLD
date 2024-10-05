@@ -4,6 +4,7 @@ namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\HearAboutUs;
+use App\Models\SocialDetail;
 use Illuminate\Http\Request;
 use Validator;
 use Illuminate\Support\Facades\Auth;
@@ -181,22 +182,25 @@ class HearAboutUsController extends Controller
         $message = "";
         $o_data = [];
         $errors = [];
-    
-        $contact = HearAboutUs::get();
-        if ($contact) {
-            // No need to convert it to an associative array with numeric keys
-            $o_data = $contact->map(function ($item) {
+
+        // Fetch social details
+        $socialDetails = SocialDetail::get();
+
+        if ($socialDetails) {
+            // Convert each element and return as an array of objects
+            $o_data = $socialDetails->map(function ($item) {
                 return convert_all_elements_to_string($item->toArray());
             })->toArray();
         }
-    
+
         return response()->json([
             'status' => $status,
             'error' => (object) $errors,
             'message' => $message,
-            'oData' => $o_data // Now it will be a proper array of objects
+            'oData' => $o_data // Now it will return the proper social details array
         ], 200);
     }
+
    
     public function getUser($request){
         $request->headers->set('Authorization', 'Bearer ' . $request->access_token);
