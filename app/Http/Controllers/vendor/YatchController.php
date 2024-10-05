@@ -2566,75 +2566,75 @@ class YatchController extends Controller
   }  
 
   public function dashboard_customer()
-    {
-        // Get the provider user ID
-        $user_id = Auth::id();
-        
-        // Get all unique user IDs who have made bookings with this provider
-        $bookedUserIds = Bookings::where('provider_user_id', $user_id)
-                                ->select('user_id')
-                                ->distinct()
-                                ->pluck('user_id')
-                                ->toArray();
-        
-        // Total customers who have made bookings
-        $totalCustomers = User::whereIn('id', $bookedUserIds)->count();
-
-        // Age groups based on booked customers
-        $age18_30 = User::whereIn('id', $bookedUserIds)
-                        ->whereRaw('TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 18 AND 30')
-                        ->count();
-
-        $age31_50 = User::whereIn('id', $bookedUserIds)
-                        ->whereRaw('TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 31 AND 50')
-                        ->count();
-
-        $age50Plus = User::whereIn('id', $bookedUserIds)
-                        ->whereRaw('TIMESTAMPDIFF(YEAR, dob, CURDATE()) > 50')
-                        ->count();
-
-        // Gender counts based on booked customers
-        $maleCount = User::whereIn('id', $bookedUserIds)->where('gender', 'male')->count();
-        $femaleCount = User::whereIn('id', $bookedUserIds)->where('gender', 'female')->count();
-
-        // Weekly booking data (count bookings per day for the current week)
-        $weeklyBookings = [];
-        $startOfWeek = now()->startOfWeek();
-        $endOfWeek = now()->endOfWeek();
-
-        $bookings = Bookings::where('provider_user_id', $user_id)
-                            ->whereBetween('booking_date', [$startOfWeek, $endOfWeek])
-                            ->selectRaw('DATE(booking_date) as date, COUNT(*) as count')
-                            ->groupBy('date')
-                            ->get();
-
-        // Prepare weekly data for graph
-        $daysOfWeek = collect();
-        for ($day = 0; $day < 7; $day++) {
-            $currentDay = $startOfWeek->copy()->addDays($day)->format('Y-m-d');
-            $daysOfWeek->put($currentDay, 0);
-        }
-
-        foreach ($bookings as $booking) {
-            $daysOfWeek->put($booking->date, $booking->count);
-        }
-
-        $weeklyBookings = $daysOfWeek->toArray();
-
-        return response()->json([
-            'total_customers' => $totalCustomers,
-            'age_groups' => [
-                '18-30' => $age18_30,
-                '31-50' => $age31_50,
-                '50+' => $age50Plus,
-            ],
-            'gender' => [
-                'male' => $maleCount,
-                'female' => $femaleCount,
-            ],
-            'weekly_bookings' => $weeklyBookings,
-        ]);
-    }
+  {
+      // Get the provider user ID
+      $user_id = Auth::id();
+      
+      // Get all unique user IDs who have made bookings with this provider
+      $bookedUserIds = Bookings::where('provider_user_id', $user_id)
+                               ->select('user_id')
+                               ->distinct()
+                               ->pluck('user_id')
+                               ->toArray();
+      
+      // Total customers who have made bookings
+      $totalCustomers = User::whereIn('id', $bookedUserIds)->count();
+  
+      // Age groups based on booked customers, using PostgreSQL-compatible date calculations
+      $age18_30 = User::whereIn('id', $bookedUserIds)
+                      ->whereRaw("DATE_PART('year', AGE(dob)) BETWEEN 18 AND 30")
+                      ->count();
+  
+      $age31_50 = User::whereIn('id', $bookedUserIds)
+                      ->whereRaw("DATE_PART('year', AGE(dob)) BETWEEN 31 AND 50")
+                      ->count();
+  
+      $age50Plus = User::whereIn('id', $bookedUserIds)
+                       ->whereRaw("DATE_PART('year', AGE(dob)) > 50")
+                       ->count();
+  
+      // Gender counts based on booked customers
+      $maleCount = User::whereIn('id', $bookedUserIds)->where('gender', 'male')->count();
+      $femaleCount = User::whereIn('id', $bookedUserIds)->where('gender', 'female')->count();
+  
+      // Weekly booking data (count bookings per day for the current week)
+      $weeklyBookings = [];
+      $startOfWeek = now()->startOfWeek();
+      $endOfWeek = now()->endOfWeek();
+  
+      $bookings = Bookings::where('provider_user_id', $user_id)
+                          ->whereBetween('booking_date', [$startOfWeek, $endOfWeek])
+                          ->selectRaw('DATE(booking_date) as date, COUNT(*) as count')
+                          ->groupBy('date')
+                          ->get();
+  
+      // Prepare weekly data for graph
+      $daysOfWeek = collect();
+      for ($day = 0; $day < 7; $day++) {
+          $currentDay = $startOfWeek->copy()->addDays($day)->format('Y-m-d');
+          $daysOfWeek->put($currentDay, 0);
+      }
+  
+      foreach ($bookings as $booking) {
+          $daysOfWeek->put($booking->date, $booking->count);
+      }
+  
+      $weeklyBookings = $daysOfWeek->toArray();
+  
+      return response()->json([
+          'total_customers' => $totalCustomers,
+          'age_groups' => [
+              '18-30' => $age18_30,
+              '31-50' => $age31_50,
+              '50+' => $age50Plus,
+          ],
+          'gender' => [
+              'male' => $maleCount,
+              'female' => $femaleCount,
+          ],
+          'weekly_bookings' => $weeklyBookings,
+      ]);
+  }  
 
   public function complete_manual_booking(REQUEST $request){
     $status = "1";
