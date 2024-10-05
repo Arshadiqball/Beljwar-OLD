@@ -5,6 +5,7 @@ namespace App\Http\Controllers\vendor;
 use App\Models\Vendor\Yatch;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\HearAboutUs;
 use Validator;
 use Illuminate\Support\Facades\Auth;
 use App\Models\CountryModel;
