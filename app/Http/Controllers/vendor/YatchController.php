@@ -2703,7 +2703,7 @@ class YatchController extends Controller
           $message = "Validation error occured";
           $errors = $validator->messages();
       } else {
-          $user_id    = $this->validateAccesToken($request->access_token);
+          $user_id= $this->getUser($request);
           $user = User::find($user_id);
           $help = new \App\Models\HelpModel();
           $help->created_by = $user_id;
@@ -2720,7 +2720,7 @@ class YatchController extends Controller
       return response()->json(['status' => $status, 'message' => $message, 'errors' => (object) $errors, 'oData' => (object) $o_data]);
 
     }
-    
+
     public function get_social_data(REQUEST $request){
         $status = "1";
         $message = "";
