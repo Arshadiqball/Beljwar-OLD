@@ -108,6 +108,8 @@ Route::namespace('App\Http\Controllers\vendor')->prefix("v1/provider/yachts")->m
 
     Route::post('get_social_data', 'YatchController@get_social_data')->name('get_social_data');
 
+    Route::post('help_and_support', 'YatchController@helpAndSupport')->name('help_and_support');
+
     // Get all yachts
     Route::post("/all", "YatchController@apiGetAllYachts");
 

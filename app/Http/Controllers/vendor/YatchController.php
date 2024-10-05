@@ -2687,12 +2687,46 @@ class YatchController extends Controller
         ]);
     }
 
+    public function helpAndSupport(Request $request)
+    {
+      $status = "1";
+      $message = "";
+      $o_data = [];
+      $errors = [];
+      $validator = Validator::make($request->all(), [
+          'access_token' => 'required',
+          'subject' => 'required',
+          'message' => 'required',
+      ]);
+      if ($validator->fails()) {
+          $status = "0";
+          $message = "Validation error occured";
+          $errors = $validator->messages();
+      } else {
+          $user_id    = $this->validateAccesToken($request->access_token);
+          $user = User::find($user_id);
+          $help = new \App\Models\HelpModel();
+          $help->created_by = $user_id;
+          $help->title = $request->subject;
+          $help->description = $request->message;
+          $help->created_at = getCreatedAt();
+          $help->updated_at = getCreatedAt();
+          $help->active = 0;
+          $help->save();
+          $status  = "1";
+          $message = "Submitted successfully";
+      }
+      $o_data     = convert_all_elements_to_string($o_data);
+      return response()->json(['status' => $status, 'message' => $message, 'errors' => (object) $errors, 'oData' => (object) $o_data]);
+
+    }
+    
     public function get_social_data(REQUEST $request){
         $status = "1";
         $message = "";
         $o_data  = [];
         $errors  = [];
-            $contact = HearAboutUs::first();
+            $contact = HearAboutUs::get();
             if($contact){
                 $o_data = $contact->toArray();
             }
