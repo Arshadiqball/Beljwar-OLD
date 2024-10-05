@@ -135,6 +135,7 @@
 
                 <div class="col-md-12 mb-2">
                     <div class="col-md-6 mb-2" id="providerContainer" style="{{ $applied_to == 'package' ? '' : 'display: none;' }}">
+                        <label>Provider</label>
                         <select name="provider[]" id="providerDropdown" class="form-control basic-multiple provider-select" multiple>
                             <option value="">Please Select Provider</option>
                             @if(!empty($users))
