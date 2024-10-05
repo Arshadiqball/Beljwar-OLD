@@ -39,6 +39,8 @@ use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use DateTime;
+use App\Models\CustomerUserDetail;
+
 error_reporting();
 class YatchController extends Controller
 {
@@ -2572,30 +2574,30 @@ class YatchController extends Controller
       
       // Get all unique user IDs who have made bookings with this provider
       $bookedUserIds = Bookings::where('provider_user_id', $user_id)
-                               ->select('user_id')
-                               ->distinct()
-                               ->pluck('user_id')
-                               ->toArray();
+                              ->select('user_id')
+                              ->distinct()
+                              ->pluck('user_id')
+                              ->toArray();
       
       // Total customers who have made bookings
       $totalCustomers = User::whereIn('id', $bookedUserIds)->count();
   
-      // Age groups based on booked customers, using PostgreSQL-compatible date calculations
-      $age18_30 = User::whereIn('id', $bookedUserIds)
-                      ->whereRaw("DATE_PART('year', AGE(dob)) BETWEEN 18 AND 30")
+      // Age groups based on booked customers using date_of_birth from CustomerUserDetail
+      $age18_30 = CustomerUserDetail::whereIn('user_id', $bookedUserIds)
+                      ->whereRaw('EXTRACT(YEAR FROM AGE(date_of_birth)) BETWEEN 18 AND 30')
                       ->count();
   
-      $age31_50 = User::whereIn('id', $bookedUserIds)
-                      ->whereRaw("DATE_PART('year', AGE(dob)) BETWEEN 31 AND 50")
+      $age31_50 = CustomerUserDetail::whereIn('user_id', $bookedUserIds)
+                      ->whereRaw('EXTRACT(YEAR FROM AGE(date_of_birth)) BETWEEN 31 AND 50')
                       ->count();
   
-      $age50Plus = User::whereIn('id', $bookedUserIds)
-                       ->whereRaw("DATE_PART('year', AGE(dob)) > 50")
-                       ->count();
+      $age50Plus = CustomerUserDetail::whereIn('user_id', $bookedUserIds)
+                      ->whereRaw('EXTRACT(YEAR FROM AGE(date_of_birth)) > 50')
+                      ->count();
   
-      // Gender counts based on booked customers
-      $maleCount = User::whereIn('id', $bookedUserIds)->where('gender', 'male')->count();
-      $femaleCount = User::whereIn('id', $bookedUserIds)->where('gender', 'female')->count();
+      // Gender counts based on booked customers' gender from CustomerUserDetail
+      $maleCount = CustomerUserDetail::whereIn('user_id', $bookedUserIds)->where('gender', 'male')->count();
+      $femaleCount = CustomerUserDetail::whereIn('user_id', $bookedUserIds)->where('gender', 'female')->count();
   
       // Weekly booking data (count bookings per day for the current week)
       $weeklyBookings = [];
@@ -2634,7 +2636,7 @@ class YatchController extends Controller
           ],
           'weekly_bookings' => $weeklyBookings,
       ]);
-  }  
+  }
 
   public function complete_manual_booking(REQUEST $request){
     $status = "1";
