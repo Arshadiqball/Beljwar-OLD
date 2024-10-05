@@ -2563,7 +2563,7 @@ class YatchController extends Controller
           'weekly_booking_price' => $weeklyBookingPrice,
           'daily_booking_price' => $dailyBookingPrice,
           'hourly_booking_price' => $hourlyBookingPrice,
-          'bookings_count' => $bookings->count(),
+          'bookings_count' => (string) $bookings->count(),
       ]);
   }  
 
@@ -2618,21 +2618,21 @@ class YatchController extends Controller
       }
   
       foreach ($bookings as $booking) {
-          $daysOfWeek->put($booking->date, $booking->count);
+          $daysOfWeek->put($booking->date, (string) $booking->count);
       }
   
       $weeklyBookings = $daysOfWeek->toArray();
   
       return response()->json([
-          'total_customers' => $totalCustomers,
+          'total_customers' => (string) $totalCustomers,
           'age_groups' => [
-              '18-30' => $age18_30,
-              '31-50' => $age31_50,
-              '50+' => $age50Plus,
+              '18-30' => (string) $age18_30,
+              '31-50' => (string) $age31_50,
+              '50+' => (string) $age50Plus,
           ],
           'gender' => [
-              'male' => $maleCount,
-              'female' => $femaleCount,
+              'male' => (string) $maleCount,
+              'female' => (string) $femaleCount,
           ],
           'weekly_bookings' => $weeklyBookings,
       ]);
@@ -2673,12 +2673,12 @@ class YatchController extends Controller
 
         // Return the data in JSON format
         return response()->json([
-            'total_bookings' => $totalBookings,
-            'completed_bookings' => $completedBookings,
-            'canceled_bookings' => $canceledBookings,
-            'upcoming_bookings' => $upcomingBookings,
-            'package_bookings' => $packageBookings,
-            'yacht_bookings' => $yachtBookings,
+            'total_bookings' => (string) $totalBookings,
+            'completed_bookings' => (string) $completedBookings,
+            'canceled_bookings' => (string) $canceledBookings,
+            'upcoming_bookings' => (string) $upcomingBookings,
+            'package_bookings' => (string) $packageBookings,
+            'yacht_bookings' => (string) $yachtBookings,
         ]);
     }
 
