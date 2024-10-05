@@ -2504,6 +2504,26 @@ class YatchController extends Controller
         'errors' => (object)$errors
     ]);
   }
+  
+  public function dashboard()
+  {
+      $user_id = Auth::id(); // Get the current user's ID
+      $totalBookingPrice = 0; // Initialize total booking price variable
+  
+      // Fetch all bookings related to the user
+      $bookings = Bookings::where('user_id', $user_id)->get();
+  
+      // Iterate through each booking and sum the prices
+      foreach ($bookings as $booking) {
+          $totalBookingPrice += $booking->grand_total; // Assuming 'grand_total' holds the total price
+      }
+  
+      // You can return or pass this total to a view or response
+      return response()->json([
+          'total_booking_price' => $totalBookingPrice,
+          'bookings_count' => $bookings->count()
+      ]);
+  }  
 
   public function complete_manual_booking(REQUEST $request){
     $status = "1";
