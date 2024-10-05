@@ -115,7 +115,9 @@ Route::namespace('App\Http\Controllers\vendor')->prefix("v1/provider/yachts")->m
     // Create/update a yacht
     Route::post("/create-update", "YatchController@apiCreateUpdateYacht");
 
-    Route::post("/dashboard", "YatchController@dashboard");
+    Route::post("/dashboard_finance", "YatchController@dashboard_finance");
+    
+    Route::post("/dashboard_customer", "YatchController@dashboard_customer");
 
     // Delete image
     Route::post("/delete-image", "YatchController@apiDeleteYachtImage");

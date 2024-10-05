@@ -2504,26 +2504,137 @@ class YatchController extends Controller
         'errors' => (object)$errors
     ]);
   }
-  
-  public function dashboard()
+
+  public function dashboard_finance()
   {
-      $user_id = Auth::id(); // Get the current user's ID
-      $totalBookingPrice = 0; // Initialize total booking price variable
+      $user_id = Auth::id();
+      $totalBookingPrice = 0;
+      $yearlyBookingPrice = 0;
+      $monthlyBookingPrice = 0;
+      $weeklyBookingPrice = 0;
+      $dailyBookingPrice = 0;
+      $hourlyBookingPrice = 0;
   
-      // Fetch all bookings related to the user
-      $bookings = Bookings::where('user_id', $user_id)->get();
+      $bookings = Bookings::where('provider_user_id', $user_id)->get();
   
-      // Iterate through each booking and sum the prices
+      $currentYear = date('Y');
+      $currentMonth = date('m');
+      $currentWeek = date('W');
+      $currentDay = date('Y-m-d');
+      $currentHour = date('H');
+  
       foreach ($bookings as $booking) {
-          $totalBookingPrice += $booking->grand_total; // Assuming 'grand_total' holds the total price
+          $totalBookingPrice += $booking->grand_total;
+  
+          if (date('Y', strtotime($booking->booking_date)) == $currentYear) {
+              $yearlyBookingPrice += $booking->grand_total;
+  
+              if (date('m', strtotime($booking->booking_date)) == $currentMonth) {
+                  $monthlyBookingPrice += $booking->grand_total;
+  
+                  if (date('W', strtotime($booking->booking_date)) == $currentWeek) {
+                      $weeklyBookingPrice += $booking->grand_total;
+  
+                      if (date('Y-m-d', strtotime($booking->booking_date)) == $currentDay) {
+                          $dailyBookingPrice += $booking->grand_total;
+  
+                          if (date('H', strtotime($booking->created_at)) == $currentHour) {
+                              $hourlyBookingPrice += $booking->grand_total;
+                          }
+                      }
+                  }
+              }
+          }
       }
   
-      // You can return or pass this total to a view or response
+      $totalBookingPrice = number_format($totalBookingPrice, 2, '.', '');
+      $yearlyBookingPrice = number_format($yearlyBookingPrice, 2, '.', '');
+      $monthlyBookingPrice = number_format($monthlyBookingPrice, 2, '.', '');
+      $weeklyBookingPrice = number_format($weeklyBookingPrice, 2, '.', '');
+      $dailyBookingPrice = number_format($dailyBookingPrice, 2, '.', '');
+      $hourlyBookingPrice = number_format($hourlyBookingPrice, 2, '.', '');
+  
       return response()->json([
           'total_booking_price' => $totalBookingPrice,
-          'bookings_count' => $bookings->count()
+          'yearly_booking_price' => $yearlyBookingPrice,
+          'monthly_booking_price' => $monthlyBookingPrice,
+          'weekly_booking_price' => $weeklyBookingPrice,
+          'daily_booking_price' => $dailyBookingPrice,
+          'hourly_booking_price' => $hourlyBookingPrice,
+          'bookings_count' => $bookings->count(),
       ]);
   }  
+
+  public function dashboard_customer()
+    {
+        // Get the provider user ID
+        $user_id = Auth::id();
+        
+        // Get all unique user IDs who have made bookings with this provider
+        $bookedUserIds = Bookings::where('provider_user_id', $user_id)
+                                ->select('user_id')
+                                ->distinct()
+                                ->pluck('user_id')
+                                ->toArray();
+        
+        // Total customers who have made bookings
+        $totalCustomers = User::whereIn('id', $bookedUserIds)->count();
+
+        // Age groups based on booked customers
+        $age18_30 = User::whereIn('id', $bookedUserIds)
+                        ->whereRaw('TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 18 AND 30')
+                        ->count();
+
+        $age31_50 = User::whereIn('id', $bookedUserIds)
+                        ->whereRaw('TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 31 AND 50')
+                        ->count();
+
+        $age50Plus = User::whereIn('id', $bookedUserIds)
+                        ->whereRaw('TIMESTAMPDIFF(YEAR, dob, CURDATE()) > 50')
+                        ->count();
+
+        // Gender counts based on booked customers
+        $maleCount = User::whereIn('id', $bookedUserIds)->where('gender', 'male')->count();
+        $femaleCount = User::whereIn('id', $bookedUserIds)->where('gender', 'female')->count();
+
+        // Weekly booking data (count bookings per day for the current week)
+        $weeklyBookings = [];
+        $startOfWeek = now()->startOfWeek();
+        $endOfWeek = now()->endOfWeek();
+
+        $bookings = Bookings::where('provider_user_id', $user_id)
+                            ->whereBetween('booking_date', [$startOfWeek, $endOfWeek])
+                            ->selectRaw('DATE(booking_date) as date, COUNT(*) as count')
+                            ->groupBy('date')
+                            ->get();
+
+        // Prepare weekly data for graph
+        $daysOfWeek = collect();
+        for ($day = 0; $day < 7; $day++) {
+            $currentDay = $startOfWeek->copy()->addDays($day)->format('Y-m-d');
+            $daysOfWeek->put($currentDay, 0);
+        }
+
+        foreach ($bookings as $booking) {
+            $daysOfWeek->put($booking->date, $booking->count);
+        }
+
+        $weeklyBookings = $daysOfWeek->toArray();
+
+        return response()->json([
+            'total_customers' => $totalCustomers,
+            'age_groups' => [
+                '18-30' => $age18_30,
+                '31-50' => $age31_50,
+                '50+' => $age50Plus,
+            ],
+            'gender' => [
+                'male' => $maleCount,
+                'female' => $femaleCount,
+            ],
+            'weekly_bookings' => $weeklyBookings,
+        ]);
+    }
 
   public function complete_manual_booking(REQUEST $request){
     $status = "1";
