@@ -305,8 +305,6 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
                 return false;
             }
         }
-
-
     });
 
 

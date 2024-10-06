@@ -26,6 +26,7 @@ class Coupons extends Model
         'provider_id',
         'coupon_status',
         'applied_to',
+        'yatch_id'
     ];
 
     public function providers()

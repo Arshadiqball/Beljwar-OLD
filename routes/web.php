@@ -165,6 +165,8 @@ Route::namespace('App\Http\Controllers\vendor')->prefix('admin')->middleware('ad
     Route::get('vendors/yatch_rates', 'YatchController@yatch_rates');
     Route::get('vendors/yatch_features', 'YatchController@yatch_features');
 
+    Route::get('vendors/yachts-by-user/{userId}', 'YatchController@getYachtsByUser')->name('yatch.get-yachts-by-user');
+
     // Yatch offer
     Route::get('vendors/yatch_offers/{type}/{user_id}/{yacht_id}', 'YachtOfferController@index')->name('yatch_offers.index');
     Route::get('vendors/yatch_offers_create/{type}/{user_id}/{yacht_id}', 'YachtOfferController@create')->name('yatch_offers.create');
@@ -274,6 +276,7 @@ Route::namespace('App\Http\Controllers\vendor')->prefix('vendor')->middleware('v
 
     Route::get('logout', 'LoginController@logout')->name('logout');
 
+
     // If vendor is verified
     Route::middleware('is_vendor_verified')->group(function () {
 
@@ -296,6 +299,7 @@ Route::namespace('App\Http\Controllers\vendor')->prefix('vendor')->middleware('v
         Route::get('yatchs_edit/{type}/{user_id}/{id}', 'YatchController@edit')->name('yatch.edit');
         Route::post('yatchs_save/{type}/{user_id}', 'YatchController@store')->name('yatch.save');
         Route::post('yatchs_delete_image/{type}/{user_id}', 'YatchController@delete_image')->name('yatch.delete_image');
+
 
 
 
