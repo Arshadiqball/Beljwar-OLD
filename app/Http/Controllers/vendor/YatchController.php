@@ -2757,7 +2757,8 @@ class YatchController extends Controller
         return response()->json([
             'status' => (string) 1,
             'message' => "Successfully get the data",
-            'errors' => (object)[
+            'errors' => (object)[],
+            'data' => (object)[
                 'total_customers' => (string) $totalCustomers,
                 'age_groups' => [
                     '18-30' => (string) $age18_30,
