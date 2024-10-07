@@ -2757,19 +2757,21 @@ class YatchController extends Controller
         return response()->json([
             'status' => (string) 1,
             'message' => "Successfully get the data",
-            'errors' => (object)[],
-            'total_customers' => (string) $totalCustomers,
-            'age_groups' => [
-                '18-30' => (string) $age18_30,
-                '31-50' => (string) $age31_50,
-                '50+' => (string) $age50Plus,
+            'errors' => (object)[
+                'total_customers' => (string) $totalCustomers,
+                'age_groups' => [
+                    '18-30' => (string) $age18_30,
+                    '31-50' => (string) $age31_50,
+                    '50+' => (string) $age50Plus,
+                ],
+                'gender' => [
+                    'male' => (string) $maleCount,
+                    'female' => (string) $femaleCount,
+                ],
+                'weekly_bookings' => $weeklyBookings, 
+                'monthly_gender_report' => $monthlyGenderReport, 
             ],
-            'gender' => [
-                'male' => (string) $maleCount,
-                'female' => (string) $femaleCount,
-            ],
-            'weekly_bookings' => $weeklyBookings, // Weekly bookings for the current week
-            'monthly_gender_report' => $monthlyGenderReport,  // Added gender report for the last 6 months
+            
         ]);
     }
 
