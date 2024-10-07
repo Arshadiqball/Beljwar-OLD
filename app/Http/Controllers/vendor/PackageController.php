@@ -63,7 +63,7 @@ class PackageController extends Controller
             $packages_query->where('user_id', $iUserId);
         }
 
-        
+
 
         if($user_id == 'all'){
             $vendors = VendorUserDetail::all();
@@ -132,7 +132,7 @@ class PackageController extends Controller
         $packages = $packages_query->paginate(10);
 
         // Pass the yachts data to the view
-        return view('vendor.package.list', compact('page_heading', 'packages', 'type', 'user_id', 'name' , 'sub_title' , 
+        return view('vendor.package.list', compact('page_heading', 'packages', 'type', 'user_id', 'name' , 'sub_title' ,
         'vendor_id' , 'yatch_id' ,'price' , 'offer_price' ,'categories' , 'addons' , 'facilities' , 'vendors' , 'addons_master' , 'yatches' , 'package_categories' , 'productCategories' , 'package_includes', 'facilities_master'));
     }
 
@@ -295,8 +295,10 @@ class PackageController extends Controller
         // Get the package includes for the user_id
         $package_includes = VendorPackageInclude::where('vendor_user_id', $user_id)->get();
 
+        $vendors = VendorUserDetail::all();
+        $vendor_id = $user_id;
 
-        return view('vendor.package.create', compact('page_heading', 'id', 'categories', 'name', 'sub_title', 'price', 'what_includes', 'package_details', 'departure_info', 'return_info', 'additional_info', 'cancellation_policy', 'faq_info', 'help_info', 'location', 'starting_point', 'yatch_id', 'medias', 'package_categories', 'user_id', 'type', 'addons', 'yatches', 'facilities', 'facilities_master', 'addons_master', 'products', 'productCategories', 'offer_price', 'lattitude', 'longitude', 'videos', 'includes', 'package_includes'));
+        return view('vendor.package.create', compact('page_heading', 'id', 'categories', 'name', 'sub_title', 'price', 'what_includes', 'package_details', 'departure_info', 'return_info', 'additional_info', 'cancellation_policy', 'faq_info', 'help_info', 'location', 'starting_point', 'yatch_id', 'medias', 'package_categories', 'user_id', 'type', 'addons', 'yatches', 'facilities', 'facilities_master', 'addons_master', 'products', 'productCategories', 'offer_price', 'lattitude', 'longitude', 'videos', 'includes', 'package_includes','vendors','vendor_id'));
     }
 
 
