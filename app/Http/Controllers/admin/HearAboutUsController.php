@@ -180,27 +180,24 @@ class HearAboutUsController extends Controller
     {
         $status = "1";
         $message = "";
-        $o_data = [];
+        $o_data = (object) [];
         $errors = [];
 
-        // Fetch social details
-        $socialDetails = SocialDetail::get();
+        // Fetch the first social detail
+        $socialDetail = SocialDetail::first();
 
-        if ($socialDetails) {
-            // Convert each element and return as an array of objects
-            $o_data = $socialDetails->map(function ($item) {
-                return convert_all_elements_to_string($item->toArray());
-            })->toArray();
+        if ($socialDetail) {
+            // Convert the elements of the first record to strings
+            $o_data = (object) convert_all_elements_to_string($socialDetail->toArray());
         }
 
         return response()->json([
             'status' => $status,
             'error' => (object) $errors,
             'message' => $message,
-            'oData' => (object) $o_data // Now it will return the proper social details array
+            'oData' => $o_data
         ], 200);
     }
-
    
     public function getUser($request){
         $request->headers->set('Authorization', 'Bearer ' . $request->access_token);
