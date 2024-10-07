@@ -197,7 +197,7 @@ class HearAboutUsController extends Controller
             'status' => $status,
             'error' => (object) $errors,
             'message' => $message,
-            'oData' => $o_data // Now it will return the proper social details array
+            'oData' => (object) $o_data // Now it will return the proper social details array
         ], 200);
     }
 
