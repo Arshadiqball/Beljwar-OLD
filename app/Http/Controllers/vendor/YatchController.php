@@ -280,7 +280,7 @@ class YatchController extends Controller
 
 
         // get the yatch by the id
-        $yatch = Yatch::find(['user_id' => Auth::id(), 'id' => $yatchId])->first();
+        $yatch = Yatch::find(['user_id' => $user_id, 'id' => $yatchId])->first();
 
         // Extract the ids
         $yatch->facilities = $yatch->facilities->pluck('id')->toArray();
