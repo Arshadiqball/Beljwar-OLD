@@ -42,6 +42,7 @@ use Exception;
 use Illuminate\Support\Facades\DB;
 use DateTime;
 use App\Models\CustomerUserDetail;
+use Carbon\Carbon;
 
 error_reporting();
 class YatchController extends Controller
@@ -2636,86 +2637,150 @@ class YatchController extends Controller
       $hourlyBookingPrice = number_format($hourlyBookingPrice, 2, '.', '');
 
       return response()->json([
-          'total_booking_price' => $totalBookingPrice,
-          'yearly_booking_price' => $yearlyBookingPrice,
-          'monthly_booking_price' => $monthlyBookingPrice,
-          'weekly_booking_price' => $weeklyBookingPrice,
-          'daily_booking_price' => $dailyBookingPrice,
-          'hourly_booking_price' => $hourlyBookingPrice,
-          'bookings_count' => (string) $bookings->count(),
+        'status' => (string) 1,
+        'message' => "Successfully get the data",
+        'data' => (object)[
+            'total_booking_price' => $totalBookingPrice,
+            'yearly_booking_price' => $yearlyBookingPrice,
+            'monthly_booking_price' => $monthlyBookingPrice,
+            'weekly_booking_price' => $weeklyBookingPrice,
+            'daily_booking_price' => $dailyBookingPrice,
+            'hourly_booking_price' => $hourlyBookingPrice,
+            'bookings_count' => (string) $bookings->count(),
+        ],
+        'errors' => (object)[]
+          
       ]);
   }
 
-  public function dashboard_customer()
-  {
-      // Get the provider user ID
-      $user_id = Auth::id();
+    public function dashboard_customer()
+    {
+        // Get the provider user ID
+        $user_id = Auth::id();
 
-      // Get all unique user IDs who have made bookings with this provider
-      $bookedUserIds = Bookings::where('provider_user_id', $user_id)
-                              ->select('user_id')
-                              ->distinct()
-                              ->pluck('user_id')
-                              ->toArray();
+        // Get all unique user IDs who have made bookings with this provider
+        $bookedUserIds = Bookings::where('provider_user_id', $user_id)
+                                ->select('user_id')
+                                ->distinct()
+                                ->pluck('user_id')
+                                ->toArray();
 
-      // Total customers who have made bookings
-      $totalCustomers = User::whereIn('id', $bookedUserIds)->count();
+        // Total customers who have made bookings
+        $totalCustomers = User::whereIn('id', $bookedUserIds)->count();
 
-      // Age groups based on booked customers using date_of_birth from CustomerUserDetail
-      $age18_30 = CustomerUserDetail::whereIn('user_id', $bookedUserIds)
-                      ->whereRaw('EXTRACT(YEAR FROM AGE(date_of_birth)) BETWEEN 18 AND 30')
-                      ->count();
+        // Age groups based on booked customers using date_of_birth from CustomerUserDetail
+        $age18_30 = CustomerUserDetail::whereIn('user_id', $bookedUserIds)
+                        ->whereRaw('EXTRACT(YEAR FROM AGE(date_of_birth)) BETWEEN 18 AND 30')
+                        ->count();
 
-      $age31_50 = CustomerUserDetail::whereIn('user_id', $bookedUserIds)
-                      ->whereRaw('EXTRACT(YEAR FROM AGE(date_of_birth)) BETWEEN 31 AND 50')
-                      ->count();
+        $age31_50 = CustomerUserDetail::whereIn('user_id', $bookedUserIds)
+                        ->whereRaw('EXTRACT(YEAR FROM AGE(date_of_birth)) BETWEEN 31 AND 50')
+                        ->count();
 
-      $age50Plus = CustomerUserDetail::whereIn('user_id', $bookedUserIds)
-                      ->whereRaw('EXTRACT(YEAR FROM AGE(date_of_birth)) > 50')
-                      ->count();
+        $age50Plus = CustomerUserDetail::whereIn('user_id', $bookedUserIds)
+                        ->whereRaw('EXTRACT(YEAR FROM AGE(date_of_birth)) > 50')
+                        ->count();
 
-      // Gender counts based on booked customers' gender from CustomerUserDetail
-      $maleCount = CustomerUserDetail::whereIn('user_id', $bookedUserIds)->where('gender', 'male')->count();
-      $femaleCount = CustomerUserDetail::whereIn('user_id', $bookedUserIds)->where('gender', 'female')->count();
+        // Gender counts based on booked customers' gender from CustomerUserDetail
+        $maleCount = CustomerUserDetail::whereIn('user_id', $bookedUserIds)->where('gender', 'male')->count();
+        $femaleCount = CustomerUserDetail::whereIn('user_id', $bookedUserIds)->where('gender', 'female')->count();
 
-      // Weekly booking data (count bookings per day for the current week)
-      $weeklyBookings = [];
-      $startOfWeek = now()->startOfWeek();
-      $endOfWeek = now()->endOfWeek();
+        // Weekly booking data (count bookings per day for the current week)
+        $startOfWeek = now()->startOfWeek();
+        $endOfWeek = now()->endOfWeek();
 
-      $bookings = Bookings::where('provider_user_id', $user_id)
-                          ->whereBetween('booking_date', [$startOfWeek, $endOfWeek])
-                          ->selectRaw('DATE(booking_date) as date, COUNT(*) as count')
-                          ->groupBy('date')
-                          ->get();
+        // Fetch weekly booking data by day for the current week
+        $weeklyBookings = Bookings::where('provider_user_id', $user_id)
+                                ->whereBetween('booking_date', [$startOfWeek, $endOfWeek])
+                                ->selectRaw('DATE(booking_date) as date, COUNT(*) as count')
+                                ->groupBy('date')
+                                ->orderBy('date')
+                                ->get();
 
-      // Prepare weekly data for graph
-      $daysOfWeek = collect();
-      for ($day = 0; $day < 7; $day++) {
-          $currentDay = $startOfWeek->copy()->addDays($day)->format('Y-m-d');
-          $daysOfWeek->put($currentDay, (string) 0);
-      }
+        // Prepare weekly data for bookings
+        $daysOfWeek = collect();
+        for ($day = 0; $day < 7; $day++) {
+            $currentDay = $startOfWeek->copy()->addDays($day);
+            $formattedDate = $currentDay->format('Y-m-d');
+            $daysOfWeek->put($formattedDate, [
+                'date' => $formattedDate,
+                'bookings' => (string) 0,
+            ]);
+        }
 
-      foreach ($bookings as $booking) {
-          $daysOfWeek->put($booking->date, (string) $booking->count);
-      }
+        // Update weekly bookings
+        foreach ($weeklyBookings as $booking) {
+            $existingData = $daysOfWeek->get($booking->date);
+            $existingData['bookings'] = (string) $booking->count;
+            $daysOfWeek->put($booking->date, $existingData);
+        }
 
-      $weeklyBookings = $daysOfWeek->toArray();
+        $weeklyBookings = $daysOfWeek->values()->toArray(); // Convert the collection to array
 
-      return response()->json([
-          'total_customers' => (string) $totalCustomers,
-          'age_groups' => [
-              '18-30' => (string) $age18_30,
-              '31-50' => (string) $age31_50,
-              '50+' => (string) $age50Plus,
-          ],
-          'gender' => [
-              'male' => (string) $maleCount,
-              'female' => (string) $femaleCount,
-          ],
-          'weekly_bookings' => $weeklyBookings,
-      ]);
-  }
+        // Get data for the last 6 months (gender report)
+        $startDate = now()->subMonths(6)->startOfMonth();
+        $endDate = now()->endOfMonth();
+
+        // Fetch booking data by month and gender for the last 6 months
+        $genderData = Bookings::where('provider_user_id', $user_id)
+                            ->whereBetween('booking_date', [$startDate, $endDate])
+                            ->join('customer_user_details', 'bookings.user_id', '=', 'customer_user_details.user_id')
+                            ->selectRaw('DATE_TRUNC(\'month\', booking_date) as month_truncated, customer_user_details.gender, COUNT(*) as count')
+                            ->groupBy('month_truncated', 'gender')
+                            ->orderBy('month_truncated')
+                            ->get();
+
+        // Prepare gender-specific data for the last 6 months
+        $genderReport = [];
+        for ($i = 0; $i < 6; $i++) {
+            $currentMonth = $startDate->copy()->addMonths($i);
+            $formattedMonth = $currentMonth->format('Y-m');
+            $year = $currentMonth->format('Y');
+
+            // Initialize gender-specific bookings for each month
+            $genderReport[$formattedMonth] = [
+                'month' => $formattedMonth,
+                'year' => $year,
+                'male' => (string) 0,
+                'female' => (string) 0,
+            ];
+        }
+
+        // Update gender-specific bookings
+        foreach ($genderData as $data) {
+            $formattedMonth = Carbon::parse($data->month_truncated)->format('Y-m');
+
+            // Update gender counts for the month
+            if ($data->gender == 'male') {
+                $genderReport[$formattedMonth]['male'] = (string) ((int)$genderReport[$formattedMonth]['male'] + $data->count);
+            } else if ($data->gender == 'female') {
+                $genderReport[$formattedMonth]['female'] = (string) ((int)$genderReport[$formattedMonth]['female'] + $data->count);
+            }
+        }
+
+        $monthlyGenderReport = array_values($genderReport);   // Get the gender report as an array
+
+        return response()->json([
+            'status' => (string) 1,
+            'message' => "Successfully get the data",
+            'errors' => (object)[],
+            'data' => (object)[
+                'total_customers' => (string) $totalCustomers,
+                'age_groups' => [
+                    '18-30' => (string) $age18_30,
+                    '31-50' => (string) $age31_50,
+                    '50+' => (string) $age50Plus,
+                ],
+                'gender' => [
+                    'male' => (string) $maleCount,
+                    'female' => (string) $femaleCount,
+                ],
+                'weekly_bookings' => $weeklyBookings, 
+                'monthly_gender_report' => $monthlyGenderReport, 
+            ],
+            
+        ]);
+    }
 
     public function dashboard_bookings()
     {
@@ -2752,7 +2817,7 @@ class YatchController extends Controller
 
         return response()->json([
             'status' => (string) 1,
-            'message' => "Successfully get the date",
+            'message' => "Successfully get the data",
             'data' => (object)[
                 'total_bookings' => (string) $totalBookings,
                 'completed_bookings' => (string) $completedBookings,
