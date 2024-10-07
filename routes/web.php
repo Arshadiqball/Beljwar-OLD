@@ -165,6 +165,7 @@ Route::namespace('App\Http\Controllers\vendor')->prefix('admin')->middleware('ad
     Route::get('vendors/yatch_rates', 'YatchController@yatch_rates');
     Route::get('vendors/yatch_features', 'YatchController@yatch_features');
 
+    Route::get('vendors/yachts/all', 'YatchController@getAllYachts')->name('yatch.all');
     Route::get('vendors/yachts-by-user/{userId}', 'YatchController@getYachtsByUser')->name('yatch.get-yachts-by-user');
 
     // Yatch offer

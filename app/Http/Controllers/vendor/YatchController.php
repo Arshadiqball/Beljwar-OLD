@@ -3698,6 +3698,21 @@ class YatchController extends Controller
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
 
+    public function getAllYachts()
+    {
+
+        $yatchtes = Yatch::get();
+
+        $yachts = $yatchtes->map(function ($yacht) {
+            return [
+                'id' => $yacht->id,
+                'name' => $yacht->name,
+            ];
+        });
+
+        return response()->json($yachts);
+    }
+
     public function getYachtsByUser($userId)
     {
 
