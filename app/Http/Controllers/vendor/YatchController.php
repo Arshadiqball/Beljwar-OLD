@@ -2755,6 +2755,9 @@ class YatchController extends Controller
         $monthlyGenderReport = array_values($genderReport);   // Get the gender report as an array
 
         return response()->json([
+            'status' => (string) 1,
+            'message' => "Successfully get the data",
+            'errors' => (object)[],
             'total_customers' => (string) $totalCustomers,
             'age_groups' => [
                 '18-30' => (string) $age18_30,
@@ -2806,7 +2809,7 @@ class YatchController extends Controller
 
         return response()->json([
             'status' => (string) 1,
-            'message' => "Successfully get the date",
+            'message' => "Successfully get the data",
             'data' => (object)[
                 'total_bookings' => (string) $totalBookings,
                 'completed_bookings' => (string) $completedBookings,
