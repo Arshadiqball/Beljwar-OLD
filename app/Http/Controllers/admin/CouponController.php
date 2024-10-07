@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Categories;
 use App\Models\Coupons;
+use App\Models\CouponYatches;
 use App\Models\User;
 use App\Models\Vendor\Yatch;
 use App\Services\UserService;
@@ -113,7 +114,10 @@ class CouponController extends Controller
         $validator = Validator::make($request->all(), [
             'coupon_code' => [
                 'required',
-                Rule::unique('coupons')->ignore($id), // Ignore uniqueness check if the id exists (update case)
+//                Rule::unique('coupons')->ignore($id), // Ignore uniqueness check if the id exists (update case)
+                Rule::unique('coupons')->where(function ($query) {
+                    return $query->whereNull('deleted_at'); // Check for non-deleted coupons
+                })->ignore($id),
             ],
             'coupon_title' => 'required',
             'coupon_start_date' => 'required|date',
@@ -139,7 +143,6 @@ class CouponController extends Controller
                 // Convert the providerIds array into a comma-separated string
                 $providerIdsString = implode(',', $providerIds);
             }
-
 
             $yatchIds = $request->input('yatch_id', []);
 
@@ -181,6 +184,15 @@ class CouponController extends Controller
             // Sync the categories with the coupon
             if (!empty($request->category)) {
                 $coupon->categories()->sync($request->category);
+            }
+
+            if (!empty($request->input('yatch_id'))) {
+                CouponYatches::where('coupon_id', $coupon->id)->delete();
+                foreach ($request->input('yatch_id') as $key => $yachtId) {
+                    CouponYatches::updateOrCreate(
+                        ['coupon_id' => $coupon->id, 'yatch_id' => $yachtId]
+                    );
+                }
             }
 
             /*if (!empty($providerIds)) {
@@ -241,6 +253,9 @@ class CouponController extends Controller
                 $users = $this->userService->getUsersByCategory($cat_id);
             }
 
+            $couponYatches = CouponYatches::where('coupon_id',$id)->get();
+            $selectedYatchIds = (count($couponYatches) > 0) ? $couponYatches->pluck('yatch_id')->toArray() : [];
+
             // Ensure that you're passing the values for the form fields.
             return view("admin.coupons.create", [
                 'page_heading' => $page_heading,
@@ -266,7 +281,8 @@ class CouponController extends Controller
                 'users' => $users,
                 'yatch_id' => $coupon->yatch_id,
                 'yatchtes' => $yatchtes,
-                'is_edit' => 1
+                'is_edit' => 1,
+                'selectedYatchIds' => $selectedYatchIds
             ]);
         } else {
             abort(404);

@@ -96,21 +96,18 @@
                         <select name="applied_to" id="applied_to" class="form-control" required>
                             <option value="package" {{ $applied_to == 'package' ? 'selected' : '' }}>Package</option>
                             <option value="yatch" {{ $applied_to == 'yatch' ? 'selected' : '' }}>Yatch</option>
-                            <option value="customer" {{ $applied_to == 'customer' ? 'selected' : '' }}>Customer</option>
+{{--                            <option value="customer" {{ $applied_to == 'customer' ? 'selected' : '' }}>Customer</option>--}}
                         </select>
                     </div>
                 </div>
                 @php
                     $selectedProviderIds = [];
-                    $selectedYatchIds = [];
+
                     if(!empty($provider_id)){
                         // Convert the comma-separated string to an array
                         $selectedProviderIds = explode(',', $provider_id);
                     }
-                    if(!empty($yatch_id)){
-                        // Convert the comma-separated string to an array
-                        $selectedYatchIds = explode(',', $yatch_id);
-                    }
+
                 @endphp
 
                 <?php // echo "<pre>"; print_r($selectedProviderIds); ?>
