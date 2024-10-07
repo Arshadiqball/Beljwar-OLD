@@ -2645,7 +2645,6 @@ class YatchController extends Controller
           'bookings_count' => (string) $bookings->count(),
       ]);
   }
-
   public function dashboard_customer()
   {
       // Get the provider user ID
@@ -2678,61 +2677,61 @@ class YatchController extends Controller
       $maleCount = CustomerUserDetail::whereIn('user_id', $bookedUserIds)->where('gender', 'male')->count();
       $femaleCount = CustomerUserDetail::whereIn('user_id', $bookedUserIds)->where('gender', 'female')->count();
   
-      // Weekly booking data (count bookings per day for the current week)
-      $startOfWeek = now()->startOfWeek();
-      $endOfWeek = now()->endOfWeek();
+      // Get data for the last 6 months
+      $startDate = now()->subMonths(6)->startOfMonth();
+      $endDate = now()->endOfMonth();
   
-      // Fetch weekly bookings by day and gender
+      // Fetch booking data by month and gender for the last 6 months
       $bookings = Bookings::where('provider_user_id', $user_id)
-                          ->whereBetween('booking_date', [$startOfWeek, $endOfWeek])
+                          ->whereBetween('booking_date', [$startDate, $endDate])
                           ->join('customer_user_details', 'bookings.user_id', '=', 'customer_user_details.user_id')
-                          ->selectRaw('DATE(booking_date) as date, customer_user_details.gender, COUNT(*) as count')
-                          ->groupBy('date', 'gender')
+                          ->selectRaw('DATE_TRUNC("month", booking_date) as month, customer_user_details.gender, COUNT(*) as count')
+                          ->groupBy('month', 'gender')
+                          ->orderBy('month')
                           ->get();
   
-      // Prepare weekly data for overall bookings
-      $weeklyBookings = [];
-      $daysOfWeek = collect();
+      // Prepare monthly data for the last 6 months (both total and gender-specific)
+      $months = collect();
       $genderReport = [];
   
-      for ($day = 0; $day < 7; $day++) {
-          $currentDay = $startOfWeek->copy()->addDays($day);
-          $formattedDate = $currentDay->format('Y-m-d');
-          $year = $currentDay->format('Y');
+      for ($i = 0; $i < 6; $i++) {
+          $currentMonth = $startDate->copy()->addMonths($i);
+          $formattedMonth = $currentMonth->format('Y-m');
+          $year = $currentMonth->format('Y');
   
-          // Initialize with zero bookings for each day
-          $daysOfWeek->put($formattedDate, [
-              'date' => $formattedDate,
+          // Initialize with zero bookings for each month
+          $months->put($formattedMonth, [
+              'month' => $formattedMonth,
               'year' => $year,
               'total_bookings' => (string) 0,
           ]);
   
-          // Initialize gender-specific bookings for each day
-          $genderReport[$formattedDate] = [
-              'date' => $formattedDate,
+          // Initialize gender-specific bookings for each month
+          $genderReport[$formattedMonth] = [
+              'month' => $formattedMonth,
               'year' => $year,
               'male' => (string) 0,
-              'female' => (string) 0
+              'female' => (string) 0,
           ];
       }
   
-      // Update bookings for each day
+      // Update bookings for each month and gender
       foreach ($bookings as $booking) {
-          // Update total bookings for the day
-          $existingData = $daysOfWeek->get($booking->date);
+          // Update total bookings for the month
+          $existingData = $months->get($booking->month);
           $existingData['total_bookings'] = (string) ((int)$existingData['total_bookings'] + $booking->count);
-          $daysOfWeek->put($booking->date, $existingData);
+          $months->put($booking->month, $existingData);
   
           // Update gender-specific bookings
           if ($booking->gender == 'male') {
-              $genderReport[$booking->date]['male'] = (string) ((int)$genderReport[$booking->date]['male'] + $booking->count);
+              $genderReport[$booking->month]['male'] = (string) ((int)$genderReport[$booking->month]['male'] + $booking->count);
           } else if ($booking->gender == 'female') {
-              $genderReport[$booking->date]['female'] = (string) ((int)$genderReport[$booking->date]['female'] + $booking->count);
+              $genderReport[$booking->month]['female'] = (string) ((int)$genderReport[$booking->month]['female'] + $booking->count);
           }
       }
   
-      $weeklyBookings = $daysOfWeek->values()->toArray(); // Convert the collection to array
-      $weeklyGenderReport = array_values($genderReport);   // Get the gender report as an array
+      $monthlyBookings = $months->values()->toArray(); // Convert the collection to array
+      $monthlyGenderReport = array_values($genderReport);   // Get the gender report as an array
   
       return response()->json([
           'total_customers' => (string) $totalCustomers,
@@ -2745,10 +2744,11 @@ class YatchController extends Controller
               'male' => (string) $maleCount,
               'female' => (string) $femaleCount,
           ],
-          'weekly_bookings' => $weeklyBookings,
-          'weekly_gender_report' => $weeklyGenderReport, // Added gender report for the week
+          'monthly_bookings' => $monthlyBookings,
+          'monthly_gender_report' => $monthlyGenderReport, // Added gender report for the last 6 months
       ]);
-  }  
+  }
+  
 
     public function dashboard_bookings()
     {
