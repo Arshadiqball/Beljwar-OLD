@@ -45,4 +45,5 @@ class Coupons extends Model
             'category_id'                // Foreign key on the pivot table for the Category model
         );
     }
+
 }
