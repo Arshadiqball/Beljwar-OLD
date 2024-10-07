@@ -2758,7 +2758,7 @@ class YatchController extends Controller
             'status' => (string) 1,
             'message' => "Successfully get the data",
             'errors' => (object)[],
-            'data' => [(object)[
+            'data' => (object)[
                 'total_customers' => (string) $totalCustomers,
                 'age_groups' => [
                     '18-30' => (string) $age18_30,
@@ -2771,7 +2771,7 @@ class YatchController extends Controller
                 ],
                 'weekly_bookings' => $weeklyBookings, 
                 'monthly_gender_report' => $monthlyGenderReport, 
-            ]],
+            ],
             
         ]);
     }
