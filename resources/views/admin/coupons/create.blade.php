@@ -96,6 +96,7 @@
                         <select name="applied_to" id="applied_to" class="form-control" required>
                             <option value="package" {{ $applied_to == 'package' ? 'selected' : '' }}>Package</option>
                             <option value="yatch" {{ $applied_to == 'yatch' ? 'selected' : '' }}>Yatch</option>
+                            <option value="customer" {{ $applied_to == 'customer' ? 'selected' : '' }}>Customer</option>
                         </select>
                     </div>
                 </div>
@@ -156,7 +157,7 @@
                 </div>
 
                 <div class="col-md-12 mb-2">
-                    <div class="col-md-6 mb-2" id="yatchContainer" style="{{ $applied_to == 'yatch' ? '' : 'display: none;' }}">
+                    <div class="col-md-6 mb-2" id="yatchContainer" style="{{ ($applied_to == 'yatch' || $applied_to == 'customer') ? '' : 'display: none;' }}">
                         <label>Yatches</label>
                         <select name="yatch_id[]" id="yatchDropdown" class="form-control basic-multiple provider-select" multiple>
                             <option value="select_all">Select All</option>
@@ -272,7 +273,7 @@
                 $('#category_container').show();
                 $('#providerContainer').show();
                 $('#yatchContainer').hide();
-            } else {
+            } else if(selectedValue === 'yatch') {
 
                 $('#yatch_providers_container').show();
                 $('#providerContainer').hide();
@@ -282,6 +283,9 @@
                     $('#yatchContainer').hide();
                 }
                 //fetchProviders();
+            } else {
+                $('#yatchContainer').show();
+                fetchYatches();
             }
         });
 
@@ -352,47 +356,34 @@
             }
         });
 
-        /*$(document).on('change', '#providerDropdown', function() {
-            var selectAllValue = "select_all";
-            var selectedValues = $(this).val();
+        function fetchYatches() {
 
-            // Check if "Select All" is selected
-            if (selectedValues && selectedValues.includes(selectAllValue)) {
-                // Select all options except the "Select All" option
-                $('#providerDropdown option').each(function() {
-                    if ($(this).val() != selectAllValue) {
-                        $(this).prop('selected', true); // Select all other options
-                    }
-                });
+            // AJAX call to fetch categories
+            $.ajax({
+                url: '{{ config('app.url') }}/admin/vendors/yachts/all',
+                method: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    var yatchDropdown = $('#yatchDropdown');
+                    yatchDropdown.empty();
 
-                // Deselect "Select All" itself
-                $('#providerDropdown option[value="select_all"]').prop('selected', false);
+                    yatchDropdown.append('<option value="select_all">Select All </option>');
 
-                // Trigger change to update the select box UI
-                $('#providerDropdown').trigger('change');
-            }
-        });
+                    // Iterate through each category in the data array and append options
+                    $.each(data, function(index, yatch) {
+                        var option = $('<option>', {
+                            value: yatch.id,  // Use the category's ID as the option value
+                            text: yatch.name  // Use the category's name as the option text
+                        });
 
-        $(document).on('change', '#yatchDropdown', function() {
-            var selectAllValue = "select_all";
-            var selectedValues = $(this).val();
-
-            // Check if "Select All" is selected
-            if (selectedValues && selectedValues.includes(selectAllValue)) {
-                // Select all options except the "Select All" option
-                $('#yatchDropdown option').each(function() {
-                    if ($(this).val() != selectAllValue) {
-                        $(this).prop('selected', true); // Select all other options
-                    }
-                });
-
-                // Deselect "Select All" itself
-                $('#yatchDropdown option[value="select_all"]').prop('selected', false);
-
-                // Trigger change to update the select box UI
-                $('#yatchDropdown').trigger('change');
-            }
-        });*/
+                        yatchDropdown.append(option); // Add the option to the dropdown
+                    });
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error fetching categories:', error);
+                }
+            });
+        }
 
 
         //handle Select All functionality

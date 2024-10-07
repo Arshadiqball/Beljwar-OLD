@@ -86,12 +86,13 @@ class CouponController extends Controller
 
 
         $categories = Categories::all();
+        $yatches    = Yatch::all();
 
         return view("admin.coupons.create", compact(
             'page_heading', 'mode', 'id', 'coupon_title', 'coupon_code', 'coupon_amount',
             'amount_type', 'coupon_description', 'coupon_start_date', 'coupon_end_date',
             'coupon_minimum_spend', 'coupon_maximum_spend', 'usage_per_coupon',
-            'usage_per_user', 'coupon_status', 'applied_to', 'formattedProviders', 'categories'
+            'usage_per_user', 'coupon_status', 'applied_to', 'formattedProviders', 'categories', 'yatches'
         ));
     }
 
@@ -127,12 +128,18 @@ class CouponController extends Controller
         } else {
 
             $providerIds = [];
-
+            $providerIdsString ='';
             // Check applied_to and fetch the correct array
-            $providerIds = $request->input('applied_to') == 'yatch' ? $request->input('provider_ids', []) : ($request->input('applied_to') == 'package' ? $request->input('provider', []) : []);
+//            $providerIds = $request->input('applied_to') == 'yatch' ? $request->input('provider_ids', []) : ($request->input('applied_to') == 'package' ? $request->input('provider', []) : []);
+            $providerIds = $request->input('applied_to') == 'yatch' ? $request->input('provider_id') : ($request->input('applied_to') == 'package' ? $request->input('provider', []) : []);
+            if($request->input('applied_to') == 'yatch') {
+                $providerIdsString = $request->input('provider_id');
+            } else if($request->input('applied_to') == 'package') {
+                $providerIds =  $request->input('provider', []);
+                // Convert the providerIds array into a comma-separated string
+                $providerIdsString = implode(',', $providerIds);
+            }
 
-            // Convert the providerIds array into a comma-separated string
-            $providerIdsString = implode(',', $providerIds);
 
             $yatchIds = $request->input('yatch_id', []);
 
@@ -152,11 +159,12 @@ class CouponController extends Controller
                 'usage_per_coupon' => $request->usage_per_coupon,
                 'usage_per_user' => $request->usage_per_user,
                 // 'provider_id' => $providerIdsString,
-                'provider_id' => $request->input('provider_id'),
+                'provider_id' => $providerIdsString,
                 'coupon_status' => $request->coupon_status,
                 'applied_to' => $request->applied_to,
                 'yatch_id' => $yatchIdsString,
             ];
+
 
             if (!empty($id)) { // Check if id is provided (update case)
                 $coupon = Coupons::find($id);
@@ -219,7 +227,12 @@ class CouponController extends Controller
                 });
 
             $categories = Categories::all();
-            $yatchtes = Yatch::where('user_id', $coupon->provider_id)->get();
+            $yatchtes = [];
+            if($coupon->applied_to == 'yatch'){
+                $yatchtes = Yatch::where('user_id', $coupon->provider_id)->get();
+            } else if ($coupon->applied_to == 'customer') {
+                $yatchtes = Yatch::all();
+            }
             $users  = [];
             $cat_id = '';
             if(count($coupon->categories) > 0){
