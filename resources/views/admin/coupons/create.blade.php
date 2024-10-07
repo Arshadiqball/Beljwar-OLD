@@ -101,9 +101,14 @@
                 </div>
                 @php
                     $selectedProviderIds = [];
+                    $selectedYatchIds = [];
                     if(!empty($provider_id)){
                         // Convert the comma-separated string to an array
                         $selectedProviderIds = explode(',', $provider_id);
+                    }
+                    if(!empty($yatch_id)){
+                        // Convert the comma-separated string to an array
+                        $selectedYatchIds = explode(',', $yatch_id);
                     }
                 @endphp
 
@@ -113,7 +118,9 @@
 
                     <div id="yatch_providers_container" class="form-group" style="{{ $applied_to == 'yatch' ? '' : 'display: none;' }}">
                         <label>Select Yatch Providers:</label>
-                        <select name="provider_ids[]" id="yatch_providers" class="form-control basic-multiple yatch-select" multiple>
+{{--                        <select name="provider_ids[]" id="yatch_providers" class="form-control basic-multiple yatch-select" multiple>--}}
+                        <select name="provider_id" id="yatch_providers" class="form-control yatch-select">
+                            <option value="">Please Select Provider</option>
                             @foreach($formattedProviders as $provider)
                                 <option value="{{ $provider['id'] }}" {{ ( $applied_to == 'yatch') && in_array($provider['id'], $selectedProviderIds) ? 'selected' : '' }}>{{ $provider['name'] }}</option>
                             @endforeach
@@ -137,10 +144,25 @@
                     <div class="col-md-6 mb-2" id="providerContainer" style="{{ $applied_to == 'package' ? '' : 'display: none;' }}">
                         <label>Provider</label>
                         <select name="provider[]" id="providerDropdown" class="form-control basic-multiple provider-select" multiple>
-                            <option value="">Please Select Provider</option>
+                            <option value="select_all">Select All</option>
                             @if(!empty($users))
                                 @foreach($users as $user)
                                     <option value="{{ $user->id }}" {{ in_array($user->id, $selectedProviderIds) ? 'selected' : '' }}> {{ $user->name }}</option>
+                                @endforeach
+                            @endif
+
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-2">
+                    <div class="col-md-6 mb-2" id="yatchContainer" style="{{ $applied_to == 'yatch' ? '' : 'display: none;' }}">
+                        <label>Yatches</label>
+                        <select name="yatch_id[]" id="yatchDropdown" class="form-control basic-multiple provider-select" multiple>
+                            <option value="select_all">Select All</option>
+                            @if(!empty($yatchtes))
+                                @foreach($yatchtes as $yatch)
+                                    <option value="{{ $yatch->id }}" {{ in_array($yatch->id, $selectedYatchIds) ? 'selected' : '' }}> {{ $yatch->name }}</option>
                                 @endforeach
                             @endif
 
@@ -236,7 +258,7 @@
     $(document).ready(function() {
 
         $('.basic-multiple').select2();
-
+        var is_edit = '{{ !empty($is_edit) ? $is_edit : '' }}';
         $('#applied_to').change(function() {
             var selectedValue = $(this).val();
 
@@ -249,9 +271,16 @@
                 fetchCategories();
                 $('#category_container').show();
                 $('#providerContainer').show();
+                $('#yatchContainer').hide();
             } else {
+
                 $('#yatch_providers_container').show();
                 $('#providerContainer').hide();
+                $('#yatchContainer').show();
+                if(!is_edit) {
+                    $('#yatch_providers').val('');
+                    $('#yatchContainer').hide();
+                }
                 //fetchProviders();
             }
         });
@@ -305,7 +334,7 @@
                     success: function (response) {
                         // Handle success response
                         $('#providerContainer').show();
-                        console.log('Data received:', response);
+                        $('#providerDropdown').append('<option value="select_all">Select All </option>');
                         $.each(response, function (index, user) {
                             $('#providerDropdown').append(
                                 $('<option>', {
@@ -323,31 +352,103 @@
             }
         });
 
-        function fetchProviders() {
-            // AJAX call to fetch providers
-            $.ajax({
-                url: '/api/get-providers',  // Update the URL to your actual API endpoint
-                method: 'GET',
-                dataType: 'json',
-                success: function(data) {
-                    var providerSelect = $('#provider_select');
-                    $.each(data.providers, function(index, provider) {
-                        providerSelect.append(
-                            $('<option>', {
-                                value: provider.id,  // Assuming provider object has 'id'
-                                text: provider.name  // Assuming provider object has 'name'
-                            })
-                        );
-                    });
-                },
-                error: function(xhr, status, error) {
-                    console.error('Error fetching providers:', error);
-                }
-            });
+        /*$(document).on('change', '#providerDropdown', function() {
+            var selectAllValue = "select_all";
+            var selectedValues = $(this).val();
+
+            // Check if "Select All" is selected
+            if (selectedValues && selectedValues.includes(selectAllValue)) {
+                // Select all options except the "Select All" option
+                $('#providerDropdown option').each(function() {
+                    if ($(this).val() != selectAllValue) {
+                        $(this).prop('selected', true); // Select all other options
+                    }
+                });
+
+                // Deselect "Select All" itself
+                $('#providerDropdown option[value="select_all"]').prop('selected', false);
+
+                // Trigger change to update the select box UI
+                $('#providerDropdown').trigger('change');
+            }
+        });
+
+        $(document).on('change', '#yatchDropdown', function() {
+            var selectAllValue = "select_all";
+            var selectedValues = $(this).val();
+
+            // Check if "Select All" is selected
+            if (selectedValues && selectedValues.includes(selectAllValue)) {
+                // Select all options except the "Select All" option
+                $('#yatchDropdown option').each(function() {
+                    if ($(this).val() != selectAllValue) {
+                        $(this).prop('selected', true); // Select all other options
+                    }
+                });
+
+                // Deselect "Select All" itself
+                $('#yatchDropdown option[value="select_all"]').prop('selected', false);
+
+                // Trigger change to update the select box UI
+                $('#yatchDropdown').trigger('change');
+            }
+        });*/
+
+
+        //handle Select All functionality
+        function handleSelectAll(dropdownId, selectAllValue) {
+            var selectedValues = $(dropdownId).val();
+
+            // Check if "Select All" is selected
+            if (selectedValues && selectedValues.includes(selectAllValue)) {
+                // Select all options except the "Select All" option
+                $(dropdownId + ' option').each(function() {
+                    if ($(this).val() != selectAllValue) {
+                        $(this).prop('selected', true); // Select all other options
+                    }
+                });
+
+                // Deselect "Select All" itself
+                $(dropdownId + ' option[value="' + selectAllValue + '"]').prop('selected', false);
+
+                // Trigger change to update the select box UI
+                $(dropdownId).trigger('change');
+            }
         }
 
-        // Trigger change event on page load to set initial visibility
-        // $('#applied_to').trigger('change');
+        // Event listener for both dropdowns
+        $(document).on('change', '#providerDropdown, #yatchDropdown', function() {
+            var selectAllValue = "select_all"; // Define the value for "Select All"
+
+            if ($(this).is('#providerDropdown')) {
+                // Call the generic Select All function for provider dropdown
+                handleSelectAll('#providerDropdown', selectAllValue);
+            } else if ($(this).is('#yatchDropdown')) {
+                // Call the generic Select All function for yacht providers dropdown
+                handleSelectAll('#yatchDropdown', selectAllValue);
+            }
+        });
+
+
+        $('#yatch_providers').change(function() {
+            let userId = $(this).val();
+            console.log(userId);
+
+            $.ajax({
+                url: '{{ config('app.url') }}/admin/vendors/yachts-by-user/'+userId,
+                method: 'GET',
+                success: function(response) {
+                    // Update yacht dropdown
+                    // $('#yatchDropdown').append('<option value="select_all">Select All </option>');
+                    let yachtOptions = '<option value="select_all">Select All </option>';
+                    response.forEach(function(yacht) {
+                        yachtOptions += `<option value="${yacht.id}">${yacht.name}</option>`;
+                    });
+                    $('#yatchDropdown').html(yachtOptions);
+                    $('#yatchContainer').show();
+                }
+            });
+        });
     });
 </script>
 @stop

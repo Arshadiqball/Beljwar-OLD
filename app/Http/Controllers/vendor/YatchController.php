@@ -2011,7 +2011,7 @@ class YatchController extends Controller
 
         $yatches = Yatch::with(['photos:id,yatch_id,filename', 'rates'])
         ->where('active', 1)
-        ->whereHas('normal_rates') 
+        ->whereHas('normal_rates')
         ->where(['user_id' => $user_id])
         ->orderBy('created_at', 'desc')
         ->select(['id', 'name', 'user_id', 'capacity', 'size_m2', 'size_ft2']);
@@ -2547,7 +2547,7 @@ class YatchController extends Controller
         }
 
         $tax = ( ($amount_total - $discount) * $tax_percentage) /  100;
-        $grand_total = $amount_total + $tax - $discount; 
+        $grand_total = $amount_total + $tax - $discount;
         $coupon_discount = 0;
         if(!empty($coupon_data)){
             $ret = $this->processCouponData($coupon_data,($amount_total - $discount),$user_id,$request);
@@ -2561,7 +2561,7 @@ class YatchController extends Controller
                 $o_data['coupon_message'] = $ret['coupon_message'];
             }
         }
-        
+
         $o_data['sub_total'] = (string)$sub_total;
         $o_data['amount_total'] = (string)$amount_total;
         $o_data['addon_prices'] = (string)$addon_prices;
@@ -2595,30 +2595,30 @@ class YatchController extends Controller
       $weeklyBookingPrice = 0;
       $dailyBookingPrice = 0;
       $hourlyBookingPrice = 0;
-  
+
       $bookings = Bookings::where('provider_user_id', $user_id)->get();
-  
+
       $currentYear = date('Y');
       $currentMonth = date('m');
       $currentWeek = date('W');
       $currentDay = date('Y-m-d');
       $currentHour = date('H');
-  
+
       foreach ($bookings as $booking) {
           $totalBookingPrice += $booking->grand_total;
-  
+
           if (date('Y', strtotime($booking->booking_date)) == $currentYear) {
               $yearlyBookingPrice += $booking->grand_total;
-  
+
               if (date('m', strtotime($booking->booking_date)) == $currentMonth) {
                   $monthlyBookingPrice += $booking->grand_total;
-  
+
                   if (date('W', strtotime($booking->booking_date)) == $currentWeek) {
                       $weeklyBookingPrice += $booking->grand_total;
-  
+
                       if (date('Y-m-d', strtotime($booking->booking_date)) == $currentDay) {
                           $dailyBookingPrice += $booking->grand_total;
-  
+
                           if (date('H', strtotime($booking->created_at)) == $currentHour) {
                               $hourlyBookingPrice += $booking->grand_total;
                           }
@@ -2627,14 +2627,14 @@ class YatchController extends Controller
               }
           }
       }
-  
+
       $totalBookingPrice = number_format($totalBookingPrice, 2, '.', '');
       $yearlyBookingPrice = number_format($yearlyBookingPrice, 2, '.', '');
       $monthlyBookingPrice = number_format($monthlyBookingPrice, 2, '.', '');
       $weeklyBookingPrice = number_format($weeklyBookingPrice, 2, '.', '');
       $dailyBookingPrice = number_format($dailyBookingPrice, 2, '.', '');
       $hourlyBookingPrice = number_format($hourlyBookingPrice, 2, '.', '');
-  
+
       return response()->json([
           'total_booking_price' => $totalBookingPrice,
           'yearly_booking_price' => $yearlyBookingPrice,
@@ -2644,64 +2644,64 @@ class YatchController extends Controller
           'hourly_booking_price' => $hourlyBookingPrice,
           'bookings_count' => (string) $bookings->count(),
       ]);
-  }  
+  }
 
   public function dashboard_customer()
   {
       // Get the provider user ID
       $user_id = Auth::id();
-      
+
       // Get all unique user IDs who have made bookings with this provider
       $bookedUserIds = Bookings::where('provider_user_id', $user_id)
                               ->select('user_id')
                               ->distinct()
                               ->pluck('user_id')
                               ->toArray();
-      
+
       // Total customers who have made bookings
       $totalCustomers = User::whereIn('id', $bookedUserIds)->count();
-  
+
       // Age groups based on booked customers using date_of_birth from CustomerUserDetail
       $age18_30 = CustomerUserDetail::whereIn('user_id', $bookedUserIds)
                       ->whereRaw('EXTRACT(YEAR FROM AGE(date_of_birth)) BETWEEN 18 AND 30')
                       ->count();
-  
+
       $age31_50 = CustomerUserDetail::whereIn('user_id', $bookedUserIds)
                       ->whereRaw('EXTRACT(YEAR FROM AGE(date_of_birth)) BETWEEN 31 AND 50')
                       ->count();
-  
+
       $age50Plus = CustomerUserDetail::whereIn('user_id', $bookedUserIds)
                       ->whereRaw('EXTRACT(YEAR FROM AGE(date_of_birth)) > 50')
                       ->count();
-  
+
       // Gender counts based on booked customers' gender from CustomerUserDetail
       $maleCount = CustomerUserDetail::whereIn('user_id', $bookedUserIds)->where('gender', 'male')->count();
       $femaleCount = CustomerUserDetail::whereIn('user_id', $bookedUserIds)->where('gender', 'female')->count();
-  
+
       // Weekly booking data (count bookings per day for the current week)
       $weeklyBookings = [];
       $startOfWeek = now()->startOfWeek();
       $endOfWeek = now()->endOfWeek();
-  
+
       $bookings = Bookings::where('provider_user_id', $user_id)
                           ->whereBetween('booking_date', [$startOfWeek, $endOfWeek])
                           ->selectRaw('DATE(booking_date) as date, COUNT(*) as count')
                           ->groupBy('date')
                           ->get();
-  
+
       // Prepare weekly data for graph
       $daysOfWeek = collect();
       for ($day = 0; $day < 7; $day++) {
           $currentDay = $startOfWeek->copy()->addDays($day)->format('Y-m-d');
           $daysOfWeek->put($currentDay, (string) 0);
       }
-  
+
       foreach ($bookings as $booking) {
           $daysOfWeek->put($booking->date, (string) $booking->count);
       }
-  
+
       $weeklyBookings = $daysOfWeek->toArray();
-  
+
       return response()->json([
           'total_customers' => (string) $totalCustomers,
           'age_groups' => [
@@ -2721,18 +2721,18 @@ class YatchController extends Controller
     {
         // Get the provider user ID
         $user_id = Auth::id();
-        
+
         // Total bookings for this provider
         $totalBookings = Bookings::where('provider_user_id', $user_id)->count();
 
         // Completed bookings (assuming 'completed' status is stored in the booking_status column)
         $completedBookings = Bookings::where('provider_user_id', $user_id)
-                                    ->where('booking_status', config('global.order_completed')) 
+                                    ->where('booking_status', config('global.order_completed'))
                                     ->count();
 
         // Canceled bookings (assuming 'canceled' status is stored in the booking_status column)
         $canceledBookings = Bookings::where('provider_user_id', $user_id)
-                                    ->where('booking_status', config('global.order_status_cancelled')) 
+                                    ->where('booking_status', config('global.order_status_cancelled'))
                                     ->count();
 
         // Upcoming bookings (assuming bookings with a future date are considered upcoming)
@@ -2825,7 +2825,7 @@ class YatchController extends Controller
                 $coupon_data = $check_coupon->first();
             }
         }
-        
+
         if($package_id > 0){
             $pacakge_data = VendorPackage::with(['images:id,vendor_package_id,filename', 'facilities','ad_ons','ad_ons.addon'])
                                   ->orderBy('created_at', 'desc')
@@ -2893,7 +2893,7 @@ class YatchController extends Controller
                             return $item;
                         });
 
-        
+
         if($package_id > 0 && $pacakge_data->count() > 0){
             $pacakge_data = $pacakge_data->first();
             $sub_total = $pacakge_data->offer_price ?? 0;
@@ -3034,7 +3034,7 @@ class YatchController extends Controller
         }
 
         $tax = ( ($amount_total - $discount) * $tax_percentage) /  100;
-        $grand_total = $amount_total + $tax - $discount; 
+        $grand_total = $amount_total + $tax - $discount;
         if(!empty($coupon_data)){
             $ret = $this->processCouponData($coupon_data,($amount_total - $discount),$user_id,$request);
             if($ret['status'] == 1){
@@ -3047,7 +3047,7 @@ class YatchController extends Controller
                 $o_data['coupon_message'] = $ret['coupon_message'];
             }
         }
-        
+
         $o_data['sub_total'] = (string)$sub_total;
         $o_data['discount'] = (string)$discount;
         $o_data['tax'] = (string)$tax;
@@ -3136,7 +3136,7 @@ class YatchController extends Controller
             // exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
 
         }
-        
+
         // send_booking_email_provider($booking->id);
         // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
 
@@ -3411,7 +3411,7 @@ class YatchController extends Controller
                     $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
                     $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
                     $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
-                    $sub_total = $morning_rate + $afternoon_rate + $evening_rate;                    
+                    $sub_total = $morning_rate + $afternoon_rate + $evening_rate;
                 }
             }
 
@@ -3696,5 +3696,24 @@ class YatchController extends Controller
 
         }
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
+    }
+
+    public function getYachtsByUser($userId)
+    {
+
+        $yatchtes = Yatch::where('user_id', $userId)->get();
+
+        if (!$yatchtes) {
+            return response()->json(['error' => 'User not found'], 404);
+        }
+
+        $yachts = $yatchtes->map(function ($yacht) {
+            return [
+                'id' => $yacht->id,
+                'name' => $yacht->name,
+            ];
+        });
+
+        return response()->json($yachts);
     }
 }

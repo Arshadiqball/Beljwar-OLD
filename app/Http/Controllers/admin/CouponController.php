@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Categories;
 use App\Models\Coupons;
+use App\Models\User;
 use App\Models\Vendor\Yatch;
 use App\Services\UserService;
 use Illuminate\Http\Request;
@@ -57,15 +58,32 @@ class CouponController extends Controller
         $coupon_status = 1;
         $applied_to = "yatch";
 
-        $providers = Yatch::with('user')->get();
-
+//        $providers = Yatch::with('user')->get();
         // Format the response
-        $formattedProviders = $providers->map(function ($yatch) {
+       /* $formattedProviders = $providers->map(function ($yatch) {
             return [
                 'id' => $yatch->id,
-                'name' => $yatch->name . ' (' . $yatch->user->name . ')'
+                'name' => $yatch->name . ' (' . $yatch->user->name .'->'. $yatch->user->id. ')'
             ];
         });
+
+        $formattedProviders = $providers->map(function ($yatch) {
+           return [
+               'id' => $yatch->user->id,
+               'name' => $yatch->user->name,
+           ];
+       });*/
+
+
+        $formattedProviders =  Yatch::with('user')
+            ->select('user_id')->distinct()->get()
+            ->map(function ($yacht) {
+                return [
+                    'id' => $yacht->user->id,
+                    'name' => $yacht->user->name,
+                ];
+            });
+
 
         $categories = Categories::all();
 
@@ -116,6 +134,10 @@ class CouponController extends Controller
             // Convert the providerIds array into a comma-separated string
             $providerIdsString = implode(',', $providerIds);
 
+            $yatchIds = $request->input('yatch_id', []);
+
+            $yatchIdsString = implode(',', $yatchIds);
+
             $data = [
                 'coupon_title' => $request->coupon_title,
                 'coupon_code' => strtoupper($request->coupon_code),
@@ -129,9 +151,11 @@ class CouponController extends Controller
                 'coupon_maximum_spend' => $request->coupon_maximum_spend,
                 'usage_per_coupon' => $request->usage_per_coupon,
                 'usage_per_user' => $request->usage_per_user,
-                'provider_id' => $providerIdsString,
+                // 'provider_id' => $providerIdsString,
+                'provider_id' => $request->input('provider_id'),
                 'coupon_status' => $request->coupon_status,
                 'applied_to' => $request->applied_to,
+                'yatch_id' => $yatchIdsString,
             ];
 
             if (!empty($id)) { // Check if id is provided (update case)
@@ -144,6 +168,7 @@ class CouponController extends Controller
                 $status = "1";
                 $message = "Coupon added successfully";
             }
+
 
             // Sync the categories with the coupon
             if (!empty($request->category)) {
@@ -177,14 +202,24 @@ class CouponController extends Controller
             $providers = Yatch::with('user')->get();
 
             // Format the response
-            $formattedProviders = $providers->map(function ($yatch) {
+           /* $formattedProviders = $providers->map(function ($yatch) {
                 return [
                     'id' => $yatch->id,
                     'name' => $yatch->name . ' (' . $yatch->user->name . ')'
                 ];
-            });
+            });*/
+
+            $formattedProviders =  Yatch::with('user')
+                ->select('user_id')->distinct()->get()
+                ->map(function ($yacht) {
+                    return [
+                        'id' => $yacht->user->id,
+                        'name' => $yacht->user->name,
+                    ];
+                });
 
             $categories = Categories::all();
+            $yatchtes = Yatch::where('user_id', $coupon->provider_id)->get();
             $users  = [];
             $cat_id = '';
             if(count($coupon->categories) > 0){
@@ -216,6 +251,9 @@ class CouponController extends Controller
                 'categories' => $categories,
                 'cat_id' => $cat_id,
                 'users' => $users,
+                'yatch_id' => $coupon->yatch_id,
+                'yatchtes' => $yatchtes,
+                'is_edit' => 1
             ]);
         } else {
             abort(404);
