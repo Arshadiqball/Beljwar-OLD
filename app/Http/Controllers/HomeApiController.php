@@ -30,6 +30,7 @@ use App\Models\Bookings;
 use App\Models\CategoryTexts;
 use App\Models\BookingProducts;
 use App\Models\BookingAddons;
+use Carbon\Carbon;
 
 use App\Models\TempBookingAddons;
 use App\Models\TempBookingProducts;
@@ -64,32 +65,78 @@ class HomeApiController extends Controller
                 return 0;
             }
     }
-    public function index(REQUEST $request){
+    public function index(REQUEST $request)
+    {
         $status = "1";
         $message = "";
-        $o_data =[];
+        $o_data = [];
         $errors = [];
-
-        $package_categories = Categories::where(['active'=>1])->select(['id','name','image','banner_image'])->orderBy('name','desc')->limit(10)->get();
+    
+        // Fetch active package categories
+        $package_categories = Categories::where(['active' => 1])
+                                        ->select(['id', 'name', 'image', 'banner_image'])
+                                        ->orderBy('name', 'desc')
+                                        ->limit(10)
+                                        ->get();
         $o_data['package_categories'] = convert_all_elements_to_string($package_categories->toArray());
-        $offers = YachtOffer::where(['status'=>1])->limit(5)->get();
+    
+        // Fetch active offers
+        $offers = YachtOffer::where(['status' => 1])->limit(5)->get();
         $o_data['offers'] = convert_all_elements_to_string($offers->toArray());
-
-        $special_yatchs = Yatch::with(['photos:id,yatch_id,filename','user.vendorUserDetail'])->whereHas('normal_rates')->where(['active'=>1,'show_in_special_yatches'=>1])->inRandomOrder()->limit(10)->get();
+    
+        // Fetch special yachts that have normal rates and at least one available day
+        $special_yatchs = Yatch::with(['photos:id,yatch_id,filename', 'user.vendorUserDetail'])
+                               ->whereHas('normal_rates')
+                               ->where('active', 1)
+                               ->where('show_in_special_yatches', 1)
+                               ->where(function($query) {
+                                    // Ensure at least one day is available
+                                    $query->where('is_sunday_available', 1)
+                                          ->orWhere('is_monday_available', 1)
+                                          ->orWhere('is_tuesday_available', 1)
+                                          ->orWhere('is_wednesday_available', 1)
+                                          ->orWhere('is_thursday_available', 1)
+                                          ->orWhere('is_friday_available', 1)
+                                          ->orWhere('is_saturday_available', 1);
+                                })
+                               ->inRandomOrder()
+                               ->limit(10)
+                               ->get();
         $o_data['special_yatchs'] = convert_all_elements_to_string($special_yatchs->toArray());
-        $random_yatchs = Yatch::with(['photos:id,yatch_id,filename','user.vendorUserDetail'])->whereHas('normal_rates')->where(['active'=>1])->inRandomOrder()->limit(10)->get();
+    
+        // Fetch random yachts that have normal rates and at least one available day
+        $random_yatchs = Yatch::with(['photos:id,yatch_id,filename', 'user.vendorUserDetail'])
+                              ->whereHas('normal_rates')
+                              ->where('active', 1)
+                              ->where(function($query) {
+                                    // Ensure at least one day is available
+                                    $query->where('is_sunday_available', 1)
+                                          ->orWhere('is_monday_available', 1)
+                                          ->orWhere('is_tuesday_available', 1)
+                                          ->orWhere('is_wednesday_available', 1)
+                                          ->orWhere('is_thursday_available', 1)
+                                          ->orWhere('is_friday_available', 1)
+                                          ->orWhere('is_saturday_available', 1);
+                                })
+                              ->inRandomOrder()
+                              ->limit(10)
+                              ->get();
         $o_data['random_yatchs'] = convert_all_elements_to_string($random_yatchs->toArray());
-
+    
+        // Fetch vendor packages with offer prices less than the original price
         $packages = VendorPackage::with([
-            'user'=>function($q){
-                $q->select(['id','name','email','dial_code','phone']);
-            },'user.vendorUserDetail',
-            'images','facilities'])
-            ->whereColumn('offer_price', '<', 'price')
-            ->where(['active'=>1])->select(['*'])->take(10)->get();
+            'user' => function($q) {
+                $q->select(['id', 'name', 'email', 'dial_code', 'phone']);
+            }, 'user.vendorUserDetail', 'images', 'facilities'
+        ])
+        ->whereColumn('offer_price', '<', 'price')
+        ->where(['active' => 1, 'is_published' => 1])
+        ->take(10)
+        ->get();
         $o_data['packages'] = convert_all_elements_to_string($packages->toArray());
-        return response()->json(['status'=>(string)$status,'message'=>$message,'oData'=>(object)$o_data,'errors'=>(object)$errors]);
-    }
+    
+        return response()->json(['status' => (string)$status, 'message' => $message, 'oData' => (object)$o_data, 'errors' => (object)$errors]);
+    }    
 
     public function get_offers(REQUEST $request){
         $status = "1";
@@ -143,7 +190,7 @@ class HomeApiController extends Controller
             'user'=>function($q){
                 $q->select(['id','name','email','dial_code','phone']);
             },'user.vendorUserDetail',
-            'images','facilities'])->where(['active'=>1])->select(['*']);
+            'images','facilities'])->where(['active'=>1, 'is_published'=>1])->select(['*']);
         if($lattitude != '' && $longitude != ''){
             $distance =
                 "6371 * acos (
@@ -278,7 +325,7 @@ class HomeApiController extends Controller
         $yatch_id = $request->yatch_id;
 
         $user_id= $this->getUser($request);
-        $list= VendorPackage::where(['active'=>1])->select(['vendor_packages.id','vendor_packages.name']);
+        $list= VendorPackage::where(['active'=>1, 'is_published'=>1])->select(['vendor_packages.id','vendor_packages.name']);
         if($lattitude != '' && $longitude != ''){
             $distance =
                 "6371 * acos (
@@ -485,140 +532,229 @@ class HomeApiController extends Controller
             'errors' => (object)$errors
         ]);
     }
-
-    public function yatch_search(REQUEST $request){
+    public function yatch_search(REQUEST $request)
+    {
         $status = "1";
         $message = "";
-        $o_data =[];
+        $o_data = [];
         $errors = [];
-
-        $page  = $request->page??1;
-        $limit = $request->limit??10;
+    
+        $page  = $request->page ?? 1;
+        $limit = $request->limit ?? 10;
         $offset = ($page - 1) * $limit;
         $lattitude = $request->lattitude;
-        $longitude=$request->longitude;
-        $capacity = $request->capacity??'';
-        $date = ($request->date != '')?date('Y-m-d',strtotime($request->date)):'';
-        $time = ($request->time != '')?date('H:i:s',strtotime($request->time)):'';
-        $is_special_yatch = $request->is_special_yatch??'';
-
-        $rating  = $request->rating??0;
-        $search_text = $request->search_text??'';
+        $longitude = $request->longitude;
+        $capacity = $request->capacity ?? '';
+        $is_special_yatch = $request->is_special_yatch ?? '';
+    
+        $rating  = $request->rating ?? 0;
+        $search_text = $request->search_text ?? '';
         $facilities = $request->facilities;
-        if($facilities){
-            $facilities = explode(",",$facilities);
+        if ($facilities) {
+            $facilities = explode(",", $facilities);
         }
-        $sort = $request->sort??'';
-
-
-        $user_id= $this->getUser($request);
-        $list= Yatch::with([
-            'user'=>function($q){
-                $q->select(['id','name','email','dial_code','phone']);
-            },'user.vendorUserDetail',
-            'photos','facilities',
-            'normal_rates'=>function($q){
-                $q->orderBy('morning_rate','asc')->where('morning_rate','>',0)->limit(1);
-            }])->whereHas('normal_rates')->where(['active'=>1])->select(['*']);
-        if($lattitude != '' && $longitude != ''){
-            $distance =
-                "6371 * acos (
+        $sort = $request->sort ?? '';
+    
+        $user_id = $this->getUser($request);
+    
+        // Yatch query with conditions
+        $list = Yatch::with([
+            'user' => function ($q) {
+                $q->select(['id', 'name', 'email', 'dial_code', 'phone']);
+            }, 
+            'user.vendorUserDetail',
+            'photos', 
+            'facilities',
+            'normal_rates' => function ($q) {
+                $q->orderBy('morning_rate', 'asc')->where('morning_rate', '>', 0)->limit(1);
+            }
+        ])
+        ->whereHas('normal_rates')
+        ->where('active', 1)
+        ->where(function($query) {
+            // Ensure at least one day is available
+            $query->where('is_sunday_available', 1)
+                  ->orWhere('is_monday_available', 1)
+                  ->orWhere('is_tuesday_available', 1)
+                  ->orWhere('is_wednesday_available', 1)
+                  ->orWhere('is_thursday_available', 1)
+                  ->orWhere('is_friday_available', 1)
+                  ->orWhere('is_saturday_available', 1);
+        })
+        ->select(['*']);
+    
+        // Distance filtering based on provided latitude and longitude
+        if ($lattitude != '' && $longitude != '') {
+            $distance = "
+                6371 * acos (
                 cos ( radians( CAST (latitude AS double precision) ) )
                 * cos( radians( CAST ({$lattitude} AS double precision) ) )
                 * cos( radians( CAST ({$longitude} AS double precision) ) - radians( CAST (longitude AS double precision) ) )
                 + sin ( radians( CAST (latitude AS double precision) ) )
                 * sin( radians ( CAST ({$lattitude} AS double precision) ) )
             )";
-            $list = $list->selectRaw("$distance as distance")->orderBy('distance','asc');
-        }else{
-            $list=$list->selectRaw("'' as distance");
+            $list = $list->selectRaw("$distance as distance")->orderBy('distance', 'asc');
+        } else {
+            $list = $list->selectRaw("'' as distance");
         }
-        if($date){
-            $dayName = strtolower(date('l', strtotime($date)));
-            $day = date('D',strtotime($date));
+    
+        // Find the nearest available date based on available days (if no date is passed)
+        if (!$request->date) {
+            $nearestAvailableDay = $this->getNearestAvailableDate($list); // Get the nearest available date from now
+            $dayName = strtolower($nearestAvailableDay['dayName']);
+            $nearestDate = $nearestAvailableDay['date'];
             $field = "is_{$dayName}_available";
-            $list=$list->where($field,'=',1);
+            $list = $list->where($field, '=', 1);
         }
-        if($time){
-            if($date){
-                $day = date('D',strtotime($date));
-                $list=$list->whereIn('id',YachTimeSchedules::where(['day'=>strtolower($day)])->where('slot','>=',$time)->select('yatch_id'));
-            }else{
-                $list=$list->whereIn('id',YachTimeSchedules::where('slot','>=',$time)->select('yatch_id'));
-            }
+    
+        // Filter by time slot availability
+        if ($request->time) {
+            $time = date('H:i:s', strtotime($request->time));
+            $list = $list->whereIn('id', YachTimeSchedules::where('slot', '>=', $time)->select('yatch_id'));
         }
-        if($capacity !=''){
-            $list= $list->where('capacity','>=',$capacity);
+    
+        // Filter by capacity
+        if ($capacity != '') {
+            $list = $list->where('capacity', '>=', $capacity);
         }
-        if($is_special_yatch != ''){
-            $list=$list->where(['show_in_special_yatches'=>$is_special_yatch]);
+    
+        // Filter by special yacht flag
+        if ($is_special_yatch != '') {
+            $list = $list->where('show_in_special_yatches', $is_special_yatch);
         }
-        if($rating){
-            $list= $list->where('avg_rating','>=',$rating);
+    
+        // Filter by rating
+        if ($rating) {
+            $list = $list->where('avg_rating', '>=', $rating);
         }
-        if($facilities){
-            $list = $list->whereIn('id',YachtAttachFacitities::whereIn('facility_id',$facilities)->select('yacht_id'));
+    
+        // Filter by facilities
+        if ($facilities) {
+            $list = $list->whereIn('id', YachtAttachFacitities::whereIn('facility_id', $facilities)->select('yacht_id'));
         }
-        if($search_text){
-            $list = $list->where(function($q) use($search_text){
+    
+        // Filter by search text (name or location)
+        if ($search_text) {
+            $list = $list->where(function ($q) use ($search_text) {
                 $search_text = strtolower($search_text);
                 $q->whereRaw("name ilike ?", ['%' . $search_text . '%'])
-                ->orWhereRaw("location ilike ?", ['%' . $search_text . '%']);
+                  ->orWhereRaw("location ilike ?", ['%' . $search_text . '%']);
             });
         }
-
-        $list= $list->addSelect(['is_wishlisted'=>WishList::selectRaw("count(id)")->where(['user_id'=>$user_id])->whereColumn('yatch_id','yatches.id')]);
-        //price_low_to_high,price_high_to_low,rating_low_to_high,rating_hight_to_low,distance_low_to_high,distance_high_to_low,capacity_low_to_high,capacity_high_to_low
+    
+        // Add wish list status
+        $list = $list->addSelect(['is_wishlisted' => WishList::selectRaw("count(id)")
+                                          ->where(['user_id' => $user_id])
+                                          ->whereColumn('yatch_id', 'yatches.id')]);
+    
+        // Sorting options
         switch ($sort) {
             case 'rating_low_to_high':
-                $list = $list->orderBy('avg_rating','asc');
+                $list = $list->orderBy('avg_rating', 'asc');
                 break;
             case 'rating_high_to_low':
-                $list = $list->orderBy('avg_rating','desc');
+                $list = $list->orderBy('avg_rating', 'desc');
                 break;
             case 'distance_low_to_high':
-                $list = $list->orderBy('distance','asc');
+                $list = $list->orderBy('distance', 'asc');
                 break;
             case 'distance_high_to_low':
-                $list = $list->orderBy('distance','desc');
+                $list = $list->orderBy('distance', 'desc');
                 break;
             case 'capacity_low_to_high':
-                $list = $list->orderBy('capacity','asc');
+                $list = $list->orderBy('capacity', 'asc');
                 break;
             case 'capacity_high_to_low':
-                $list = $list->orderBy('capacity','desc');
+                $list = $list->orderBy('capacity', 'desc');
                 break;
             default:
-                $list = $list->orderBy('id','desc');
+                $list = $list->orderBy('id', 'desc');
                 break;
         }
-
-        $list= $list->take($limit)->skip($offset)->get();
-
-        if($list->count() > 0){
+    
+        // Pagination and limit
+        $list = $list->take($limit)->skip($offset)->get();
+    
+        // Response preparation
+        if ($list->count() > 0) {
             $status = "1";
             $message = "data fetched successfully";
-            foreach($list as $k=>$v){
+            foreach ($list as $k => $v) {
                 $tax = getTax();
                 $list[$k]->price = "0";
                 $list[$k]->tax = "0";
-                if(isset($v->normal_rates[0]->morning_rate)){
-                    $rate = $v->normal_rates[0]->morning_rate??0;
+                if (isset($v->normal_rates[0]->morning_rate)) {
+                    $rate = $v->normal_rates[0]->morning_rate ?? 0;
                     $tx = ($rate * $tax) / 100;
-                    $list[$k]->price = (string)$rate;
-                    $list[$k]->tax = (string)$tx;
+                    $list[$k]->price = (string) $rate;
+                    $list[$k]->tax = (string) $tx;
                 }
-
             }
             $o_data['list'] = convert_all_elements_to_string($list->toArray());
-        }else{
+        } else {
             $message = "no data to list";
         }
-
-
-        return response()->json(['status'=>(string)$status,'message'=>$message,'oData'=>(object)$o_data,'errors'=>(object)$errors]);
+    
+        return response()->json(['status' => (string) $status, 'message' => $message, 'oData' => (object) $o_data, 'errors' => (object) $errors]);
     }
-
+    
+    // Helper function to get the nearest available date
+    private function getNearestAvailableDate($list)
+    {
+        $availableDays = [
+            'sunday' => 'is_sunday_available',
+            'monday' => 'is_monday_available',
+            'tuesday' => 'is_tuesday_available',
+            'wednesday' => 'is_wednesday_available',
+            'thursday' => 'is_thursday_available',
+            'friday' => 'is_friday_available',
+            'saturday' => 'is_saturday_available',
+        ];
+    
+        $nearestAvailableDay = null;
+        $nearestDate = null;
+    
+        foreach ($availableDays as $day => $field) {
+            $nearestDayDate = Carbon::now()->next(strtolower($day));
+            // If this day is available in any yacht, consider it as the nearest available day
+            $isAvailable = $list->where($field, 1)->exists();
+            if ($isAvailable) {
+                $nearestAvailableDay = $day;
+                $nearestDate = $nearestDayDate->format('Y-m-d');
+                break;
+            }
+        }
+    
+        return ['dayName' => $nearestAvailableDay, 'date' => $nearestDate];
+    }
+    
+    
+    // Helper function to get the nearest available day
+    private function getNearestAvailableDay()
+    {
+        $availableDays = [
+            'sunday' => 'is_sunday_available',
+            'monday' => 'is_monday_available',
+            'tuesday' => 'is_tuesday_available',
+            'wednesday' => 'is_wednesday_available',
+            'thursday' => 'is_thursday_available',
+            'friday' => 'is_friday_available',
+            'saturday' => 'is_saturday_available',
+        ];
+    
+        foreach ($availableDays as $day => $field) {
+            // Check the nearest upcoming day and return the date
+            $nextDay = Carbon::now()->next(strtolower($day));
+            $isAvailable = Yatch::where($field, 1)->exists(); // Check if yachts are available on this day
+            if ($isAvailable) {
+                return ['dayName' => $day, 'date' => $nextDay->format('Y-m-d')];
+            }
+        }
+        
+        return ['dayName' => '', 'date' => ''];
+    }
+    
+    
     public function yatch_search_auto_suggest(REQUEST $request){
         $status = "1";
         $message = "";
@@ -2260,8 +2396,8 @@ class HomeApiController extends Controller
                             ]);
                         }
 
-                    // exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
-                    // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
+                    exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
+                    exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
                 }
             }else{
                 $status = "0";
@@ -2627,8 +2763,8 @@ class HomeApiController extends Controller
                 send_email(User::find($booking->provider_user_id)->email,'Cancel Booking',$mailbody);
 
                 $status = "1";
-                // exec("php " . base_path() . "/artisan app:send-booking-notification " . $item->id . " > /dev/null 2>&1 & ");
-                // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $item->id . " > /dev/null 2>&1 & ");
+                exec("php " . base_path() . "/artisan app:send-booking-notification " . $item->id . " > /dev/null 2>&1 & ");
+                exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $item->id . " > /dev/null 2>&1 & ");
             }else{
                 $message = "invalid booking id";
             }

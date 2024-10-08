@@ -54,9 +54,6 @@ class YatchController extends Controller
      */
     public function index(Request $request , $type, $user_id)
     {
-        // if (!get_user_permission('categories','r')) {
-        //     return redirect()->route('admin.restricted_page');
-        // }
 
         $name = $request->name ?? null;
         $capacity = $request->capacity ?? null;
@@ -151,6 +148,31 @@ class YatchController extends Controller
         $yachts = $query->paginate(10);
 
         $type = $type;
+
+        // Calculate completion percentage for each yacht
+        $yachts->getCollection()->transform(function ($yacht) {
+            $required_fields = ['user_id', 'name', 'capacity', 'size_m2', 'size_ft2', 'rules'];
+            $filled_fields = 0;
+
+            // Check if required fields are filled
+            foreach ($required_fields as $field) {
+                if ($field === 'size_m2' || $field === 'size_ft2') {
+                    if ($yacht->size_m2 || $yacht->size_ft2) {
+                        $filled_fields++;
+                    }
+                } else {
+                    if ($yacht->{$field} && !empty($yacht->{$field})) {
+                        $filled_fields++;
+                    }
+                }
+            }
+
+            // Calculate percentage based on filled fields
+            $total_fields = count($required_fields);
+            $yacht->completion_percentage = ($filled_fields / $total_fields) * 100;
+
+            return $yacht;
+        });
 
         // Pass the yachts data to the view
         return view('vendor.yatchs.list', compact('page_heading', 'yachts', 'isAdmin', 'type', 'user_id', 'vendor_sel' , 'name' , 'capacity' , 'size_m2' , 'size_ft2' , 'facilities' , 'captain_name' , 'yatch_type', 'year_refit' , 'active', 'show_in_special_yatches' , 'facilities_master','vendors','yacht_types_master' ));
@@ -2690,16 +2712,15 @@ class YatchController extends Controller
                                        ->where('gender', 'female')
                                        ->count();
   
-      // Weekly booking data (count bookings per day for the current week)
+      // Weekly booking data (count bookings per day and calculate total_hours for the current week)
       $startOfWeek = Carbon::now()->startOfWeek();
       $endOfWeek = Carbon::now()->endOfWeek();
   
-      // Fetch weekly bookings by day
+      // Fetch weekly bookings including slot_from and slot_to for calculating total_hours
       $bookings = Bookings::where('provider_user_id', $user_id)
-                            ->whereIn('bookings.user_id', $bookedUserIds)  
+                          ->whereIn('bookings.user_id', $bookedUserIds)  
                           ->whereBetween('booking_date', [$startOfWeek, $endOfWeek])
-                          ->selectRaw('DATE(booking_date) as date, COUNT(*) as count')
-                          ->groupBy('date')
+                          ->select('booking_date', 'slot_from', 'slot_to') // Fetch slot_from and slot_to
                           ->get();
   
       // Prepare weekly data for overall bookings
@@ -2711,19 +2732,36 @@ class YatchController extends Controller
           $formattedDate = $currentDay->format('Y-m-d');
           $year = $currentDay->format('Y');
   
-          // Initialize with zero bookings for each day
+          // Initialize with zero bookings and total_hours for each day
           $daysOfWeek->put($formattedDate, [
               'date' => $formattedDate,
               'year' => $year,
               'total_bookings' => (string) 0,
+              'total_hours' => (string) 0, // Initialize total_hours
           ]);
       }
   
-      // Update bookings for each day
+      // Calculate total bookings and total_hours for each day
       foreach ($bookings as $booking) {
-          $existingData = $daysOfWeek->get($booking->date);
-          $existingData['total_bookings'] = (string) ((int)$existingData['total_bookings'] + $booking->count);
-          $daysOfWeek->put($booking->date, $existingData);
+          $bookingDate = Carbon::parse($booking->booking_date)->format('Y-m-d');
+          $existingData = $daysOfWeek->get($bookingDate);
+  
+          // Increment total bookings for the day
+          $existingData['total_bookings'] = (string) ((int)$existingData['total_bookings'] + 1);
+  
+          // Calculate total hours for the booking using Carbon, ensuring valid values for slot_from and slot_to
+          if (!empty($booking->slot_from) && !empty($booking->slot_to)) {
+              $startTime = Carbon::parse($booking->slot_from);
+              $endTime = Carbon::parse($booking->slot_to);
+  
+              // Ensure endTime is after startTime before calculating duration
+              if ($endTime->greaterThan($startTime)) {
+                  $durationInHours = $endTime->diffInHours($startTime);
+                  $existingData['total_hours'] = (string) ((int)$existingData['total_hours'] + $durationInHours);
+              }
+          }
+  
+          $daysOfWeek->put($bookingDate, $existingData);
       }
   
       $weeklyBookings = $daysOfWeek->values()->toArray(); // Convert the collection to array
@@ -2784,7 +2822,7 @@ class YatchController extends Controller
   
       return response()->json([
           'status' => (string) 1,
-          'message' => "Successfully get the data",
+          'message' => "Successfully retrieved data",
           'data' => (object)[
               'total_customers' => (string) $totalCustomers,
               'age_groups' => [
@@ -2797,7 +2835,7 @@ class YatchController extends Controller
           ],
           'errors' => (object)[],
       ]);
-  }
+  }  
   
     public function dashboard_bookings()
     {
@@ -3215,12 +3253,12 @@ class YatchController extends Controller
 
             send_booking_email($booking->id);
 
-            // exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
+            exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
 
         }
 
         // send_booking_email_provider($booking->id);
-        // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
+        exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
 
     }
     return response()->json([
