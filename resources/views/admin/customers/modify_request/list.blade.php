@@ -178,7 +178,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
 
                             </select>
                             @else
-                            <span class="text-uppercase">{{ ucfirst(get_booking_status_text($booking->booking_status)) }} ({{ substr($booking->modifyRequest->remark, 0, 1) }})</span>
+                            <span class="text-uppercase">{{ ucfirst(get_booking_status_text($booking->booking_status)) }} (R)</span>
                             @endif
 
                         </td>
