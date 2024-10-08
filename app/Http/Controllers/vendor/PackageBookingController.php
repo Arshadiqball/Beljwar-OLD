@@ -1105,12 +1105,11 @@ class PackageBookingController extends Controller
         $request->validate([
             'date'              => 'required|date',
             'reschedule_reason' => 'required|string',
-            'slot'              => 'required',
         ]);
 
         try {
             // Split the time slot into 'from' and 'to'
-            list($slot_from, $slot_to) = explode('-', $request->input('slot'));
+//            list($slot_from, $slot_to) = explode('-', $request->input('slot'));
 
             // Find the appointment and update it with new details
             $booking = Bookings::findOrFail($request->input('id')); // Use findOrFail for better error handling
