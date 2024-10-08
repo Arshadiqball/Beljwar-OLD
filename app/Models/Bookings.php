@@ -40,4 +40,9 @@ class Bookings extends Model
     public function category_texts(){
          return $this->hasMany(CategoryTexts::class, 'booking_id', 'id');
     }
+
+    public function modifyRequest()
+    {
+        return $this->hasOne(ModifyRequest::class, 'booking_id', 'id');
+    }
 }

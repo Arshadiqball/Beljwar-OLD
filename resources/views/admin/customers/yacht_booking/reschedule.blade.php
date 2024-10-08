@@ -31,19 +31,44 @@
                     <div class="row">
                         <div class="col-md-12 mb-2">
                             <div class="form-group">
-                                <label>Date</label>
-                                <input type="date" class="form-control" name="date" id="rescheduleDate" value="{{ $booking['booking_date'] }}" />
+                                <label>Reason for Reschedule</label>
+                                <textarea name="reschedule_reason" class="form-control" id="rescheduleReason"></textarea>
+                                <div id="cancelReasonError" class="text-danger" style="display:none;"></div>
                             </div>
                         </div>
                     </div>
 
                     <div class="row">
                         <div class="col-md-12 mb-2">
-                            <div class="form-group">
-                                <label>Reason for Reschedule</label>
-                                <textarea name="reschedule_reason" class="form-control" id="rescheduleReason"></textarea>
-                                <div id="cancelReasonError" class="text-danger" style="display:none;"></div>
+                            <div id="dateWrapper"  class="form-group">
+                                <label for="rescheduleDate">Reschedule Date:</label>
+                                <input type="text" name="date" id="rescheduleDate" class="form-control form-control-sm flatpickr-input" placeholder="" aria-controls="column-filter" value="{{ $booking['booking_date'] }}" readonly="readonly">
                             </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <label for="slotFrom">Select From:</label>
+                            <select class="form-control" name="slot_from" >
+                                @foreach($slots as $slot)
+                                    @if($slot['is_available'])
+                                        <option value="{{ date('h:i A', strtotime($slot['slot_from'])) }}">{{ date('h:i A', strtotime($slot['slot_from'])) }}</option>
+                                    @endif
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+                            <label for="slotTo">Select To:</label>
+                            <select class="form-control" name="slot_to" >
+                                @foreach($slots as $slot)
+                                    @if($slot['is_available'])
+                                        <option value="{{ date('h:i A', strtotime($slot['slot_to'])) }}">{{ date('h:i A', strtotime($slot['slot_to'])) }}</option>
+                                    @endif
+                                @endforeach
+
+                            </select>
                         </div>
                     </div>
 
@@ -54,15 +79,16 @@
                                 <div id="slotButtons">
                                     @foreach($slots as $slot)
                                         <button type="button" class="btn btn-outline-primary slot-button" {{ (!$slot['is_available']) ? 'disabled' : ''}}>
-                                            {{ $slot['slot_from'].'-'.$slot['slot_to'] }}
+                                            {{ date('h:i A', strtotime($slot['slot_from'])) }}
                                         </button>
                                     @endforeach
                                 </div>
-                                <input type="hidden" name="slot" id="selectedSlot">
+{{--                                <input type="hidden" name="slot" id="selectedSlot">--}}
                             </div>
                         </div>
                     </div>
                 </form>
+                <div class="error"></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
@@ -74,7 +100,7 @@
 
 
 <script>
-    $(document).ready(function() {
+   /* $(document).ready(function() {
         // When a slot button is clicked
         $(document).on('click', '.slot-button', function() {
             // Remove 'active' class from all slot buttons
@@ -84,12 +110,35 @@
             $(this).removeClass('btn-outline-primary').addClass('btn-primary');
 
             // Get the text of the clicked button (slot time) and set it in the hidden input
-            var selectedSlotTime = $(this).text().trim(); // Get the slot's time text
-            $('#selectedSlot').val(selectedSlotTime); // Set the value in the hidden input
+            var selectedSlotTime = $(this).text().trim();
+            $('#selectedSlot').val(selectedSlotTime);
+
+            const [from, to] = selectedSlotTime.split('-'); // Split the time range
+            document.getElementById('slotFrom').value = convertTo12HourFormat(from); // Set "from" time
+            document.getElementById('slotTo').value = convertTo12HourFormat(to);
         });
+
+        // Function to convert 24-hour time format to 12-hour format with AM/PM
+        function convertTo12HourFormat(time) {
+            const [hour, minute] = time.split(':');
+            const hour12 = hour % 12 || 12; // Convert to 12-hour format
+            const period = hour < 12 ? 'AM' : 'PM'; // Determine AM/PM
+            return `${hour12}:${minute} ${period}`;
+        }
+    });*/
+
+    // Initialize Flatpickr on the date input
+    flatpickr("#rescheduleDate", {
+        dateFormat: "Y-m-d",
+        minDate: "{{ date('Y-m-d') }}", // Set the minimum date to today
     });
 
-    $('#rescheduleDate').on('change', function() {
+    document.getElementById('dateWrapper').addEventListener('click', function() {
+        document.getElementById('rescheduleDate').click();
+    });
+
+
+    $('#rescheduleDate').on('change', function() { alert('I am here');
         var selectedDate    = $(this).val();
         var yachtId         = '{{ $booking['yatch_id'] }}';
         var packageId       = '{{ $booking['package_id'] }}';
@@ -148,9 +197,13 @@
                 'X-CSRF-TOKEN': $('input[name="_token"]').val()
             },
             success: function(response) {
-                // Handle success
-                alert('Appointment rescheduled successfully');
-                $('#resheduleModal').modal('hide');
+                if(response.success) {
+                    // Handle success
+                    alert('Appointment rescheduled successfully');
+                    $('#resheduleModal').modal('hide');
+                } else{
+                    $('.error').append(response.message);
+                }
             },
             error: function(xhr, status, error) {
                 console.error('Error saving changes:', error);
