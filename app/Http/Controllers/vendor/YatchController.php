@@ -3237,12 +3237,12 @@ class YatchController extends Controller
 
             send_booking_email($booking->id);
 
-            // exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
+            exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
 
         }
 
         // send_booking_email_provider($booking->id);
-        // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
+        exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
 
     }
     return response()->json([

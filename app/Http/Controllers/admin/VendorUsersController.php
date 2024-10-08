@@ -640,7 +640,7 @@ class VendorUsersController extends Controller
                 send_email($user->email,'Registration Confirmation',$mailbody);
             }
 
-            // exec("php " . base_path() . "/artisan app:send-provider-registration-email " . $user->id . " > /dev/null 2>&1 & ");
+            exec("php " . base_path() . "/artisan app:send-provider-registration-email " . $user->id . " > /dev/null 2>&1 & ");
             // Once the user is created successfully, create or update the vendor_user_details
             $vendor_user_details = VendorUserDetail::where('user_id', $user->id)->first();
             if (!$vendor_user_details) {

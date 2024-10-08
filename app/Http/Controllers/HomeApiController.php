@@ -2260,8 +2260,8 @@ class HomeApiController extends Controller
                             ]);
                         }
 
-                    // exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
-                    // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
+                    exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
+                    exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
                 }
             }else{
                 $status = "0";
@@ -2627,8 +2627,8 @@ class HomeApiController extends Controller
                 send_email(User::find($booking->provider_user_id)->email,'Cancel Booking',$mailbody);
 
                 $status = "1";
-                // exec("php " . base_path() . "/artisan app:send-booking-notification " . $item->id . " > /dev/null 2>&1 & ");
-                // exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $item->id . " > /dev/null 2>&1 & ");
+                exec("php " . base_path() . "/artisan app:send-booking-notification " . $item->id . " > /dev/null 2>&1 & ");
+                exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $item->id . " > /dev/null 2>&1 & ");
             }else{
                 $message = "invalid booking id";
             }
