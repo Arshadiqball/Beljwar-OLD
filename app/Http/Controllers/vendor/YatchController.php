@@ -2712,16 +2712,15 @@ class YatchController extends Controller
                                        ->where('gender', 'female')
                                        ->count();
   
-      // Weekly booking data (count bookings per day for the current week)
+      // Weekly booking data (count bookings per day and calculate total_hours for the current week)
       $startOfWeek = Carbon::now()->startOfWeek();
       $endOfWeek = Carbon::now()->endOfWeek();
   
-      // Fetch weekly bookings by day (without hours)
+      // Fetch weekly bookings including slot_from and slot_to for calculating total_hours
       $bookings = Bookings::where('provider_user_id', $user_id)
                           ->whereIn('bookings.user_id', $bookedUserIds)  
                           ->whereBetween('booking_date', [$startOfWeek, $endOfWeek])
-                          ->selectRaw('DATE(booking_date) as date, COUNT(*) as total_bookings')
-                          ->groupBy('date')
+                          ->select('booking_date', 'slot_from', 'slot_to') // Fetch slot_from and slot_to
                           ->get();
   
       // Prepare weekly data for overall bookings
@@ -2733,19 +2732,36 @@ class YatchController extends Controller
           $formattedDate = $currentDay->format('Y-m-d');
           $year = $currentDay->format('Y');
   
-          // Initialize with zero bookings for each day
+          // Initialize with zero bookings and total_hours for each day
           $daysOfWeek->put($formattedDate, [
               'date' => $formattedDate,
               'year' => $year,
               'total_bookings' => (string) 0,
+              'total_hours' => (string) 0, // Initialize total_hours
           ]);
       }
   
-      // Update bookings for each day
+      // Calculate total bookings and total_hours for each day
       foreach ($bookings as $booking) {
-          $existingData = $daysOfWeek->get($booking->date);
-          $existingData['total_bookings'] = (string) $booking->total_bookings;
-          $daysOfWeek->put($booking->date, $existingData);
+          $bookingDate = Carbon::parse($booking->booking_date)->format('Y-m-d');
+          $existingData = $daysOfWeek->get($bookingDate);
+  
+          // Increment total bookings for the day
+          $existingData['total_bookings'] = (string) ((int)$existingData['total_bookings'] + 1);
+  
+          // Calculate total hours for the booking using Carbon, ensuring valid values for slot_from and slot_to
+          if (!empty($booking->slot_from) && !empty($booking->slot_to)) {
+              $startTime = Carbon::parse($booking->slot_from);
+              $endTime = Carbon::parse($booking->slot_to);
+  
+              // Ensure endTime is after startTime before calculating duration
+              if ($endTime->greaterThan($startTime)) {
+                  $durationInHours = $endTime->diffInHours($startTime);
+                  $existingData['total_hours'] = (string) ((int)$existingData['total_hours'] + $durationInHours);
+              }
+          }
+  
+          $daysOfWeek->put($bookingDate, $existingData);
       }
   
       $weeklyBookings = $daysOfWeek->values()->toArray(); // Convert the collection to array
@@ -2819,9 +2835,7 @@ class YatchController extends Controller
           ],
           'errors' => (object)[],
       ]);
-  }
-  
-  
+  }  
   
     public function dashboard_bookings()
     {
