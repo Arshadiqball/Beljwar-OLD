@@ -91,12 +91,12 @@
         </div>
         <ul class="sub-menu">
 
-            <li>
+          {{--  <li>
                 <a href="{{ route('admin.yatch.index', ['type'=> 'admin', 'user_id'=> 'all']) }}">All Yatchs</a>
             </li>
             <li>
                 <a href="{{route('admin.package.index', ['type'=> 'admin', 'user_id'=> 'all'])}}">All Packages</a>
-            </li>
+            </li>--}}
 
             <li>
                 <a href="{{ route('admin.yacht_booking.index_v2', ['type' => 'Admin', 'user_id' => 'all', 'editstatus' => 'true']) }}">Yatch Booking </a>

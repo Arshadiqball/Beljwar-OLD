@@ -1113,7 +1113,7 @@ class PackageBookingController extends Controller
 
             // Find the appointment and update it with new details
             $booking = Bookings::findOrFail($request->input('id')); // Use findOrFail for better error handling
-            $booking->booking_date      = $request->input('date');
+            $booking->booking_date      = date('Y-m-d', strtotime($request->input('date')));
             $booking->reschedule_reason = $request->input('reschedule_reason');
             $booking->slot_from         = $request->input('slot_from');
             $booking->slot_to           = $request->input('slot_to');
