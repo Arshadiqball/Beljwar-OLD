@@ -2792,10 +2792,6 @@ class YatchController extends Controller
                   '31-50' => (string) $age31_50,
                   '50+' => (string) $age50Plus,
               ],
-              'gender' => [
-                  'male' => (string) $maleCount,
-                  'female' => (string) $femaleCount,
-              ],
               'weekly_bookings' => $weeklyBookings,
               'monthly_gender_report' => $monthlyGenderReport, // Last 6 months gender data
           ],
