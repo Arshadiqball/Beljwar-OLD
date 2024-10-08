@@ -42,7 +42,7 @@
                         <div class="col-md-12 mb-2">
                             <div id="dateWrapper"  class="form-group">
                                 <label for="rescheduleDate">Reschedule Date:</label>
-                                <input type="text" name="date" id="rescheduleDate" class="form-control form-control-sm flatpickr-input" placeholder="" aria-controls="column-filter" value="{{ $booking['booking_date'] }}" readonly="readonly">
+                                <input type="text" name="date" id="rescheduleDate" class="form-control form-control-sm flatpickr-input" placeholder="" aria-controls="column-filter" value="{{ date('d/m/Y', strtotime($booking['booking_date'])) }}" readonly="readonly">
                             </div>
                         </div>
                     </div>
@@ -129,8 +129,8 @@
 
     // Initialize Flatpickr on the date input
     flatpickr("#rescheduleDate", {
-        dateFormat: "Y-m-d",
-        minDate: "{{ date('Y-m-d') }}", // Set the minimum date to today
+        dateFormat: "d/m/Y",
+        minDate: "{{ date('d/m/Y') }}", // Set the minimum date to today
     });
 
     document.getElementById('dateWrapper').addEventListener('click', function() {
