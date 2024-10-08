@@ -64,32 +64,78 @@ class HomeApiController extends Controller
                 return 0;
             }
     }
-    public function index(REQUEST $request){
+    public function index(REQUEST $request)
+    {
         $status = "1";
         $message = "";
-        $o_data =[];
+        $o_data = [];
         $errors = [];
-
-        $package_categories = Categories::where(['active'=>1])->select(['id','name','image','banner_image'])->orderBy('name','desc')->limit(10)->get();
+    
+        // Fetch active package categories
+        $package_categories = Categories::where(['active' => 1])
+                                        ->select(['id', 'name', 'image', 'banner_image'])
+                                        ->orderBy('name', 'desc')
+                                        ->limit(10)
+                                        ->get();
         $o_data['package_categories'] = convert_all_elements_to_string($package_categories->toArray());
-        $offers = YachtOffer::where(['status'=>1])->limit(5)->get();
+    
+        // Fetch active offers
+        $offers = YachtOffer::where(['status' => 1])->limit(5)->get();
         $o_data['offers'] = convert_all_elements_to_string($offers->toArray());
-
-        $special_yatchs = Yatch::with(['photos:id,yatch_id,filename','user.vendorUserDetail'])->whereHas('normal_rates')->where(['active'=>1,'show_in_special_yatches'=>1])->inRandomOrder()->limit(10)->get();
+    
+        // Fetch special yachts that have normal rates and at least one available day
+        $special_yatchs = Yatch::with(['photos:id,yatch_id,filename', 'user.vendorUserDetail'])
+                               ->whereHas('normal_rates')
+                               ->where('active', 1)
+                               ->where('show_in_special_yatches', 1)
+                               ->where(function($query) {
+                                    // Ensure at least one day is available
+                                    $query->where('is_sunday_available', 1)
+                                          ->orWhere('is_monday_available', 1)
+                                          ->orWhere('is_tuesday_available', 1)
+                                          ->orWhere('is_wednesday_available', 1)
+                                          ->orWhere('is_thursday_available', 1)
+                                          ->orWhere('is_friday_available', 1)
+                                          ->orWhere('is_saturday_available', 1);
+                                })
+                               ->inRandomOrder()
+                               ->limit(10)
+                               ->get();
         $o_data['special_yatchs'] = convert_all_elements_to_string($special_yatchs->toArray());
-        $random_yatchs = Yatch::with(['photos:id,yatch_id,filename','user.vendorUserDetail'])->whereHas('normal_rates')->where(['active'=>1])->inRandomOrder()->limit(10)->get();
+    
+        // Fetch random yachts that have normal rates and at least one available day
+        $random_yatchs = Yatch::with(['photos:id,yatch_id,filename', 'user.vendorUserDetail'])
+                              ->whereHas('normal_rates')
+                              ->where('active', 1)
+                              ->where(function($query) {
+                                    // Ensure at least one day is available
+                                    $query->where('is_sunday_available', 1)
+                                          ->orWhere('is_monday_available', 1)
+                                          ->orWhere('is_tuesday_available', 1)
+                                          ->orWhere('is_wednesday_available', 1)
+                                          ->orWhere('is_thursday_available', 1)
+                                          ->orWhere('is_friday_available', 1)
+                                          ->orWhere('is_saturday_available', 1);
+                                })
+                              ->inRandomOrder()
+                              ->limit(10)
+                              ->get();
         $o_data['random_yatchs'] = convert_all_elements_to_string($random_yatchs->toArray());
-
+    
+        // Fetch vendor packages with offer prices less than the original price
         $packages = VendorPackage::with([
-            'user'=>function($q){
-                $q->select(['id','name','email','dial_code','phone']);
-            },'user.vendorUserDetail',
-            'images','facilities'])
-            ->whereColumn('offer_price', '<', 'price')
-            ->where(['active'=>1, 'is_published'=>1])->select(['*'])->take(10)->get();
+            'user' => function($q) {
+                $q->select(['id', 'name', 'email', 'dial_code', 'phone']);
+            }, 'user.vendorUserDetail', 'images', 'facilities'
+        ])
+        ->whereColumn('offer_price', '<', 'price')
+        ->where(['active' => 1, 'is_published' => 1])
+        ->take(10)
+        ->get();
         $o_data['packages'] = convert_all_elements_to_string($packages->toArray());
-        return response()->json(['status'=>(string)$status,'message'=>$message,'oData'=>(object)$o_data,'errors'=>(object)$errors]);
-    }
+    
+        return response()->json(['status' => (string)$status, 'message' => $message, 'oData' => (object)$o_data, 'errors' => (object)$errors]);
+    }    
 
     public function get_offers(REQUEST $request){
         $status = "1";
