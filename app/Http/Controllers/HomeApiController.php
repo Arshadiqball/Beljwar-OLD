@@ -86,7 +86,7 @@ class HomeApiController extends Controller
             },'user.vendorUserDetail',
             'images','facilities'])
             ->whereColumn('offer_price', '<', 'price')
-            ->where(['active'=>1])->select(['*'])->take(10)->get();
+            ->where(['active'=>1, 'is_published'=>1])->select(['*'])->take(10)->get();
         $o_data['packages'] = convert_all_elements_to_string($packages->toArray());
         return response()->json(['status'=>(string)$status,'message'=>$message,'oData'=>(object)$o_data,'errors'=>(object)$errors]);
     }
@@ -143,7 +143,7 @@ class HomeApiController extends Controller
             'user'=>function($q){
                 $q->select(['id','name','email','dial_code','phone']);
             },'user.vendorUserDetail',
-            'images','facilities'])->where(['active'=>1])->select(['*']);
+            'images','facilities'])->where(['active'=>1, 'is_published'=>1])->select(['*']);
         if($lattitude != '' && $longitude != ''){
             $distance =
                 "6371 * acos (
@@ -278,7 +278,7 @@ class HomeApiController extends Controller
         $yatch_id = $request->yatch_id;
 
         $user_id= $this->getUser($request);
-        $list= VendorPackage::where(['active'=>1])->select(['vendor_packages.id','vendor_packages.name']);
+        $list= VendorPackage::where(['active'=>1, 'is_published'=>1])->select(['vendor_packages.id','vendor_packages.name']);
         if($lattitude != '' && $longitude != ''){
             $distance =
                 "6371 * acos (

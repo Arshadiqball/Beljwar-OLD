@@ -155,10 +155,10 @@
                     <tr>
                         <th>#</th>
                         <th>Title</th>
+                        <th>Percentage</th>
                         @if ($user_id == "all")
                         <th>Provider Detail</th>
                         @endif
-                        <th>Percentage</th>
                         <th>Price</th>
                         <th>Active</th>
                         <th>Created Date</th>
