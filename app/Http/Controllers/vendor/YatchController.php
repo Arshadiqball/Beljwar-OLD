@@ -2712,15 +2712,15 @@ class YatchController extends Controller
                                        ->where('gender', 'female')
                                        ->count();
   
-      // Weekly booking data (count bookings per day and total hours for the current week)
+      // Weekly booking data (count bookings per day for the current week)
       $startOfWeek = Carbon::now()->startOfWeek();
       $endOfWeek = Carbon::now()->endOfWeek();
   
-      // Fetch weekly bookings by day and total hours
+      // Fetch weekly bookings by day (without hours)
       $bookings = Bookings::where('provider_user_id', $user_id)
                           ->whereIn('bookings.user_id', $bookedUserIds)  
                           ->whereBetween('booking_date', [$startOfWeek, $endOfWeek])
-                          ->selectRaw('DATE(booking_date) as date, COUNT(*) as total_bookings, SUM(hours) as total_hours')
+                          ->selectRaw('DATE(booking_date) as date, COUNT(*) as total_bookings')
                           ->groupBy('date')
                           ->get();
   
@@ -2733,20 +2733,18 @@ class YatchController extends Controller
           $formattedDate = $currentDay->format('Y-m-d');
           $year = $currentDay->format('Y');
   
-          // Initialize with zero bookings and zero hours for each day
+          // Initialize with zero bookings for each day
           $daysOfWeek->put($formattedDate, [
               'date' => $formattedDate,
               'year' => $year,
               'total_bookings' => (string) 0,
-              'total_hours' => (string) 0
           ]);
       }
   
-      // Update bookings and total hours for each day
+      // Update bookings for each day
       foreach ($bookings as $booking) {
           $existingData = $daysOfWeek->get($booking->date);
           $existingData['total_bookings'] = (string) $booking->total_bookings;
-          $existingData['total_hours'] = (string) $booking->total_hours;
           $daysOfWeek->put($booking->date, $existingData);
       }
   
@@ -2822,6 +2820,7 @@ class YatchController extends Controller
           'errors' => (object)[],
       ]);
   }
+  
   
   
     public function dashboard_bookings()
