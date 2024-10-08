@@ -185,7 +185,7 @@
                             </div>
                         </td>
                         @endif
-                        <td>{{ round($yacht->completion_percentage, 2) }}%</td>
+                        <td>{{ round($yatch->completion_percentage, 2) }}%</td>
                         <td>{{ $yatch->capacity }}</td>
                         <td>{{ $yatch->size }}</td>
                         <td>{{ ucfirst($yatch->yatchType->name) }}</td>
