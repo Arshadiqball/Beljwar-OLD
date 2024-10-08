@@ -138,7 +138,7 @@
     });
 
 
-    $('#rescheduleDate').on('change', function() { alert('I am here');
+    $('#rescheduleDate').on('change', function() {
         var selectedDate    = $(this).val();
         var yachtId         = '{{ $booking['yatch_id'] }}';
         var packageId       = '{{ $booking['package_id'] }}';
