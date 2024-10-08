@@ -103,6 +103,10 @@
             </li>
 
             <li>
+                <a href="{{ route('admin.modify_request.index', ['type' => 'Admin', 'user_id' => 'all', 'editstatus' => 'true']) }}">Modify Request </a>
+            </li>
+
+            <li>
                 <a href="{{ route('admin.package_booking.index_v2', ['type' => 'Admin', 'user_id' => 'all', 'editstatus' => 'true']) }}">Package Booking </a>
             </li>
 
