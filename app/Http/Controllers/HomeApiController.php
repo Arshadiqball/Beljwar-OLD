@@ -532,7 +532,6 @@ class HomeApiController extends Controller
             'errors' => (object)$errors
         ]);
     }
-
     public function yatch_search(REQUEST $request)
     {
         $status = "1";
@@ -547,8 +546,6 @@ class HomeApiController extends Controller
         $longitude = $request->longitude;
         $capacity = $request->capacity ?? '';
         $is_special_yatch = $request->is_special_yatch ?? '';
-            $date = ($request->date != '') ? date('Y-m-d', strtotime($request->date)) : '';
-            $time = ($request->time != '') ? date('H:i:s', strtotime($request->time)) : '';
     
         $rating  = $request->rating ?? 0;
         $search_text = $request->search_text ?? '';
@@ -601,29 +598,19 @@ class HomeApiController extends Controller
             $list = $list->selectRaw("'' as distance");
         }
     
-        // Check the next available day if no date and time are provided
-        if (!$request->date && !$request->time) {
-            $nearestDay = $this->getNearestAvailableDay(); // Function to calculate the nearest available day
-            $dayName = strtolower($nearestDay['dayName']);
-            $nearestDate = $nearestDay['date'];
+        // Find the nearest available date based on available days (if no date is passed)
+        if (!$request->date) {
+            $nearestAvailableDay = $this->getNearestAvailableDate($list); // Get the nearest available date from now
+            $dayName = strtolower($nearestAvailableDay['dayName']);
+            $nearestDate = $nearestAvailableDay['date'];
             $field = "is_{$dayName}_available";
-    
             $list = $list->where($field, '=', 1);
+        }
     
-            // Fetch the available time slots for the nearest day
-            $list = $list->whereIn('id', YachTimeSchedules::where(['day' => strtolower($dayName)])
-                                                         ->select('yatch_id'));
-        } else{
-            if ($time) {
-                if ($date) {
-                    $day = date('D', strtotime($date));
-                    $list = $list->whereIn('id', YachTimeSchedules::where(['day' => strtolower($day)])
-                                                                 ->where('slot', '>=', $time)
-                                                                 ->select('yatch_id'));
-                } else {
-                    $list = $list->whereIn('id', YachTimeSchedules::where('slot', '>=', $time)->select('yatch_id'));
-                }
-            }
+        // Filter by time slot availability
+        if ($request->time) {
+            $time = date('H:i:s', strtotime($request->time));
+            $list = $list->whereIn('id', YachTimeSchedules::where('slot', '>=', $time)->select('yatch_id'));
         }
     
         // Filter by capacity
@@ -710,6 +697,37 @@ class HomeApiController extends Controller
     
         return response()->json(['status' => (string) $status, 'message' => $message, 'oData' => (object) $o_data, 'errors' => (object) $errors]);
     }
+    
+    // Helper function to get the nearest available date
+    private function getNearestAvailableDate($list)
+    {
+        $availableDays = [
+            'sunday' => 'is_sunday_available',
+            'monday' => 'is_monday_available',
+            'tuesday' => 'is_tuesday_available',
+            'wednesday' => 'is_wednesday_available',
+            'thursday' => 'is_thursday_available',
+            'friday' => 'is_friday_available',
+            'saturday' => 'is_saturday_available',
+        ];
+    
+        $nearestAvailableDay = null;
+        $nearestDate = null;
+    
+        foreach ($availableDays as $day => $field) {
+            $nearestDayDate = Carbon::now()->next(strtolower($day));
+            // If this day is available in any yacht, consider it as the nearest available day
+            $isAvailable = $list->where($field, 1)->exists();
+            if ($isAvailable) {
+                $nearestAvailableDay = $day;
+                $nearestDate = $nearestDayDate->format('Y-m-d');
+                break;
+            }
+        }
+    
+        return ['dayName' => $nearestAvailableDay, 'date' => $nearestDate];
+    }
+    
     
     // Helper function to get the nearest available day
     private function getNearestAvailableDay()
