@@ -167,9 +167,23 @@ class YatchController extends Controller
                 }
             }
 
+            // Adjust completion based on 'active' column
+            if ($yacht->active == 1) {
+                $filled_fields++;  // Increase if 'active' is 1
+            } else {
+                $filled_fields--;  // Decrease if 'active' is 0
+            }
+
+            // Check if normal rates exist and adjust completion percentage
+            if ($yacht->normal_rates && $yacht->normal_rates->isNotEmpty()) {
+                $filled_fields++;  // Increase if normal rates exist
+            } else {
+                $filled_fields--;  // Decrease if no normal rates exist
+            }
+
             // Calculate percentage based on filled fields
-            $total_fields = count($required_fields);
-            $yacht->completion_percentage = ($filled_fields / $total_fields) * 100;
+            $total_fields = count($required_fields) + 2; // +1 for the 'active' field and +1 for the 'normal_rates' field
+            $yacht->completion_percentage = max(($filled_fields / $total_fields) * 100, 0); // Ensure it doesn't go below 0%
 
             return $yacht;
         });
