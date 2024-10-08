@@ -158,6 +158,7 @@
                         @if ($user_id == "all")
                         <th>Provider Detail</th>
                         @endif
+                        <th>Percentage</th>
                         <th>Price</th>
                         <th>Active</th>
                         <th>Created Date</th>
@@ -176,6 +177,13 @@
                             <div class="d-flex align-items-center">
                                 <span>
                                     {{ $package->name }}
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <span>
+                                {{ round($package->completion_percentage, 2) }}%
                                 </span>
                             </div>
                         </td>

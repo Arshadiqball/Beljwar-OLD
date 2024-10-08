@@ -150,6 +150,7 @@
                         @if ($user_id == "all")
                         <th>Provider Detail</th>
                         @endif
+                        <th>Percentage</th>
                         <th>Capacity</th>
                         <th>Size</th>
                         <th>Type</th>
@@ -184,6 +185,7 @@
                             </div>
                         </td>
                         @endif
+                        <td>{{ round($yacht->completion_percentage, 2) }}%</td>
                         <td>{{ $yatch->capacity }}</td>
                         <td>{{ $yatch->size }}</td>
                         <td>{{ ucfirst($yatch->yatchType->name) }}</td>

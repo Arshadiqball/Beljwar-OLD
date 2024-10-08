@@ -54,9 +54,6 @@ class YatchController extends Controller
      */
     public function index(Request $request , $type, $user_id)
     {
-        // if (!get_user_permission('categories','r')) {
-        //     return redirect()->route('admin.restricted_page');
-        // }
 
         $name = $request->name ?? null;
         $capacity = $request->capacity ?? null;
@@ -151,6 +148,31 @@ class YatchController extends Controller
         $yachts = $query->paginate(10);
 
         $type = $type;
+
+        // Calculate completion percentage for each yacht
+        $yachts->getCollection()->transform(function ($yacht) {
+            $required_fields = ['user_id', 'name', 'capacity', 'size_m2', 'size_ft2', 'rules'];
+            $filled_fields = 0;
+
+            // Check if required fields are filled
+            foreach ($required_fields as $field) {
+                if ($field === 'size_m2' || $field === 'size_ft2') {
+                    if ($yacht->size_m2 || $yacht->size_ft2) {
+                        $filled_fields++;
+                    }
+                } else {
+                    if ($yacht->{$field} && !empty($yacht->{$field})) {
+                        $filled_fields++;
+                    }
+                }
+            }
+
+            // Calculate percentage based on filled fields
+            $total_fields = count($required_fields);
+            $yacht->completion_percentage = ($filled_fields / $total_fields) * 100;
+
+            return $yacht;
+        });
 
         // Pass the yachts data to the view
         return view('vendor.yatchs.list', compact('page_heading', 'yachts', 'isAdmin', 'type', 'user_id', 'vendor_sel' , 'name' , 'capacity' , 'size_m2' , 'size_ft2' , 'facilities' , 'captain_name' , 'yatch_type', 'year_refit' , 'active', 'show_in_special_yatches' , 'facilities_master','vendors','yacht_types_master' ));

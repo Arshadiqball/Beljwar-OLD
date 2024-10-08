@@ -131,6 +131,60 @@ class PackageController extends Controller
 
         $packages = $packages_query->paginate(10);
 
+        // Calculate completion percentage for each package
+        $packages->getCollection()->transform(function ($package) {
+            // These are the fields that should not be nullable or empty
+            $required_fields = [
+                'name',
+                'price',
+                'category',
+                'what_includes',
+                'package_details',
+                'departure_info',
+                'return_info',
+                'additional_info',
+                'cancellation_policy',
+                'faq_info',
+                'help_info',
+                'location',
+                'starting_point',
+                'duration',
+                'start_date',
+                'end_date',
+                'start_time',
+                'end_time',
+                'yatch_id',
+                'active' // Include the 'active' field in the required fields list
+            ];
+
+            $filled_fields = 0;
+
+            // Check if required fields are filled and price is greater than 0
+            foreach ($required_fields as $field) {
+                if ($field === 'price') {
+                    // Check if the price is not null, not empty, and greater than 0
+                    if ($package->price && $package->price > 0) {
+                        $filled_fields++;
+                    }
+                } elseif ($field === 'active') {
+                    // If 'active' is 1, count it as filled
+                    if ($package->active == 1) {
+                        $filled_fields++;
+                    }
+                } elseif ($package->{$field} && !empty($package->{$field})) {
+                    // Check all other fields for being filled and not empty
+                    $filled_fields++;
+                }
+            }
+
+            // Calculate the percentage based on how many fields are filled
+            $total_fields = count($required_fields); // Total number of required fields
+            $package->completion_percentage = ($filled_fields / $total_fields) * 100;
+
+            return $package;
+        });
+
+
         // Pass the yachts data to the view
         return view('vendor.package.list', compact('page_heading', 'packages', 'type', 'user_id', 'name' , 'sub_title' ,
         'vendor_id' , 'yatch_id' ,'price' , 'offer_price' ,'categories' , 'addons' , 'facilities' , 'vendors' , 'addons_master' , 'yatches' , 'package_categories' , 'productCategories' , 'package_includes', 'facilities_master'));
