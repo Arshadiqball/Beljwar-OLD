@@ -1108,20 +1108,26 @@ class PackageBookingController extends Controller
             'slot'              => 'required',
         ]);
 
+        try {
+            // Split the time slot into 'from' and 'to'
+            list($slot_from, $slot_to) = explode('-', $request->input('slot'));
 
-        list($slot_from, $slot_to) = explode('-', $request->input('slot'));
+            // Find the appointment and update it with new details
+            $booking = Bookings::findOrFail($request->input('id')); // Use findOrFail for better error handling
+            $booking->booking_date      = $request->input('date');
+            $booking->reschedule_reason = $request->input('reschedule_reason');
+            $booking->slot_from         = $request->input('slot_from');
+            $booking->slot_to           = $request->input('slot_to');
+            $booking->booking_status    = config('global.order_status_accepted');
+            $booking->save();
 
-        // Find the appointment and update it with new details
-        $booking                    = Bookings::find($request->input('id'));
-        $booking->booking_date      = $request->input('date');
-        $booking->reschedule_reason = $request->input('reschedule_reason');
-        $booking->slot_from         = $slot_from;
-        $booking->slot_to           = $slot_to;
-        $booking->booking_status    = config('global.order_status_pending');
-        $booking->save();
+            // Return success response
+            return response()->json(['success' => true, 'message' => 'Appointment rescheduled successfully']);
+        } catch (\Exception $e) {
 
-        // Return success response
-        return response()->json(['message' => 'Appointment rescheduled successfully']);
+            // Return error response
+            return response()->json(['success' => false, 'message' => 'Failed to reschedule the appointment. Please try again later.'], 500);
+        }
     }
 
 

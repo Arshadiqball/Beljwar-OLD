@@ -31,8 +31,9 @@
                     <div class="row">
                         <div class="col-md-12 mb-2">
                             <div class="form-group">
-                                <label>Date</label>
-                                <input type="date" class="form-control" name="date" id="rescheduleDate" value="{{ $booking['booking_date'] }}" />
+                                <label>Reason for Reschedule</label>
+                                <textarea name="reschedule_reason" class="form-control" id="rescheduleReason"></textarea>
+                                <div id="cancelReasonError" class="text-danger" style="display:none;"></div>
                             </div>
                         </div>
                     </div>
@@ -40,10 +41,21 @@
                     <div class="row">
                         <div class="col-md-12 mb-2">
                             <div class="form-group">
-                                <label>Reason for Reschedule</label>
-                                <textarea name="reschedule_reason" class="form-control" id="rescheduleReason"></textarea>
-                                <div id="cancelReasonError" class="text-danger" style="display:none;"></div>
+                                <label>Date</label>
+                                <input type="date" class="form-control" name="date" id="rescheduleDate" value="{{ $booking['booking_date'] }}" min="{{ date('Y-m-d') }}" />
                             </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <label for="slotFrom">Select From:</label>
+                            <input type="text" name="slot_from" id="slotFrom" class="form-control" readonly>
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+                            <label for="slotTo">Select To:</label>
+                            <input type="text" name="slot_to" id="slotTo" class="form-control" readonly>
                         </div>
                     </div>
 
@@ -63,6 +75,7 @@
                         </div>
                     </div>
                 </form>
+                <div class="error"></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
@@ -84,10 +97,23 @@
             $(this).removeClass('btn-outline-primary').addClass('btn-primary');
 
             // Get the text of the clicked button (slot time) and set it in the hidden input
-            var selectedSlotTime = $(this).text().trim(); // Get the slot's time text
-            $('#selectedSlot').val(selectedSlotTime); // Set the value in the hidden input
+            var selectedSlotTime = $(this).text().trim();
+            $('#selectedSlot').val(selectedSlotTime);
+
+            const [from, to] = selectedSlotTime.split('-'); // Split the time range
+            document.getElementById('slotFrom').value = convertTo12HourFormat(from); // Set "from" time
+            document.getElementById('slotTo').value = convertTo12HourFormat(to);
         });
+
+        // Function to convert 24-hour time format to 12-hour format with AM/PM
+        function convertTo12HourFormat(time) {
+            const [hour, minute] = time.split(':');
+            const hour12 = hour % 12 || 12; // Convert to 12-hour format
+            const period = hour < 12 ? 'AM' : 'PM'; // Determine AM/PM
+            return `${hour12}:${minute} ${period}`;
+        }
     });
+
 
     $('#rescheduleDate').on('change', function() {
         var selectedDate    = $(this).val();
@@ -148,9 +174,13 @@
                 'X-CSRF-TOKEN': $('input[name="_token"]').val()
             },
             success: function(response) {
-                // Handle success
-                alert('Appointment rescheduled successfully');
-                $('#resheduleModal').modal('hide');
+                if(response.success) {
+                    // Handle success
+                    alert('Appointment rescheduled successfully');
+                    $('#resheduleModal').modal('hide');
+                } else{
+                    $('.error').append(response.message);
+                }
             },
             error: function(xhr, status, error) {
                 console.error('Error saving changes:', error);

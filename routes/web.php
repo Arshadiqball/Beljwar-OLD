@@ -196,6 +196,11 @@ Route::namespace('App\Http\Controllers\vendor')->prefix('admin')->middleware('ad
     Route::get('customers/yacht-booking/view/{type}/{user_id}/{id}', 'YachtBookingController@view')->name('yacht_booking.view');
     Route::get('customers/yacht-booking_detail/view_v2/{id}', 'YachtBookingController@view_v2')->name('yacht_booking.view_v2');
 
+
+    //Modify Request
+    Route::get('customers/modify-request/{type}/{user_id}', 'ModifyRequestController@index')->name('modify_request.index');
+    Route::get('customers/modify-request_detail/view/{id}', 'ModifyRequestController@view')->name('modify_request.view');
+
     //booking reviews
     Route::get('customers/booking_reviews', 'BookingController@index')->name('booking_reviews.index');
 

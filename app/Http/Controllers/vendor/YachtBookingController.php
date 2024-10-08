@@ -165,7 +165,7 @@ class YachtBookingController extends Controller
 
         // Pass the yachts data to the view
         return view('admin.customers.yacht_booking.list', compact('page_heading', 'type', 'user_id', 'bookings', 'editstatus'));
-        
+
     }
 
     public function index_v2(Request $request, $type, $user_id)
@@ -305,7 +305,7 @@ class YachtBookingController extends Controller
        // dd($booking_list);
         // Pass the yachts data to the view
         return view('admin.customers.yacht_booking.list_v2', compact('page_heading', 'type','booking_list', 'user_id', 'bookings', 'editstatus'));
-        
+
     }
 
 
@@ -359,13 +359,13 @@ class YachtBookingController extends Controller
         //$booking = YachtOrder::with("yacht.yatchType")->with("yacht.photos")->where('user_id', $user_id)->where('id', $id)->first();
 
         $booking = Bookings::with(['package','yatch','booking_addons','booking_addons.addon_product','booking_products','booking_products.product','category_texts'])->where(['id'=>$id])->first();
-        
+
 
         // If the booking is not found then redirect to the restricted page
         if (!$booking) {
             return redirect()->route('admin.restricted_page');
         }
-        
+
 
         // Pass the data to the view
         return view('admin.customers.yacht_booking.view_v2', compact('page_heading', 'booking'));
@@ -709,7 +709,7 @@ class YachtBookingController extends Controller
                     $rate = $rateArr['rate'];
                     $type = "Today -> " . $rateArr['type'];
                     $continueCondition = false;
-                    
+
                 }
             }
 
