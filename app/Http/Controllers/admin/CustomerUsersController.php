@@ -425,7 +425,7 @@ class CustomerUsersController extends Controller
 
 
             // If temp user then register the temp user
-            if ($tempUser) {
+            if ($tempUserDb) {
                 return $this->registerTempUser($request);
             }
 
@@ -438,6 +438,7 @@ class CustomerUsersController extends Controller
             
             $mailbody =  view("emails.registration",compact('user'));
             send_email($user->email,'Registration Confirmation',$mailbody);
+            
             exec("php " . base_path() . "/artisan app:send-user-registration-email " . $user->id . " > /dev/null 2>&1 & ");
             //$this->sendEmail($user);
             // Once the user is created successfully, create or update the vendor_user_details
@@ -550,7 +551,7 @@ class CustomerUsersController extends Controller
 
     public function apiRegisterUser(Request $request)
     {
-        return $this->registerUser($request, false);
+        return $this->registerUser($request, true);
     }
 
 
@@ -599,12 +600,12 @@ class CustomerUsersController extends Controller
                 // Ready the VendorUserController
                 $vendorUserController = app(VendorUsersController::class);
 
-                return $vendorUserController->registerUser($request, true, $tempUser);
+                return $vendorUserController->registerUser($request, false, $tempUser);
             }
 
 
             // call VendorUserController registerUser function
-            return $this->registerUser($request, true, $tempUser);
+            return $this->registerUser($request, false, $tempUser);
 
         } catch (QueryException $e) {
             return response()->error("SQL Error", $e);
