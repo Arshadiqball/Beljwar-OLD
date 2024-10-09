@@ -607,11 +607,8 @@ class CustomerUsersController extends Controller
 
 
             // call VendorUserController registerUser function
-            return $this->registerUser($request, false, $tempUser);
+            return $this->registerUser($request, true, $tempUser);
 
-
-            // Register the user
-            return $this->registerUser($request, false, $tempUser);
         } catch (QueryException $e) {
             return response()->error("SQL Error", $e);
         } catch (Exception $e) {
