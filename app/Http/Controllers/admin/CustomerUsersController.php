@@ -246,7 +246,7 @@ class CustomerUsersController extends Controller
 
 
     // Function to register the user
-    private function registerUser(Request $request, $tempUser = false, $tempUserDb = null)
+    private function registerUser(Request $request, $tempUser = false, $tempUserDb = null, $sendMail = false)
     {
 
         try {
@@ -436,7 +436,7 @@ class CustomerUsersController extends Controller
             // Save the user
             $user->save();
             
-            if($tempUser){
+            if($sendMail){
                 $mailbody =  view("emails.registration",compact('user'));
                 send_email($user->email,'Registration Confirmation',$mailbody);
             }
@@ -607,7 +607,7 @@ class CustomerUsersController extends Controller
 
 
             // call VendorUserController registerUser function
-            return $this->registerUser($request, false, $tempUser);
+            return $this->registerUser($request, false, $tempUser, true);
         } catch (QueryException $e) {
             return response()->error("SQL Error", $e);
         } catch (Exception $e) {
