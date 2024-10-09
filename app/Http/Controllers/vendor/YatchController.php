@@ -2771,7 +2771,7 @@ class YatchController extends Controller
               // Ensure endTime is after startTime before calculating duration
               if ($endTime->greaterThan($startTime)) {
                   $durationInHours = $endTime->diffInHours($startTime);
-                  $existingData['total_hours'] = (string) ((int)$existingData['total_hours'] + $durationInHours);
+                  $existingData['total_hours'] = (string) abs((int)$existingData['total_hours'] + $durationInHours);
               }
           }
   
