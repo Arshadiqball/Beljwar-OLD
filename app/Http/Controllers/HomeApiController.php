@@ -2377,7 +2377,7 @@ class HomeApiController extends Controller
                     }
                         
                         // Now send the message using sendMessage function
-                        $response = $this->sendMessage($booking->dial_code . $booking->phone_number, $wp_message);
+                        $response = $this->sendMessage('+'. $booking->dial_code . $booking->phone_number, $wp_message);
                         Log::error('General Exception', [
                             'message' => $response
                         ]);
