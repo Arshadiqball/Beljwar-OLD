@@ -55,7 +55,7 @@ class YatchController extends Controller
     {
         $this->whatsAppService = $whatsAppService;
     }
-    
+
     /**
      * Display a listing of the resource.
      * @param {"admin" | "vendor"}  $type
@@ -3293,6 +3293,7 @@ class YatchController extends Controller
 
         try{
                        
+            $user = User::find($user_id);
             $yatch = Yatch::find($booking->yatch_id);
             if (!empty($booking->package_id)) {
                 $package = VendorPackage::find($booking->package_id);
