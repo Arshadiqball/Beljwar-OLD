@@ -520,7 +520,11 @@ class HomeApiController extends Controller
             $list = WishList::with(['package','package.user'=>function($q){
                 $q->select(['id','name','email','dial_code','phone']);
             },'package.user.vendorUserDetail',
-            'package.images','package.facilities'])->where(['user_id'=>$user_id])->orderBy('id','desc')->take($limit)->skip($offset)->get();
+            'package.images','package.facilities'])->where(['user_id'=>$user_id])
+            ->whereHas('package.yatch', function($query) {
+                $query->where('active', 1); 
+            })->orderBy('id','desc')->take($limit)->skip($offset)->get();
+            
             if($list->count() > 0){
                 $message = "data fetched successfully";
                 $o_data['list'] = convert_all_elements_to_string($list->toArray());
