@@ -602,9 +602,8 @@ class CustomerUsersController extends Controller
                 // Ready the VendorUserController
                 $vendorUserController = app(VendorUsersController::class);
 
-                return $vendorUserController->registerUser($request, false, $tempUser);
+                return $vendorUserController->registerUser($request, false, $tempUser, true);
             }
-
 
             // call VendorUserController registerUser function
             return $this->registerUser($request, false, $tempUser, true);
