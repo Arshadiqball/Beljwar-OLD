@@ -131,6 +131,9 @@ class HomeApiController extends Controller
         ])
         ->whereColumn('offer_price', '<', 'price')
         ->where(['active' => 1, 'is_published' => 1])
+        ->whereHas('yatch', function($query) {
+            $query->where('active', 1); 
+        })
         ->take(10)
         ->get();
         $o_data['packages'] = convert_all_elements_to_string($packages->toArray());
@@ -918,7 +921,12 @@ class HomeApiController extends Controller
                     'user'=>function($q){
                         $q->select(['id','name','email','dial_code','phone']);
                     },'user.vendorUserDetail',
-                    'images','facilities'])->where(['active'=>1])->select(['*']);
+                    'images','facilities'])
+                    ->where(['active' => 1, 'is_published' => 1])
+                    ->whereHas('yatch', function($query) {
+                        $query->where('active', 1); 
+                    })
+                    ->select(['*']);
                 if($lattitude != '' && $longitude != ''){
                     $distance =
                         "6371 * acos (
