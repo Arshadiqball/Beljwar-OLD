@@ -521,6 +521,9 @@ class HomeApiController extends Controller
                 $q->select(['id','name','email','dial_code','phone']);
             },'package.user.vendorUserDetail',
             'package.images','package.facilities'])->where(['user_id'=>$user_id])
+            ->whereHas('package', function($query) {
+                $query->where(['active' => 1, 'is_published' => 1]); 
+            })
             ->whereHas('package.yatch', function($query) {
                 $query->where('active', 1); 
             })->orderBy('id','desc')->take($limit)->skip($offset)->get();
