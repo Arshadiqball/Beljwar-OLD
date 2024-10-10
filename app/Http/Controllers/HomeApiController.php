@@ -2357,7 +2357,7 @@ class HomeApiController extends Controller
                             Package Name: {$package->name}
                             Yacht Name: {$yatch->name}
                             Location: {$package->location}
-                            Number of Guests: {$booking->no_of_adults} Adults, {$booking->no_of_children} Children
+                            Number of Guests: {$yatch->capacity}
                             Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
                             Package Price: AED {$booking->sub_total}
                             Addons: AED {$booking->add_on_total}
@@ -2383,7 +2383,7 @@ class HomeApiController extends Controller
                             
                             Yacht Name: {$yatch->name}
                             Location: {$yatch->location}
-                            Number of Guests: {$booking->no_of_adults} Adults, {$booking->no_of_children} Children
+                            Number of Guests: {$yatch->capacity}
                             Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
                             Yacht Price: AED {$booking->sub_total}
                             Extra Products: AED {$booking->extra_product_prices}

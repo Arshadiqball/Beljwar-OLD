@@ -3284,6 +3284,7 @@ class YatchController extends Controller
         $status = "1";
         $message = "booking created successfully";
         $user=User::find($user_id);
+        $yatch = Yatch::find($booking->yatch_id);
         if (!empty($booking->package_id)) {
             $package = VendorPackage::find($booking->package_id);
             $booking_list = $booking;
@@ -3313,7 +3314,6 @@ class YatchController extends Controller
 
         try{
                        
-            $yatch = Yatch::find($booking->yatch_id);
             if (!empty($booking->package_id)) {
                 $package = VendorPackage::find($booking->package_id);
 
@@ -3326,7 +3326,7 @@ class YatchController extends Controller
                 Package Name: {$package->name}
                 Yacht Name: {$yatch->name}
                 Location: {$package->location}
-                Number of Guests: {$booking->no_of_adults} Adults, {$booking->no_of_children} Children
+                Number of Guests: {$yatch->capacity}
                 Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
                 Package Price: AED {$booking->sub_total}
                 Addons: AED {$booking->add_on_total}
@@ -3353,7 +3353,7 @@ class YatchController extends Controller
                 
                 Yacht Name: {$yatch->name}
                 Location: {$yatch->location}
-                Number of Guests: {$booking->no_of_adults} Adults, {$booking->no_of_children} Children
+                Number of Guests: {$yatch->capacity}
                 Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
                 Yacht Price: AED {$booking->sub_total}
                 Extra Products: AED {$booking->extra_product_prices}
@@ -3785,7 +3785,7 @@ class YatchController extends Controller
             Package Name: {$package->name}
             Yacht Name: {$yatch->name}
             Location: {$package->location}
-            Number of Guests: {$booking->no_of_adults} Adults, {$booking->no_of_children} Children
+            Number of Guests: {$yatch->capacity}
             Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
             Package Price: AED {$booking->sub_total}
             Addons: AED {$booking->add_on_total}
@@ -3812,7 +3812,7 @@ class YatchController extends Controller
             
             Yacht Name: {$yatch->name}
             Location: {$yatch->location}
-            Number of Guests: {$booking->no_of_adults} Adults, {$booking->no_of_children} Children
+            Number of Guests: {$yatch->capacity}
             Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
             Yacht Price: AED {$booking->sub_total}
             Extra Products: AED {$booking->extra_product_prices}

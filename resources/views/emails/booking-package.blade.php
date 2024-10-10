@@ -79,7 +79,7 @@
                                                                     </tr>
                                                                     <tr>
                                                                         <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Number of Guest:</td>
-                                                                        <th style="border: 1px solid #eee; padding: 5px; text-align: right">{{$booking_list->no_of_adults}} Adults & {{$booking_list->no_of_children}} Childern</th>
+                                                                        <th style="border: 1px solid #eee; padding: 5px; text-align: right">{{$booking_list->yatch->capacity}}</th>
                                                                     </tr>
                                                                     <tr>
                                                                         <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Schedule Date and Time:</td>
