@@ -168,6 +168,8 @@ Route::namespace('App\Http\Controllers\vendor')->prefix("v1/provider/yachts")->m
     Route::post("/complete_data", "YatchController@complete_data");
     // Change the status
     Route::post("/change-active", "YatchController@apiChangeYachtStatus");
+    
+    Route::post("/notify", "YatchController@notify");
 
 
     // Rates Api
