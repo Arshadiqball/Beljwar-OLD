@@ -1365,7 +1365,7 @@ class HomeApiController extends Controller
             $o_data['coupon_discount']= (string)$coupon_discount;
             $o_data['tax'] = (string)$tax;
             $o_data['tax_percentage'] = (string)$tax_percentage;
-            $o_data['grand_total'] = (string)$grand_total;
+            $o_data['grand_total'] = (string)((int)$grand_total+(int)$package_exttra_hour_price);
             $o_data['slot_from'] = (string)$slot_from;
             $o_data['slot_to'] = (string)$slot_to;
             $o_data['package_exttra_hour_price'] = (string)$package_exttra_hour_price;
@@ -2032,7 +2032,7 @@ class HomeApiController extends Controller
             $o_data['coupon_discount']= (string)$coupon_discount;
             $o_data['tax'] = (string)$tax;
             $o_data['tax_percentage'] = (string)$tax_percentage;
-            $o_data['grand_total'] = (string)$grand_total;
+            $o_data['grand_total'] = (string)((int)$grand_total+(int)$package_exttra_hour_price);
             $o_data['package_exttra_hour_price'] = (string)$package_exttra_hour_price;
             if($yatch_data->count() > 0){
                 $o_data['yatch_data'] = convert_all_elements_to_string($yatch_data->first()->toArray());
@@ -2187,7 +2187,7 @@ class HomeApiController extends Controller
         $errors = [];
         $output =[];
 
-
+        $package_exttra_hour_price = 0;
         $validator = Validator::make($request->all(), [
             'access_token' => 'required',
             'booking_id' => 'required'
@@ -2343,11 +2343,12 @@ class HomeApiController extends Controller
                     }
                     
                     try{
-                       
+                        $name = $user->name ?? $user->first_name . ' ' . $user->last_name;
+                            
                         if (!empty($booking->package_id)) {
                             $package = VendorPackage::find($booking->package_id);
-
-                            $name = $user->name ?? $user->first_name . ' ' . $user->last_name;
+                            $total = (string) ((int)$booking->grand_total+(int)$package_exttra_hour_price);
+                
                             $wp_message = "Dear {$name},
                             
                             Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
@@ -2364,7 +2365,8 @@ class HomeApiController extends Controller
                             Extra Products: AED {$booking->extra_product_prices}
                             Discount: AED {$booking->discount}
                             VAT: AED {$booking->tax}
-                            Grand Total: AED {$booking->grand_total}
+                            Extra Hours: {$package_exttra_hour_price}
+                            Grand Total: AED {$total}
                             
                             Captain Details:
                             
@@ -2375,7 +2377,7 @@ class HomeApiController extends Controller
                             Beljwar Team";
                             
                         } else{
-                            $wp_message = "Dear {$user->first_name} {$user->last_name},
+                            $wp_message = "Dear {$name},
 
                             Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
                             
