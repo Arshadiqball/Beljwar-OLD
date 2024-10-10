@@ -3283,6 +3283,7 @@ class YatchController extends Controller
 
         $status = "1";
         $message = "booking created successfully";
+        $user=User::find($user_id);
         if (!empty($booking->package_id)) {
             $package = VendorPackage::find($booking->package_id);
             $booking_list = $booking;
@@ -3312,7 +3313,6 @@ class YatchController extends Controller
 
         try{
                        
-            $user = User::find($user_id);
             $yatch = Yatch::find($booking->yatch_id);
             if (!empty($booking->package_id)) {
                 $package = VendorPackage::find($booking->package_id);
