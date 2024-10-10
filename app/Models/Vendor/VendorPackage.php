@@ -163,7 +163,10 @@ class VendorPackage extends Model
         if($this->offer_price){
             $percentage = ( ($this->price - $this->offer_price) / $this->price ) * 100;
             $percentage=round($percentage,2);
-            return "Up to {$percentage}% OFF on booking";
+            if($percentage > 0){
+                return "Up to {$percentage}% OFF on booking";
+            }
+            return '';
         }else{
             return '';
         }
