@@ -51,7 +51,7 @@
                                                     <td valign="top" style="padding-bottom: 0px;">
 
                                                         <div  style="color:#000;font-family: Roboto,RobotoDraft,Helvetica,Arial,sans-serif;font-size:14px;line-height:150%;text-align:left;margin-top: 0px">
-                                                            <h4 style="font-weight: 600; font-size: 18px; color: #000;margin-top: 0;">Hi,  {{$user->first_name.' '.$user->last_name}}</h4>
+                                                            <h4 style="font-weight: 600; font-size: 18px; color: #000;margin-top: 0;">Hi {{$user->name ?? $user->first_name . ' ' . $user->last_name}},</h4>
                                                             <p style="margin:0 0 14px; font-size: 16px; line-height: 26px; color: #000; text-align: left;"> Thank you for registering with <b>Beljwar</b>! We're excited to be part of your journey.</p>
                                                             <p style="margin:0 0 14px; font-size: 16px; line-height: 26px; color: #000; text-align: left;"> To get started, you can log in to your account by visiting <a href="#!" style="color: #0D4752; font-weight: bold;">Login Now</a>.</p>
                                                             <p style="margin:0 0 14px; font-size: 16px; line-height: 26px; color: #000; text-align: left;">
