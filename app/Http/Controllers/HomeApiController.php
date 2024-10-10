@@ -890,7 +890,7 @@ class HomeApiController extends Controller
             'user'=>function($q){
                 $q->select(['id','name','email','dial_code','phone']);
             },'user.vendorUserDetail',
-            'images','facilities','videos','yatch','yatch.photos'])->where(['active'=>1])->where(['id'=>$package_id])
+            'images','products.product','ad_ons','ad_ons.addon','facilities','videos','yatch','yatch.photos'])->where(['active'=>1])->where(['id'=>$package_id])
             ->select(['*'])
             ->addSelect(['is_wishlisted'=>WishList::selectRaw("count(id)")->where(['user_id'=>$user_id])->whereColumn('package_id','vendor_packages.id')]);
 
