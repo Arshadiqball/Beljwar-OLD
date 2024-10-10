@@ -190,7 +190,10 @@ class HomeApiController extends Controller
             'user'=>function($q){
                 $q->select(['id','name','email','dial_code','phone']);
             },'user.vendorUserDetail',
-            'images','facilities'])->where(['active'=>1, 'is_published'=>1])->select(['*']);
+            'images','facilities'])->where(['active'=>1, 'is_published'=>1])
+            ->whereHas('yatch', function($query) {
+                $query->where('active', 1); 
+            })->select(['*']);
         if($lattitude != '' && $longitude != ''){
             $distance =
                 "6371 * acos (
