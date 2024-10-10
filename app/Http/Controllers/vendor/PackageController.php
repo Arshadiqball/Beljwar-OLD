@@ -137,7 +137,6 @@ class PackageController extends Controller
             $required_fields = [
                 'name',
                 'price',
-                'category',
                 'what_includes',
                 'package_details',
                 'departure_info',
@@ -147,14 +146,6 @@ class PackageController extends Controller
                 'faq_info',
                 'help_info',
                 'location',
-                'starting_point',
-                'duration',
-                'start_date',
-                'end_date',
-                'start_time',
-                'end_time',
-                'yatch_id',
-                'active' // Include the 'active' field in the required fields list
             ];
 
             $filled_fields = 0;
