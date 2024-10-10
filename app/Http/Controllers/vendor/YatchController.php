@@ -3283,9 +3283,28 @@ class YatchController extends Controller
 
         $status = "1";
         $message = "booking created successfully";
+        if (!empty($booking->package_id)) {
+            $package = VendorPackage::find($booking->package_id);
+            $booking_list = $booking;
+
+            $mailbody =  view("emails.booking-package",compact('booking_list', 'user', 'package'));
+            send_email($user->email,'New Booking',$mailbody);
+            
+            $mailbody =  view("emails.booking-package-provider",compact('booking_list', 'user', 'package'));
+            send_email(User::find($booking->provider_user_id)->email,'New Booking',$mailbody);
+        
+        } else {
+            $mailbody =  view("emails.booking-yatch",compact('booking', 'user'));
+            send_email($user->email,'New Booking',$mailbody);
+            
+            $mailbody =  view("emails.booking-yatch-provider",compact('booking', 'user'));
+            send_email(User::find($booking->provider_user_id)->email,'New Booking',$mailbody);
+        
+        }
+        
         if($booking->user_id > 0){
 
-            send_booking_email($booking->id);
+            // send_booking_email($booking->id);
             
             exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
 
