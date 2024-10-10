@@ -44,10 +44,18 @@ use Illuminate\Support\Facades\DB;
 use DateTime;
 use App\Models\CustomerUserDetail;
 use Carbon\Carbon;
+use App\Services\WhatsAppService;
 
 error_reporting();
 class YatchController extends Controller
 {
+    protected $whatsAppService;
+
+    public function __construct(WhatsAppService $whatsAppService)
+    {
+        $this->whatsAppService = $whatsAppService;
+    }
+    
     /**
      * Display a listing of the resource.
      * @param {"admin" | "vendor"}  $type
@@ -2898,6 +2906,17 @@ class YatchController extends Controller
             ],
             'errors' => (object)[]
         ]);
+    }
+
+
+    public function sendMessage($phone_number, $message)
+    {
+        $phoneNumber = $phone_number;
+        $message = $message;
+
+        $response = $this->whatsAppService->sendMessage($phoneNumber, $message);
+
+        return response()->json($response);
     }
 
   public function complete_manual_booking(REQUEST $request){
