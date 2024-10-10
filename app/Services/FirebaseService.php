@@ -14,17 +14,17 @@ class FirebaseService
 
     public function __construct()
     {
-        // $firebaseConfigPath = base_path(env('FIREBASE_CREDENTIALS'));
-
-        // $firebase = (new Factory)
-        //     ->withServiceAccount($firebaseConfigPath)
-        //     ->withDatabaseUri(env('FIREBASE_DATABASE_URL'));
-
-        $firebaseConfigPath = base_path('beljwar-c23d3-firebase-adminsdk-f3d1r-4dc59d47e4.json');
+        $firebaseConfigPath = base_path(env('FIREBASE_CREDENTIALS'));
 
         $firebase = (new Factory)
             ->withServiceAccount($firebaseConfigPath)
-            ->withDatabaseUri('https://beljwar-c23d3-default-rtdb.firebaseio.com');
+            ->withDatabaseUri(env('FIREBASE_DATABASE_URL'));
+
+        // $firebaseConfigPath = base_path('beljwar-c23d3-firebase-adminsdk-f3d1r-4dc59d47e4.json');
+
+        // $firebase = (new Factory)
+        //     ->withServiceAccount($firebaseConfigPath)
+        //     ->withDatabaseUri('https://beljwar-c23d3-default-rtdb.firebaseio.com');
 
         $this->database = $firebase->createDatabase();
 
