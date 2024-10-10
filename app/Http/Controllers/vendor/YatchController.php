@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\vendor;
 
+use Illuminate\Support\Facades\Log;
 use App\Models\Vendor\Yatch;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
