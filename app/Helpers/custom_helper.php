@@ -555,10 +555,9 @@ function sendPackageEmailProvider($booking){
         ->where('id', $booking->id)
         ->first();
     try {
-        Mail::send('emails.booking-package-provider', compact('user', 'booking_list'), function($message) use ($user) {
-            $message->to($user->email);
-            $message->subject('New Booking');
-        });
+        $mailbody =  view("emails.booking-package-provider",compact('booking_list', 'user'));
+        send_email($user->email,'New Booking',$mailbody);
+
     } catch (\Exception $e) {
         \Log::error('Error sending booking email: ' . $e->getMessage());
         // Optionally return or throw an error for further handling
@@ -571,10 +570,6 @@ function sendYatchEmail($booking)
     $booking = Bookings::with(['package','yatch','booking_addons','booking_addons.addon_product','booking_products','booking_products.product','category_texts'])->where(['id'=>$booking->id])->first();
     
     try {
-        Mail::send('emails.booking-yatch', compact('user','booking'), function($message) use ($user) {
-            $message->to($user->email);
-            $message->subject('New Booking');
-        });
 
         $mailbody =  view("emails.booking-yatch",compact('booking', 'user'));
         send_email($user->email,'New Booking',$mailbody);
