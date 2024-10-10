@@ -126,22 +126,16 @@ class SendBookingNotification extends Command
 
         $user = \App\Models\User::where(['id'=>$booking->customer])->first();
         $booking = Bookings::with(['package','yatch','booking_addons','booking_addons.addon_product','booking_products','booking_products.product','category_texts'])->where(['id'=>$booking->id])->first();
-        Mail::send('emails.booking-yatch', compact('user','booking'), function($message) use ($user) {
-            $message->to($user->email);
-            $message->subject('New Booking');
-            
-            
-        });
+
+        $mailbody =  view("emails.booking-yatch",compact('booking', 'user'));
+        send_email($user->email,'New Booking',$mailbody);
     }
 
     public function sendPackageEmail($booking){
         $user = \App\Models\User::where(['id'=>$booking->customer])->first();
         $booking_list = Bookings::with(['package','yatch','booking_addons','booking_addons.addon_product','booking_products','booking_products.product','category_texts'])->where(['id'=>$booking->id])->first();
-        Mail::send('emails.booking-package', compact('user','booking_list'), function($message) use ($user) {
-            $message->to($user->email);
-            $message->subject('New Booking');
-            
-            
-        });
+
+        $mailbody =  view("emails.booking-package",compact('booking_list', 'user'));
+        send_email($user->email,'New Booking',$mailbody);
     }
 }
