@@ -330,7 +330,7 @@ class VendorUsersController extends Controller
     }
 
 
-    public function registerUser(Request $request, $tempUser = false, $tempUserDb = null)
+    public function registerUser(Request $request, $tempUser = false, $tempUserDb = null, $sendMail = false)
     {
 
         $returnResponse = function ($status, $message, $errors = [], $data = []) {
@@ -635,7 +635,7 @@ class VendorUsersController extends Controller
 
             $user->save();
             
-            if($tempUser){
+            if($sendMail){
                 $mailbody =  view("emails.provider-email",compact('user'));
                 send_email($user->email,'Registration Confirmation',$mailbody);
             }
