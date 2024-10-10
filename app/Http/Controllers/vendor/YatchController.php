@@ -3266,9 +3266,88 @@ class YatchController extends Controller
         if($booking->user_id > 0){
 
             send_booking_email($booking->id);
-
+            
             exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
 
+        }
+
+        try{
+                       
+            $yatch = Yatch::find($booking->yatch_id);
+            if (!empty($booking->package_id)) {
+                $package = VendorPackage::find($booking->package_id);
+
+                $wp_message = "Dear {$user->first_name} {$user->last_name},
+                
+                Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
+                
+                Booking Details:
+                
+                Package Name: {$package->name}
+                Yacht Name: {$yatch->name}
+                Location: {$package->location}
+                Number of Guests: {$booking->no_of_adults} Adults, {$booking->no_of_children} Children
+                Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
+                Package Price: AED {$booking->sub_total}
+                Addons: AED {$booking->add_on_total}
+                Extra Products: AED {$booking->extra_product_prices}
+                Discount: AED {$booking->discount}
+                VAT: AED {$booking->tax}
+                Grand Total: AED {$booking->grand_total}
+                
+                Captain Details:
+                
+                Captain Name: {$booking->provider->name}
+                Captain Phone Number: {$booking->provider->phone}
+                
+                Best regards,
+                Beljwar Team";
+                
+            } else{
+                $name = $user->name ?? $user->first_name . ' ' . $user->last_name;
+                $wp_message = "Dear {$name},
+
+                Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
+                
+                Booking Details:
+                
+                Yacht Name: {$yatch->name}
+                Location: {$yatch->location}
+                Number of Guests: {$booking->no_of_adults} Adults, {$booking->no_of_children} Children
+                Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
+                Yacht Price: AED {$booking->sub_total}
+                Extra Products: AED {$booking->extra_product_prices}
+                Discount: AED {$booking->discount}
+                VAT: AED {$booking->tax}
+                Grand Total: AED {$booking->grand_total}
+                
+                Captain Details:
+                
+                Captain Name: {$yatch->captain_name}
+                Captain Phone Number: +{$yatch->captain_dial_code} {$yatch->captain_phone}
+                
+                Best regards,
+                Beljwar Team";
+            }
+                
+            // Now send the message using sendMessage function
+            $response = $this->sendMessage('+'. $booking->dial_code . $booking->phone_number, $wp_message);
+            Log::error('General Exception', [
+                'message' => $response
+            ]);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            // Catch and log Guzzle HTTP request exceptions
+            Log::error('Guzzle Request Exception', [
+                'message' => $e->getMessage(),
+                'request' => $e->getRequest(),
+                'response' => $e->hasResponse() ? $e->getResponse()->getBody()->getContents() : null
+            ]);
+        } catch (\Exception $e) {
+            // Catch all other exceptions and log them
+            Log::error('General Exception', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
         }
 
         // send_booking_email_provider($booking->id);
