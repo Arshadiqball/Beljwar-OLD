@@ -1153,22 +1153,29 @@ class HomeApiController extends Controller
 
             }
             $yatch_data = Yatch::with(['photos:id,yatch_id,filename'])
-                            ->where('active', 1)
-
-                            ->where(['id'=>$yatch_id])
-                            ->orderBy('created_at', 'desc')
-                            ->select(['*'])
-                            ->get()
-                            ->map(function($item) {
-                                $item->price = "0";
-                                $item->offer_price = "0";
-                                $item->type = 'yatch';
-                                $item->yatch_id = (string)$item->id;
-                                $item->package_id = "0";
-                                $item->images = [];
-                                return $item;
-                            });
-
+                ->where('active', 1)
+                ->where(['id'=>$yatch_id])
+                ->orderBy('created_at', 'desc')
+                ->select(['*'])
+                ->get()
+                ->map(function($item) {
+                    $item->price = "0";
+                    $item->offer_price = "0";
+                    $item->type = 'yatch';
+                    $item->yatch_id = (string)$item->id;
+                    $item->package_id = "0";
+                    $item->images = [];
+                    return $item;
+                });
+            // Check if the $yatch_data is empty
+            if ($yatch_data->isEmpty()) {
+                return response()->json([
+                    'status' => (string) 0,
+                    'message' => "Yatch is deactivated",
+                    'data' => (object) [],
+                    'errors' => (object) []
+                ]);
+            }
             $offers = YachtOffer::where(['yacht_id'=>$yatch_id,'package_id'=>$package_id??0])->get();
             $o_data['offers'] = convert_all_elements_to_string($offers->toArray());
             if($package_id > 0){

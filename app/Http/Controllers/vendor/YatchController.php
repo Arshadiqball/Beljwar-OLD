@@ -2982,27 +2982,27 @@ class YatchController extends Controller
 
         if($package_id > 0){
             $pacakge_data = VendorPackage::with(['images:id,vendor_package_id,filename', 'facilities','ad_ons','ad_ons.addon'])
-                                  ->orderBy('created_at', 'desc')
-                                  ->where(['user_id'=>$user_id])
-                                  ->where(['id'=>$package_id])
-                                  ->select(['id','name','user_id','price','offer_price','yatch_id','location','lattitude','longitude','duration'])
-                                  ->get()
-                                  ->map(function($item) use($addons, &$addon_prices){
-                                      $item->capacity="";
+            ->orderBy('created_at', 'desc')
+            ->where(['user_id'=>$user_id])
+            ->where(['id'=>$package_id])
+            ->select(['id','name','user_id','price','offer_price','yatch_id','location','lattitude','longitude','duration'])
+            ->get()
+            ->map(function($item) use($addons, &$addon_prices){
+                $item->capacity="";
 
-                                      $item->type = 'package';
-                                      $item->package_id = (string)$item->id;
-                                      $item->photos = [];
-                                      foreach($item->ad_ons as $adk=>$adv){
-                                        $item->ad_ons[$adk]->selected_quantity = (string)($addons[$adv->addon_id]??"0");
-                                        if(isset($addons[$adv->addon_id]) && $addons[$adv->addon_id] > 0){
-                                            $addon_prices+= ($addons[$adv->addon_id] * $adv->addon->price);
-                                        }
+                $item->type = 'package';
+                $item->package_id = (string)$item->id;
+                $item->photos = [];
+                foreach($item->ad_ons as $adk=>$adv){
+                $item->ad_ons[$adk]->selected_quantity = (string)($addons[$adv->addon_id]??"0");
+                if(isset($addons[$adv->addon_id]) && $addons[$adv->addon_id] > 0){
+                    $addon_prices+= ($addons[$adv->addon_id] * $adv->addon->price);
+                }
 
-                                      }
+                }
 
-                                      return $item;
-                                  });
+                return $item;
+            });
             if($pacakge_data->count() > 0){
                 $package_slot_to = date('H:i', strtotime('+'.$pacakge_data->first()->duration.' hours', strtotime($slot_from)));
                 $o_data['package_data'] = convert_all_elements_to_string($pacakge_data->first()->toArray());
