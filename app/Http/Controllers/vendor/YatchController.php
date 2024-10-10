@@ -3750,7 +3750,7 @@ class YatchController extends Controller
   
     $booking = Bookings::find($request->booking_id);
 
-    $user=User::find($booking->user->id);
+    $user=User::find($booking->user_id);
     if (!empty($booking->package_id)) {
         $package = VendorPackage::find($booking->package_id);
         $booking_list = $booking;
