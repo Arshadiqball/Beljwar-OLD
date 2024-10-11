@@ -1365,7 +1365,7 @@ class HomeApiController extends Controller
             $o_data['coupon_discount']= (string)$coupon_discount;
             $o_data['tax'] = (string)$tax;
             $o_data['tax_percentage'] = (string)$tax_percentage;
-            $o_data['grand_total'] = (string)((int)$grand_total+(int)$package_exttra_hour_price);
+            $o_data['grand_total'] = (string)((float)$grand_total+(float)$package_exttra_hour_price);
             $o_data['slot_from'] = (string)$slot_from;
             $o_data['slot_to'] = (string)$slot_to;
             $o_data['package_exttra_hour_price'] = (string)$package_exttra_hour_price;
@@ -2127,6 +2127,12 @@ class HomeApiController extends Controller
                         $output['payment_ref'] = $ret['payment_ref'];
 
                     }
+
+                    $user = User::find($booking->user_id);
+                    $package = VendorPackage::find($booking->package_id);
+                    $mailbody =  view("emails.booking-package",compact('booking', 'user', 'package'));
+                    send_email($request->email,'New Booking',$mailbody);
+                    
                 }
             }else{
                 $message = "somthing went wrong please try again ";
