@@ -127,10 +127,9 @@
         }
     });*/
 
-    // Initialize Flatpickr on the date input
     flatpickr("#rescheduleDate", {
-        dateFormat: "d/m/Y",
-        minDate: "{{ date('d/m/Y') }}", // Set the minimum date to today
+        dateFormat: "Y-m-d",
+        minDate: "{{ date('Y-m-d') }}",
     });
 
     document.getElementById('dateWrapper').addEventListener('click', function() {
