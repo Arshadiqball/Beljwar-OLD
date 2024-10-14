@@ -607,7 +607,7 @@ function send_email($to, $subject, $mailbody)
         $mail->Host = "smtp.gmail.com";
         $mail->SMTPAuth = true;
         $mail->Username = "noticedappuae@gmail.com";
-        $mail->Password = "qbwe yjvw zoyd vtbj";
+        $mail->Password = "zdoz rrhq gnrt cqaj";
         $mail->SMTPSecure = "tls";
         $mail->Port = 587;
         $mail->setFrom("noticedappuae@gmail.com");
