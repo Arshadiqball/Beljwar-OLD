@@ -56,7 +56,7 @@ class ModifyRequestController extends Controller
                 $query->where('booking_type', 'yatch');
             });*/
 
-        $booking_list = Bookings::with(['package','yatch','provider'])->where('booking_type','yatch')->whereHas('modifyRequest') ;
+        $booking_list = Bookings::with(['package','yatch','provider'])->whereHas('modifyRequest') ;
         if(!empty($vendorId )){
             $booking_list=$booking_list->where('provider_user_id',$vendorId);
         }
