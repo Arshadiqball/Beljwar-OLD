@@ -174,7 +174,7 @@ class HomeApiController extends Controller
         $offset = ($page - 1) * $limit;
         $lattitude = $request->lattitude;
         $longitude=$request->longitude;
-        $capacity = $request->capacity??'';
+            $capacity = $request->capacity??'';
         $date = ($request->date != '')?date('Y-m-d',strtotime($request->date)):'';
         $time = ($request->time != '')?date('H:i:s',strtotime($request->time)):'';
         $categtory_ids = $request->category_id??'';
@@ -193,20 +193,20 @@ class HomeApiController extends Controller
             'user'=>function($q){
                 $q->select(['id','name','email','dial_code','phone']);
             },'user.vendorUserDetail',
-            'images','facilities'])->where(['active'=>1, 'is_published'=>1])
+            'images','facilities'])->where(['vendor_packages.active'=>1, 'is_published'=>1])
             ->whereHas('yatch', function($query) {
                 $query->where('active', 1); 
-            })->select(['*']);
+            })->join('yatches', 'vendor_packages.yatch_id', '=', 'yatches.id')->select(['vendor_packages.*','yatches.capacity']);
         if($lattitude != '' && $longitude != ''){
             $distance =
                 "6371 * acos (
-                cos ( radians( CAST (lattitude AS double precision) ) )
+                cos ( radians( CAST (vendor_packages.lattitude AS double precision) ) )
                 * cos( radians( CAST ({$lattitude} AS double precision) ) )
-                * cos( radians( CAST ({$longitude} AS double precision) ) - radians( CAST (longitude AS double precision) ) )
-                + sin ( radians( CAST (lattitude AS double precision) ) )
+                * cos( radians( CAST ({$longitude} AS double precision) ) - radians( CAST (vendor_packages.longitude AS double precision) ) )
+                + sin ( radians( CAST (vendor_packages.lattitude AS double precision) ) )
                 * sin( radians ( CAST ({$lattitude} AS double precision) ) )
             )";
-            $list = $list->selectRaw("$distance as distance")->orderBy('distance','asc');
+            $list = $list->selectRaw("$distance as distance");
         }else{
             $list=$list->selectRaw("'' as distance");
         }
@@ -232,7 +232,8 @@ class HomeApiController extends Controller
         }
         if($capacity !=''){
             $list= $list->whereHas('yatch',function($q) use($capacity){
-                $q->where('capacity','>=',$capacity);
+                //$q->where('capacity','>= ',$capacity);
+                $q->whereRaw('CAST(capacity AS INTEGER) >= ?', [(int) $capacity]);
             });
         }
         if($has_offer == 1){
@@ -241,14 +242,19 @@ class HomeApiController extends Controller
         if($categtory_ids != ''){
             $categtory_ids = explode(",",$categtory_ids);
             if(!empty($categtory_ids)){
-                $list = $list->whereIn('id',VendorPackageCategories::whereIn('category_id',$categtory_ids)->select('vendor_package_id'));
+                $list = $list->whereIn('vendor_packages.id',VendorPackageCategories::whereIn('category_id',$categtory_ids)->select('vendor_package_id'));
             }
         }
         if($rating){
             $list= $list->where('avg_rating','>=',$rating);
         }
         if($facilities){
-            $list = $list->whereIn('id',VendorPackageFacilities::whereIn('facility_id',$facilities)->select('vendor_package_id'));
+            //$list = $list->whereIn('vendor_packages.id',VendorPackageFacilities::whereIn('facility_id',$facilities)->select('vendor_package_id'));
+            foreach ($facilities as $facilityId) {
+                $list = $list->whereHas('facilities', function ($q) use ($facilityId) {
+                    $q->where('facility_id', $facilityId);
+                });
+            }
         }
         if($search_text){
             $list = $list->where(function($q) use($search_text){
@@ -264,10 +270,13 @@ class HomeApiController extends Controller
         //price_low_to_high,price_high_to_low,rating_low_to_high,rating_hight_to_low,distance_low_to_high,distance_high_to_low,capacity_low_to_high,capacity_high_to_low
         switch ($sort) {
             case 'rating_low_to_high':
-                $list = $list->orderBy('avg_rating','asc');
+                //$list = $list->orderBy('avg_rating','asc');
+                $list = $list->orderBy(\DB::raw('CAST(vendor_packages.avg_rating AS DOUBLE PRECISION)'), 'asc');
+
                 break;
             case 'rating_high_to_low':
-                $list = $list->orderBy('avg_rating','desc');
+                //$list = $list->orderBy('avg_rating','desc');
+                $list = $list->orderBy(\DB::raw('CAST(vendor_packages.avg_rating AS DOUBLE PRECISION)'), 'desc');
                 break;
             case 'distance_low_to_high':
                 $list = $list->orderBy('distance','asc');
@@ -276,10 +285,10 @@ class HomeApiController extends Controller
                 $list = $list->orderBy('distance','desc');
                 break;
             case 'capacity_low_to_high':
-                $list = $list->orderBy('capacity','asc');
+                $list = $list->orderBy(\DB::raw('CAST(yatches.capacity AS INTEGER)'), 'asc');
                 break;
             case 'capacity_high_to_low':
-                $list = $list->orderBy('capacity','desc');
+                $list = $list->orderBy(\DB::raw('CAST(yatches.capacity AS INTEGER)'), 'desc');
                 break;
             case 'price_low_to_high':
                 $list = $list->orderBy('price','asc');
@@ -288,8 +297,11 @@ class HomeApiController extends Controller
                 $list = $list->orderBy('price','desc');
                 break;
             default:
-                $list = $list->orderBy('id','desc');
+                $list = $list->orderBy('vendor_packages.id','desc');
                 break;
+        }
+        if(!$sort){
+            $list = $list->orderBy('vendor_packages.id','desc');
         }
         $list= $list->take($limit)->skip($offset)->get();
 
@@ -331,7 +343,7 @@ class HomeApiController extends Controller
         $yatch_id = $request->yatch_id;
 
         $user_id= $this->getUser($request);
-        $list= VendorPackage::where(['active'=>1, 'is_published'=>1])->select(['vendor_packages.id','vendor_packages.name']);
+        $list= VendorPackage::where(['vendor_packages.active'=>1, 'is_published'=>1])->select(['vendor_packages.id','vendor_packages.name']);
         if($lattitude != '' && $longitude != ''){
             $distance =
                 "6371 * acos (
@@ -411,10 +423,12 @@ class HomeApiController extends Controller
                 $list = $list->orderBy('distance','desc');
                 break;
             case 'capacity_low_to_high':
-                $list = $list->orderBy('capacity','asc');
+                $list = $list->join('yatches', 'vendor_packages.yatch_id', '=', 'yatches.id')
+                             ->orderBy('yatches.capacity', 'asc');
                 break;
             case 'capacity_high_to_low':
-                $list = $list->orderBy('capacity','desc');
+                $list = $list->join('yatches', 'vendor_packages.yatch_id', '=', 'yatches.id')
+                             ->orderBy('yatches.capacity', 'desc');
                 break;
             case 'price_low_to_high':
                 $list = $list->orderBy('price','asc');
@@ -606,7 +620,7 @@ class HomeApiController extends Controller
                 + sin ( radians( CAST (latitude AS double precision) ) )
                 * sin( radians ( CAST ({$lattitude} AS double precision) ) )
             )";
-            $list = $list->selectRaw("$distance as distance")->orderBy('distance', 'asc');
+            $list = $list->selectRaw("$distance as distance");
         } else {
             $list = $list->selectRaw("'' as distance");
         }
@@ -628,7 +642,8 @@ class HomeApiController extends Controller
     
         // Filter by capacity
         if ($capacity != '') {
-            $list = $list->where('capacity', '>=', $capacity);
+            //$list = $list->where('capacity', '>=', $capacity);
+            $list = $list->whereRaw('CAST(capacity AS INTEGER) >= ?', [(int) $capacity]);
         }
     
         // Filter by special yacht flag
@@ -643,7 +658,12 @@ class HomeApiController extends Controller
     
         // Filter by facilities
         if ($facilities) {
-            $list = $list->whereIn('id', YachtAttachFacitities::whereIn('facility_id', $facilities)->select('yacht_id'));
+            //$list = $list->whereIn('id', YachtAttachFacitities::whereIn('facility_id', $facilities)->select('yacht_id'));
+            foreach ($facilities as $facilityId) {
+                $list = $list->whereHas('facilities', function ($q) use ($facilityId) {
+                    $q->where('facility_id', $facilityId);
+                });
+            }
         }
     
         // Filter by search text (name or location)
@@ -675,19 +695,19 @@ class HomeApiController extends Controller
                 $list = $list->orderBy('distance', 'desc');
                 break;
             case 'capacity_low_to_high':
-                $list = $list->orderBy('capacity', 'asc');
+                $list = $list->orderBy(\DB::raw('CAST(capacity AS INTEGER)'), 'asc');
                 break;
             case 'capacity_high_to_low':
-                $list = $list->orderBy('capacity', 'desc');
+                $list = $list->orderBy(\DB::raw('CAST(capacity AS INTEGER)'), 'desc');
                 break;
             default:
                 $list = $list->orderBy('id', 'desc');
                 break;
         }
-    
+    //echo $list->toSql();
         // Pagination and limit
         $list = $list->take($limit)->skip($offset)->get();
-    
+        
         // Response preparation
         if ($list->count() > 0) {
             $status = "1";
@@ -983,7 +1003,7 @@ class HomeApiController extends Controller
                     $q->select(['id','name','email','dial_code','phone']);
                 },'user.vendorUserDetail',
                 'photos','facilities',
-                'normal_rates','yatchType', 'packages'])->whereHas('normal_rates')->where(['active'=>1])->select(['*']);
+                'normal_rates','yatchType'])->whereHas('normal_rates')->where(['active'=>1])->select(['*']);
 
 
             $data= $data->addSelect(['is_wishlisted'=>WishList::selectRaw("count(id)")->where(['user_id'=>$user_id])->whereColumn('yatch_id','yatches.id')]);
@@ -1012,11 +1032,7 @@ class HomeApiController extends Controller
                 if(!empty($rate)){
                     $o_data['rate_data'] = convert_all_elements_to_string($rate);
                 }
-                if ($yatch_details->packages->count() > 0) {
-                    $o_data['share_url'] = url('share?id=' . $o_data['id'] . '&type=package');
-                } else {
-                    $o_data['share_url'] = url('share?id=' . $o_data['id'] . '&type=yatch');
-                }
+                //$o_data['test'] = $result;
 
             }else{
                 $message = "invalid yatch id";
