@@ -3897,6 +3897,9 @@ class YatchController extends Controller
             $list=$list->orderBy('id','desc')->take($limit)->skip($offset)->get()->map(function($item) use($call_number){
                 $item->call_number = $call_number;
                 $item->booking_status_text =  get_booking_status_text($item->booking_status);
+                
+                $item->is_modify_request = ModifyRequest::where('booking_id', $item->id)->exists() ? 1 : 0;
+
                 return $item;
             });
             $o_data['list'] = convert_all_elements_to_string($list->toArray());
@@ -3972,6 +3975,8 @@ class YatchController extends Controller
                 $time2 = strtotime($data->slot_to);
                 $difference = round(abs($time2 - $time1) / 3600,2);
                 $data->hours = $difference;
+
+                $data->is_modify_request = ModifyRequest::where('booking_id', $booking_id)->exists() ? 1 : 0;
 
                 $o_data = convert_all_elements_to_string($data->toArray());
                 if(empty($o_data['package'])){
