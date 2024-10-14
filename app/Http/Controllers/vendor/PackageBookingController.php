@@ -1123,7 +1123,7 @@ class PackageBookingController extends Controller
     {
         // Validate the incoming request data
         $request->validate([
-            'date'              => 'required|date',
+            'date'              => 'required',
             'reschedule_reason' => 'required|string',
         ]);
 
