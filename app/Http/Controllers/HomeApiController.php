@@ -983,7 +983,7 @@ class HomeApiController extends Controller
                     $q->select(['id','name','email','dial_code','phone']);
                 },'user.vendorUserDetail',
                 'photos','facilities',
-                'normal_rates','yatchType'])->whereHas('normal_rates')->where(['active'=>1])->select(['*']);
+                'normal_rates','yatchType', 'packages'])->whereHas('normal_rates')->where(['active'=>1])->select(['*']);
 
 
             $data= $data->addSelect(['is_wishlisted'=>WishList::selectRaw("count(id)")->where(['user_id'=>$user_id])->whereColumn('yatch_id','yatches.id')]);
@@ -1012,8 +1012,11 @@ class HomeApiController extends Controller
                 if(!empty($rate)){
                     $o_data['rate_data'] = convert_all_elements_to_string($rate);
                 }
-                $o_data['share_url'] = url('share/workshop/'.$o_data['id']);
-                //$o_data['test'] = $result;
+                if ($yatch_details->packages->count() > 0) {
+                    $o_data['share_url'] = url('share?id=' . $o_data['id'] . '&type=package');
+                } else {
+                    $o_data['share_url'] = url('share?id=' . $o_data['id'] . '&type=yatch');
+                }
 
             }else{
                 $message = "invalid yatch id";
