@@ -248,6 +248,17 @@ use App\Models\Vendor\YachtOrder;
             </div>
         </div>
 
+
+        <div class="card mt-3">
+            <h5 class="card-header mb-0">Remark</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                        {{$modify_request->remark}}
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="col-lg-6 mb-4">
@@ -286,16 +297,6 @@ use App\Models\Vendor\YachtOrder;
             </div>
         </div>
 
-
-        <div class="card mt-3">
-            <h5 class="card-header mb-0">Remark</h5>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-12">
-                        {{$modify_request->remark}}
-                    </div>
-            </div>
-        </div>
 
         <div class="card mt-3">
             <h5 class="card-header mb-0">Captain Details</h5>
