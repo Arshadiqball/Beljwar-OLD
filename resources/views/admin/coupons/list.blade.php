@@ -38,7 +38,7 @@
                         <td>{{$coupon->coupon_title}}</td>
                         <td>{{$coupon->coupon_code}}</td>
                         <td>AED {{$coupon->coupon_amount}}</td>
-                        <td>@if($coupon->amount_type == 1) Fixed @else Percentage @endif</td>
+                        <td>@if($coupon->amount_type == 0) Fixed @else Percentage @endif</td>
                         <td>@if($coupon->coupon_status == 1) Active @else Inactive @endif</td>
                         <td>{{web_date_in_timezone($coupon->coupon_start_date, 'd-M-Y')}}</td>
                         <td>{{web_date_in_timezone($coupon->coupon_end_date, 'd-M-Y')}}</td>

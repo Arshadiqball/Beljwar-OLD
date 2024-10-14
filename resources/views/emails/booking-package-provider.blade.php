@@ -59,7 +59,7 @@
 
                                                         <div  style="color:#000;font-family: Roboto,RobotoDraft,Helvetica,Arial,sans-serif;font-size:14px;line-height:150%;text-align:left;margin-top: 0px">
                                                             <h4 style="font-weight: 600; font-size: 18px; color: #000;margin-top: 0;">Dear {{$user->name ?? $user->first_name . ' ' . $user->last_name}},</h4>
-                                                            <p style="margin:0 0 14px; font-size: 16px; line-height: 26px; color: #000; text-align: left;"> Thank you for booking with <b>Beljwar</b>! We’re excited to confirm your reservation.</p>
+                                                            <p style="margin:0 0 14px; font-size: 16px; line-height: 26px; color: #000; text-align: left;"> Someone has a booking with <b>You</b>! Please confirm the booking.</p>
                                                             <h4 style="font-weight: 600; font-size: 18px; color: #0D4752;margin-top: 0; margin-bottom: 10px;">Customer Details</h4>
                                                             <table width="100%" style="line-height: 28px; font-size: 14px;" cellpadding="0" cellspacing="0" role="presentation">
                                                                 <tbody>

@@ -34,8 +34,8 @@
                     <div class="form-group">
                         <label>Amount Type<b class="text-danger">*</b></label>
                         <select name="amount_type" class="form-control" required>
-                            <option value="1" {{ $amount_type == 1 ? 'selected' : '' }}>Fixed</option>
-                            <option value="2" {{ $amount_type == 2 ? 'selected' : '' }}>Percentage</option>
+                            <option value="0" {{ $amount_type == 0 ? 'selected' : '' }}>Fixed</option>
+                            <option value="1" {{ $amount_type == 1 ? 'selected' : '' }}>Percentage</option>
                         </select>
                     </div>
                 </div>
