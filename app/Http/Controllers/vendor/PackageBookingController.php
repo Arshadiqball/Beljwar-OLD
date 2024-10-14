@@ -1140,6 +1140,8 @@ class PackageBookingController extends Controller
             $booking->booking_status    = config('global.order_status_accepted');
             $booking->save();
 
+            ModifyRequest::where('booking_id', $booking->id)->delete();
+
             // Return success response
             return response()->json(['success' => true, 'message' => 'Appointment rescheduled successfully']);
         } catch (\Exception $e) {
