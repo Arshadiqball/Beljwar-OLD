@@ -967,6 +967,8 @@ class HomeApiController extends Controller
 
 
                 $o_data['you_may_alos_like'] = convert_all_elements_to_string($list->toArray());
+            
+                $o_data['share_url'] = url('share?id=' . $o_data['id'] . '&type=package');
             }else{
                 $message = "invalid package id";
             }
@@ -1033,7 +1035,7 @@ class HomeApiController extends Controller
                     $o_data['rate_data'] = convert_all_elements_to_string($rate);
                 }
                 //$o_data['test'] = $result;
-
+                $o_data['share_url'] = url('share?id=' . $o_data['id'] . '&type=yatch');
             }else{
                 $message = "invalid yatch id";
             }
