@@ -154,7 +154,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
                         </td>
 
 
-                        <td>{{ $booking->yatch->name ?? "" }}</td>
+                        <td>{{ $booking->yatch->name ?? $booking->package->yatch->name }}</td>
                         <td>{{ $booking->grand_total }} AED</td>
 
                         <td>
