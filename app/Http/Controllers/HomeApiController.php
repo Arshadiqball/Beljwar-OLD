@@ -193,7 +193,7 @@ class HomeApiController extends Controller
             'user'=>function($q){
                 $q->select(['id','name','email','dial_code','phone']);
             },'user.vendorUserDetail',
-            'images','facilities'])->where(['active'=>1, 'is_published'=>1])
+            'images','facilities'])->where(['vendor_packages.active'=>1, 'is_published'=>1])
             ->whereHas('yatch', function($query) {
                 $query->where('active', 1); 
             })->select(['*']);
@@ -232,7 +232,7 @@ class HomeApiController extends Controller
         }
         if($capacity !=''){
             $list= $list->whereHas('yatch',function($q) use($capacity){
-                $q->where('capacity','>=',$capacity);
+                $q->where('capacity','>= ',$capacity);
             });
         }
         if($has_offer == 1){
@@ -276,10 +276,12 @@ class HomeApiController extends Controller
                 $list = $list->orderBy('distance','desc');
                 break;
             case 'capacity_low_to_high':
-                $list = $list->orderBy('capacity','asc');
+                $list = $list->join('yatches', 'vendor_packages.yatch_id', '=', 'yatches.id')
+                             ->orderBy('yatches.capacity', 'asc');
                 break;
             case 'capacity_high_to_low':
-                $list = $list->orderBy('capacity','desc');
+                $list = $list->join('yatches', 'vendor_packages.yatch_id', '=', 'yatches.id')
+                             ->orderBy('yatches.capacity', 'desc');
                 break;
             case 'price_low_to_high':
                 $list = $list->orderBy('price','asc');
@@ -331,7 +333,7 @@ class HomeApiController extends Controller
         $yatch_id = $request->yatch_id;
 
         $user_id= $this->getUser($request);
-        $list= VendorPackage::where(['active'=>1, 'is_published'=>1])->select(['vendor_packages.id','vendor_packages.name']);
+        $list= VendorPackage::where(['vendor_packages.active'=>1, 'is_published'=>1])->select(['vendor_packages.id','vendor_packages.name']);
         if($lattitude != '' && $longitude != ''){
             $distance =
                 "6371 * acos (
@@ -411,10 +413,12 @@ class HomeApiController extends Controller
                 $list = $list->orderBy('distance','desc');
                 break;
             case 'capacity_low_to_high':
-                $list = $list->orderBy('capacity','asc');
+                $list = $list->join('yatches', 'vendor_packages.yatch_id', '=', 'yatches.id')
+                             ->orderBy('yatches.capacity', 'asc');
                 break;
             case 'capacity_high_to_low':
-                $list = $list->orderBy('capacity','desc');
+                $list = $list->join('yatches', 'vendor_packages.yatch_id', '=', 'yatches.id')
+                             ->orderBy('yatches.capacity', 'desc');
                 break;
             case 'price_low_to_high':
                 $list = $list->orderBy('price','asc');
@@ -983,7 +987,7 @@ class HomeApiController extends Controller
                     $q->select(['id','name','email','dial_code','phone']);
                 },'user.vendorUserDetail',
                 'photos','facilities',
-                'normal_rates','yatchType', 'packages'])->whereHas('normal_rates')->where(['active'=>1])->select(['*']);
+                'normal_rates','yatchType'])->whereHas('normal_rates')->where(['active'=>1])->select(['*']);
 
 
             $data= $data->addSelect(['is_wishlisted'=>WishList::selectRaw("count(id)")->where(['user_id'=>$user_id])->whereColumn('yatch_id','yatches.id')]);
@@ -1012,11 +1016,7 @@ class HomeApiController extends Controller
                 if(!empty($rate)){
                     $o_data['rate_data'] = convert_all_elements_to_string($rate);
                 }
-                if ($yatch_details->packages->count() > 0) {
-                    $o_data['share_url'] = url('share?id=' . $o_data['id'] . '&type=package');
-                } else {
-                    $o_data['share_url'] = url('share?id=' . $o_data['id'] . '&type=yatch');
-                }
+                //$o_data['test'] = $result;
 
             }else{
                 $message = "invalid yatch id";
