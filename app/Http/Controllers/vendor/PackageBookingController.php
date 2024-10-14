@@ -23,6 +23,7 @@ use App\Models\YachtType;
 use Exception;
 use App\Models\Bookings;
 use Illuminate\Database\QueryException;
+use App\Models\ModifyRequest;
 
 
 class PackageBookingController extends Controller
@@ -1087,7 +1088,7 @@ class PackageBookingController extends Controller
         $booking = ModifyRequest::where(['booking_id' => $id])->first();
 
         if (!$booking) {
-            return response()->json(['error' => 'Booking not found'], 404);
+            return response()->json(['error' => 'Raquest not found'], 404);
         }
 
         // Return the HTML view with the data
