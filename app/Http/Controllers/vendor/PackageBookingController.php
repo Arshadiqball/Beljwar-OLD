@@ -1108,14 +1108,7 @@ class PackageBookingController extends Controller
        
         $response = (new YatchController($whatsAppService))->get_yatch_day_slots($request);
         
-        // Decode the JSON response
-        $slots = json_decode($response->getContent(), true); // Decode as an associative array
-
-        if($slots['status']){
-            $slot_list = $slots['data']['list'];
-        }
-
-        return $slot_list;
+        return $response;
     }
 
     // Save the rescheduled appointment
