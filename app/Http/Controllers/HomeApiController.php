@@ -200,13 +200,13 @@ class HomeApiController extends Controller
         if($lattitude != '' && $longitude != ''){
             $distance =
                 "6371 * acos (
-                cos ( radians( CAST (lattitude AS double precision) ) )
+                cos ( radians( CAST (vendor_packages.lattitude AS double precision) ) )
                 * cos( radians( CAST ({$lattitude} AS double precision) ) )
-                * cos( radians( CAST ({$longitude} AS double precision) ) - radians( CAST (longitude AS double precision) ) )
-                + sin ( radians( CAST (lattitude AS double precision) ) )
+                * cos( radians( CAST ({$longitude} AS double precision) ) - radians( CAST (vendor_packages.longitude AS double precision) ) )
+                + sin ( radians( CAST (vendor_packages.lattitude AS double precision) ) )
                 * sin( radians ( CAST ({$lattitude} AS double precision) ) )
             )";
-            $list = $list->selectRaw("$distance as distance")->orderBy('distance','asc');
+            $list = $list->selectRaw("$distance as distance");
         }else{
             $list=$list->selectRaw("'' as distance");
         }
@@ -297,8 +297,11 @@ class HomeApiController extends Controller
                 $list = $list->orderBy('price','desc');
                 break;
             default:
-                $list = $list->orderBy('id','desc');
+                $list = $list->orderBy('vendor_packages.id','desc');
                 break;
+        }
+        if(!$sort){
+            $list = $list->orderBy('vendor_packages.id','desc');
         }
         $list= $list->take($limit)->skip($offset)->get();
 
