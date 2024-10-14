@@ -89,10 +89,10 @@ use App\Models\Vendor\YachtOrder;
         <div class="card">
             <div class="card-body">
                 <div class="d-flex align-items-center">
-                    @if (!empty($booking->yatch) && $booking->yatch->photos->count() > 0)
+                    @if ($booking->yatch->photos->count() > 0)
                     <img class="img-fluid" src="{{ get_uploaded_image_url($booking->yatch->photos[0]->filename, 'yatch') }}" style="width: 120px; border-radius: 8px; margin-right: 10px">
                     @endif
-                    <h3 class="mb-0">{{$booking->yatch->name ?? ""}}</h3>
+                    <h3 class="mb-0">{{$booking->yatch->name}}</h3>
                 </div>
             </div>
         </div>
@@ -105,7 +105,7 @@ use App\Models\Vendor\YachtOrder;
         <div class="card">
             <h5 class="card-header mb-0">Booking Details</h5>
             <div class="card-body">
-                <input type="hidden" name="user_id" id="cid" value="{{$booking->user_id }}">
+                <input type="hidden" name="user_id" id="cid" value="{{$booking->yatch->id }}">
                 @csrf()
                 <div class="row">
                     <div class="col-12">
@@ -239,7 +239,7 @@ use App\Models\Vendor\YachtOrder;
                     </svg> -->
                     <div class="d-inline-block w-100">
                         <span class="text-muted">Starting Point</span>
-                        <h6><a>{{$booking->yatch->location ?? ""}}</a></h6>
+                        <h6><a>{{$booking->yatch->location}}</a></h6>
                         <div>
                             <div id="map_canvas" style="height: 200px;width:100%;"></div>
                         </div>
@@ -351,7 +351,7 @@ use App\Models\Vendor\YachtOrder;
         <div class="card mt-3">
             <h5 class="card-header mb-0">Yatch Details</h5>
             <div class="card-body">
-                <input type="hidden" name="user_id" id="cid" value="{{ $booking->user_id }}">
+                <input type="hidden" name="user_id" id="cid" value="{{ $booking->yatch->id }}">
                 @csrf()
                 <div class="row align-items-center">
 
@@ -359,12 +359,12 @@ use App\Models\Vendor\YachtOrder;
                         <div class="d-flex align-items-center justify-content-between">
                             <div>
                                 <span>Name</span>
-                                <h6>{{$booking->yatch->name ?? ""}}</h6>
+                                <h6>{{$booking->yatch->name}}</h6>
                             </div>
 
                             <div class="text-right">
                                 <span>Size</span>
-                                <h6>{{$booking->yatch->size_m2 ?? ""}} M<sup>2</sup>  ({{$booking->yatch->size_ft2 ?? }} Ft<sup>2</sup> )</h6>
+                                <h6>{{$booking->yatch->size_m2}} M<sup>2</sup>  ({{$booking->yatch->size_ft2}} Ft<sup>2</sup> )</h6>
                             </div>
 
 
@@ -378,12 +378,12 @@ use App\Models\Vendor\YachtOrder;
 
                             <div>
                                 <span>Capacity</span>
-                                <h6>{{$booking->yatch->capacity ?? ""}}</h6>
+                                <h6>{{$booking->yatch->capacity}}</h6>
                             </div>
 
                             <div class="text-right">
                                 <span>Type</span>
-                                <h6>{{$booking->yatch->yatchType->name ?? ""}}</h6>
+                                <h6>{{$booking->yatch->yatchType->name}}</h6>
                             </div>
 
 
@@ -402,12 +402,12 @@ use App\Models\Vendor\YachtOrder;
                         <div class="">
                             <div>
                                 <span class="text-muted">Name</span>
-                                <h6>{{$booking->yatch->captain_name ?? ""}}</h6>
+                                <h6>{{$booking->yatch->captain_name}}</h6>
                             </div>
                             <hr>
                             <div>
                                 <span class="text-muted">Phone Number</span>
-                                <h6>+{{$booking->yatch->captain_dial_code ?? ""}} {{$booking->yatch->captain_phone ?? ""}}</h6>
+                                <h6>+{{$booking->yatch->captain_dial_code}} {{$booking->yatch->captain_phone}}</h6>
                             </div>
                         </div>
                     </div>
@@ -654,8 +654,8 @@ use App\Models\Vendor\YachtOrder;
 
 
     <script>
-        var currentLat = <?php echo $booking->yatch->latitude ?? ""; ?>;
-        var currentLong = <?php echo $booking->yatch->longitude ?? ""; ?>;
+        var currentLat = <?php echo $booking->yatch->latitude; ?>;
+        var currentLong = <?php echo $booking->yatch->longitude; ?>;
 
         currentlocation = {
             "lat": currentLat,
