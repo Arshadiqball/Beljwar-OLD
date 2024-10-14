@@ -180,7 +180,7 @@ class ModifyRequestController extends Controller
         //$booking = YachtOrder::with("yacht.yatchType")->with("yacht.photos")->where('user_id', $user_id)->where('id', $id)->first();
 
         $booking = Bookings::with(['package','yatch','booking_addons','booking_addons.addon_product','booking_products','booking_products.product','category_texts'])->where(['id'=>$id])->first();
-
+        $modify_request = ModifyRequest::where('booking_id', $booking->id)->first();
 
         // If the booking is not found then redirect to the restricted page
         if (!$booking) {
@@ -189,7 +189,7 @@ class ModifyRequestController extends Controller
 
 
         // Pass the data to the view
-        return view('admin.customers.modify_request.view', compact('page_heading', 'booking'));
+        return view('admin.customers.modify_request.view', compact('page_heading', 'booking', 'modify_request'));
     }
 
 }

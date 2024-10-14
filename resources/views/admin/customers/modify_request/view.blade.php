@@ -248,7 +248,17 @@ use App\Models\Vendor\YachtOrder;
             </div>
         </div>
 
-
+        <div class="card">
+            <h5 class="card-header mb-0">Booking Details</h5>
+            <div class="card-body">
+                <input type="hidden" name="user_id" id="cid" value="{{$booking->yatch->id }}">
+                @csrf()
+                <div class="row">
+                    <div class="col-12">
+                        Remark: {{$modify_request->remark}}
+                    </div>
+            </div>
+        </div>
 
 
 
