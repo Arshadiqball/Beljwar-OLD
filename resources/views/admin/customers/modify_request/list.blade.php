@@ -202,7 +202,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
                                         <a class="dropdown-item" id="rescheduleBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Reshedule</a>
                                         <a class="dropdown-item" id="cancelBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Cancel</a>
                                     @endif
-                                    <a class="dropdown-item text-danger" id="deleteBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Delete</a>
+                                    <a class="dropdown-item text-danger" id="confirmDeleteBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Delete</a>
                                 </div>
                             </div>
 
@@ -363,28 +363,6 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
             },
             error: function(xhr, status, error) {
                 console.error('Error fetching modal:', error);
-            }
-        });
-    });
-
-    $(document).on('click', '#deleteBtn', function() {
-        var bookingId = $(this).data('id'); 
-
-        $.ajax({
-            url: '{{ config('app.url') }}/admin/customers/package_booking/' + bookingId + '/delete',
-            method: 'DELETE',
-            success: function(response) {
-                // Remove any existing modal
-                $('#deleteModal').remove();
-
-                // Append the new delete modal to the body
-                $('body').append(response.html);
-
-                // Show the modal
-                $('#deleteModal').modal('show');
-            },
-            error: function(xhr, status, error) {
-                console.error('Error fetching delete modal:', error);
             }
         });
     });
