@@ -248,10 +248,6 @@ use App\Models\Vendor\YachtOrder;
             </div>
         </div>
 
-    </div>
-
-    
-    <div class="col-lg-6 mb-4">
         <div class="card">
             <h5 class="card-header mb-0">Remark</h5>
             <div class="card-body">
@@ -262,7 +258,6 @@ use App\Models\Vendor\YachtOrder;
             </div>
         </div>
     </div>
-
 
     <div class="col-lg-6 mb-4">
         <div class="card">
