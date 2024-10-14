@@ -1091,11 +1091,12 @@ class PackageBookingController extends Controller
             return response()->json(['error' => 'Raquest not found'], 404);
         }
 
-        // Return the HTML view with the data
+        // Delete the booking
+        $booking->delete();
+        
         return response()->json([
-            'html' => view('admin.customers.yacht_booking.delete-booking', [
-                'booking' => $booking,
-            ])->render()
+            'status' => 1,
+            'message' => 'Booking deleted successfully.'
         ]);
     }
 
