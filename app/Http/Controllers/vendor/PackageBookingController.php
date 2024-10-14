@@ -1082,7 +1082,7 @@ class PackageBookingController extends Controller
         ]);
     }
 
-    public function deleteBookingPopup($id)
+    public function deleteBooking($id)
     {
         $booking = ModifyRequest::where(['booking_id' => $id])->first();
 
