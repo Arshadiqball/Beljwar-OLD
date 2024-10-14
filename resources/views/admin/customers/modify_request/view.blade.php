@@ -250,7 +250,7 @@ use App\Models\Vendor\YachtOrder;
 
 
 
-        <div class="card mt-3">
+        <!-- <div class="card mt-3">
             <h5 class="card-header mb-0">Remark</h5>
             <div class="card-body">
                 <div class="row">
@@ -258,7 +258,7 @@ use App\Models\Vendor\YachtOrder;
                         {{$modify_request->remark}}
                     </div>
             </div>
-        </div>
+        </div> -->
 
 
         <!--<div class="card mt-3">-->
