@@ -198,8 +198,9 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
                                     <a class="dropdown-item" href="{{ route('admin.modify_request.view', [ 'id' => $booking->id]) }}">View</a>
+                                    <a class="dropdown-item" id="rescheduleBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Reshedule</a>
+                                        
                                     @if($booking->booking_status == 1)
-                                        <a class="dropdown-item" id="rescheduleBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Reshedule</a>
                                         <a class="dropdown-item" id="cancelBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Cancel</a>
                                     @endif
                                     <a class="dropdown-item text-danger" id="confirmDeleteBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Delete</a>
