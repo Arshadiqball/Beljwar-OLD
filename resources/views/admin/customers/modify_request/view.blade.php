@@ -89,10 +89,10 @@ use App\Models\Vendor\YachtOrder;
         <div class="card">
             <div class="card-body">
                 <div class="d-flex align-items-center">
-                    @if ($booking->yatch->photos->count() > 0)
+                    @if (!empty($booking->yatch) && $booking->yatch->photos->count() > 0)
                     <img class="img-fluid" src="{{ get_uploaded_image_url($booking->yatch->photos[0]->filename, 'yatch') }}" style="width: 120px; border-radius: 8px; margin-right: 10px">
                     @endif
-                    <h3 class="mb-0">{{$booking->yatch->name}}</h3>
+                    <h3 class="mb-0">{{$booking->yatch->name ?? ""}}</h3>
                 </div>
             </div>
         </div>
