@@ -24,6 +24,7 @@ use Exception;
 use App\Models\Bookings;
 use Illuminate\Database\QueryException;
 use App\Models\ModifyRequest;
+use App\Services\WhatsAppService;
 
 
 class PackageBookingController extends Controller
@@ -1093,7 +1094,7 @@ class PackageBookingController extends Controller
 
         // Delete the booking
         $booking->delete();
-        
+
         return response()->json([
             'status' => 1,
             'message' => 'Booking deleted successfully.'
@@ -1103,8 +1104,9 @@ class PackageBookingController extends Controller
     public function getAvailableSlots(Request $request) {
         $slot_list = [];
 
+        $whatsAppService = app(WhatsAppService::class);
         // Call the function directly if it's public and static
-        $response = (new YatchController())->get_yatch_day_to_slots_for_package($request);
+        $response = (new YatchController($whatsAppService))->get_yatch_day_to_slots_for_package($request);
 
         // Decode the JSON response
         $slots = json_decode($response->getContent(), true); // Decode as an associative array
