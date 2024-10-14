@@ -1012,6 +1012,7 @@ class HomeApiController extends Controller
                 if(!empty($rate)){
                     $o_data['rate_data'] = convert_all_elements_to_string($rate);
                 }
+                $o_data['share_url'] = url('share/workshop/'.$o_data['id']);
                 //$o_data['test'] = $result;
 
             }else{
