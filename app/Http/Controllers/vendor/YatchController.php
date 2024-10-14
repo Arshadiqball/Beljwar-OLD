@@ -3756,6 +3756,8 @@ class YatchController extends Controller
         $package = VendorPackage::find($booking->package_id);
         $booking_list = $booking;
 
+        $package_exttra_hour_price = 0;
+
         $mailbody =  view("emails.booking-package",compact('booking_list', 'user', 'package', 'package_exttra_hour_price'));
         send_email($user->email,'New Booking',$mailbody);
         
