@@ -372,7 +372,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
 
         $.ajax({
             url: '{{ config('app.url') }}/admin/customers/package_booking/' + bookingId + '/delete',
-            method: 'GET',
+            method: 'DELETE',
             success: function(response) {
                 // Remove any existing modal
                 $('#deleteModal').remove();
