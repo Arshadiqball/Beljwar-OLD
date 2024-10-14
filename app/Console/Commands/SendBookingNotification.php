@@ -134,8 +134,8 @@ class SendBookingNotification extends Command
     public function sendPackageEmail($booking){
         $user = \App\Models\User::where(['id'=>$booking->customer])->first();
         $booking_list = Bookings::with(['package','yatch','booking_addons','booking_addons.addon_product','booking_products','booking_products.product','category_texts'])->where(['id'=>$booking->id])->first();
-
-        $mailbody =  view("emails.booking-package",compact('booking_list', 'user'));
+        $package_exttra_hour_price = 0;
+        $mailbody =  view("emails.booking-package",compact('booking_list', 'user', 'package_exttra_hour_price'));
         send_email($user->email,'New Booking',$mailbody);
     }
 }

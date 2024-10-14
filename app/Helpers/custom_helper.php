@@ -555,7 +555,8 @@ function sendPackageEmailProvider($booking){
         ->where('id', $booking->id)
         ->first();
     try {
-        $mailbody =  view("emails.booking-package-provider",compact('booking_list', 'user'));
+        $package_exttra_hour_price = 0;
+        $mailbody =  view("emails.booking-package-provider",compact('booking_list', 'user', 'package_exttra_hour_price'));
         send_email($user->email,'New Booking',$mailbody);
 
     } catch (\Exception $e) {
@@ -586,8 +587,8 @@ function sendPackageEmail($booking){
         ->find($booking->id);
     
     try {
-
-        $mailbody =  view("emails.booking-package",compact('booking_list', 'user'));
+        $package_exttra_hour_price = 0;
+        $mailbody =  view("emails.booking-package",compact('booking_list', 'user', 'package_exttra_hour_price'));
         send_email($user->email,'New Booking',$mailbody);
 
     } catch (\Exception $e) {
