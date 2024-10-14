@@ -154,7 +154,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
                         </td>
 
 
-                        <td>{{ $booking->yatch->name ?? $booking->package->yatch->name }}</td>
+                        <td>{{ $booking->yatch->name ?? $booking->package->yatch->name ?? "" }}</td>
                         <td>{{ $booking->grand_total }} AED</td>
 
                         <td>
@@ -202,6 +202,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
                                         <a class="dropdown-item" id="rescheduleBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Reshedule</a>
                                         <a class="dropdown-item" id="cancelBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Cancel</a>
                                     @endif
+                                    <a class="dropdown-item text-danger" id="deleteBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Delete</a>
                                 </div>
                             </div>
 
@@ -366,6 +367,52 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
         });
     });
 
+    $(document).on('click', '#deleteBtn', function() {
+        var bookingId = $(this).data('id'); 
+
+        $.ajax({
+            url: '{{ config('app.url') }}/admin/customers/package_booking/' + bookingId + '/delete',
+            method: 'GET',
+            success: function(response) {
+                // Remove any existing modal
+                $('#deleteModal').remove();
+
+                // Append the new delete modal to the body
+                $('body').append(response.html);
+
+                // Show the modal
+                $('#deleteModal').modal('show');
+            },
+            error: function(xhr, status, error) {
+                console.error('Error fetching delete modal:', error);
+            }
+        });
+    });
+
+    // Handle the confirmation of delete
+    $(document).on('click', '#confirmDeleteBtn', function() {
+        var bookingId = $(this).data('id'); // Get the booking ID from the confirm button
+
+        // Perform AJAX call to delete the booking
+        $.ajax({
+            url: '{{ config('app.url') }}/admin/customers/package_booking/' + bookingId + '/delete',
+            method: 'DELETE',
+            data: {
+                _token: '{{ csrf_token() }}'
+            },
+            success: function(response) {
+                if (response.status == 1) {
+                    alert('Booking deleted successfully.');
+                    location.reload();  // Reload the page or remove the deleted item from the DOM
+                } else {
+                    alert('Error deleting booking.');
+                }
+            },
+            error: function(xhr, status, error) {
+                alert('Error deleting booking.');
+            }
+        });
+    });
 
     // Initialize Flatpickr for the "from" date
     const fromDatePicker = flatpickr("#from_date", {

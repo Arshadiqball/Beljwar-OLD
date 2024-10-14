@@ -189,6 +189,7 @@ Route::namespace('App\Http\Controllers\vendor')->prefix('admin')->middleware('ad
     Route::get('customers/package_booking/{id}/cancel', 'PackageBookingController@cancelBookingPopup')->name('package_booking.cancel');
     Route::post('customers/package_booking/cancel', 'PackageBookingController@saveCancel')->name('package_booking.save.cancel');
 
+    Route::delete('customers/package_booking/{id}/delete', 'PackageBookingController@deleteBooking')->name('package_booking.delete');
 
     // Yacht booking
     Route::get('customers/yacht-booking/{type}/{user_id}', 'YachtBookingController@index')->name('yacht_booking.index');

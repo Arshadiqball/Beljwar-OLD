@@ -1082,6 +1082,22 @@ class PackageBookingController extends Controller
         ]);
     }
 
+    public function deleteBookingPopup($id)
+    {
+        $booking = ModifyRequest::where(['booking_id' => $id])->first();
+
+        if (!$booking) {
+            return response()->json(['error' => 'Booking not found'], 404);
+        }
+
+        // Return the HTML view with the data
+        return response()->json([
+            'html' => view('admin.customers.yacht_booking.delete-booking', [
+                'booking' => $booking,
+            ])->render()
+        ]);
+    }
+
     public function getAvailableSlots(Request $request) {
         $slot_list = [];
 
