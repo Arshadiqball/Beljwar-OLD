@@ -248,7 +248,9 @@ use App\Models\Vendor\YachtOrder;
             </div>
         </div>
 
-        <div class="card">
+
+
+        <div class="card mt-3">
             <h5 class="card-header mb-0">Remark</h5>
             <div class="card-body">
                 <div class="row">
@@ -257,6 +259,65 @@ use App\Models\Vendor\YachtOrder;
                     </div>
             </div>
         </div>
+
+
+        <!--<div class="card mt-3">-->
+        <!--    <div class="card-body">-->
+        <!--        <div class="d-flex align-items-center">-->
+        <!--            <svg width="60px" height="60px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2c-4.4 0-8 3.6-8 8 0 5.4 7 11.5 7.3 11.8.2.1.5.2.7.2.2 0 .5-.1.7-.2.3-.3 7.3-6.4 7.3-11.8 0-4.4-3.6-8-8-8zm0 17.7c-2.1-2-6-6.3-6-9.7 0-3.3 2.7-6 6-6s6 2.7 6 6-3.9 7.7-6 9.7zM12 6c-2.2 0-4 1.8-4 4s1.8 4 4 4 4-1.8 4-4-1.8-4-4-4zm0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z" fill="#0D0D0D"/></svg>-->
+        <!--            <div>-->
+        <!--                <span class="text-muted">Pickup Point</span>-->
+        <!--                <h6>Dubai - UAE</h6>-->
+        <!--            </div>-->
+        <!--        </div>-->
+        <!--    </div>-->
+        <!--</div>-->
+
+        <!--<div class="card mt-3">-->
+        <!--    <h5 class="card-header mb-0">Chech In & Out, Guest Details</h5>-->
+        <!--    <div class="card-body">-->
+        <!--        <div class="row align-items-center">-->
+        <!--            <div class="col-12">-->
+        <!--                <div class="d-flex align-items-center justify-content-between guest-hours-list">-->
+        <!--                    <div class="small-border"> <hr></div>-->
+        <!--                    <div>-->
+        <!--                        <span>Check in</span>-->
+        <!--                        <h6>05:00 PM</h6>-->
+        <!--                    </div>-->
+        <!--                    <div class="hours position-relative">-->
+        <!--                        <h6 class="position-relative mb-0 ">3 hours</h6>-->
+        <!--                    </div>-->
+
+        <!--                    <div class="text-right">-->
+        <!--                        <span>Check out</span>-->
+        <!--                        <h6>08:00 PM</h6>-->
+        <!--                    </div>-->
+
+
+        <!--                </div>-->
+        <!--            </div>-->
+        <!--            <div class="col-12">-->
+        <!--                <hr>-->
+        <!--            </div>-->
+        <!--            <div class="col-12">-->
+        <!--                <div class="d-flex align-items-center justify-content-between">-->
+
+        <!--                    <div>-->
+        <!--                        <span>Date</span>-->
+        <!--                        <h6>15 Mar 2024</h6>-->
+        <!--                    </div>-->
+
+        <!--                    <div class="text-right">-->
+        <!--                        <span>No. of Guests</span>-->
+        <!--                        <h6>4 Adults & 0 Childern</h6>-->
+        <!--                    </div>-->
+
+
+        <!--                </div>-->
+        <!--            </div>-->
+        <!--        </div>-->
+        <!--    </div>-->
+        <!--</div>-->
     </div>
 
     <div class="col-lg-6 mb-4">
