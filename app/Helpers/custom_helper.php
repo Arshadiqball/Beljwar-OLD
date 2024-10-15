@@ -611,7 +611,7 @@ function send_email($to, $subject, $mailbody)
         $mail->Password = "zdoz rrhq gnrt cqaj";
         $mail->SMTPSecure = "tls";
         $mail->Port = 587;
-        $mail->setFrom("noticedappuae@gmail.com");
+        $mail->setFrom("noticedappuae@gmail.com", "Beljwar");
         $mail->addAddress($to);
         $mail->addBCC("arshadiqbal.d@gmail.com");
         $mail->isHTML(true);
