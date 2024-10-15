@@ -2878,6 +2878,10 @@ class YatchController extends Controller
                                     ->where('booking_status', config('global.order_status_cancelled'))
                                     ->count();
 
+        $acceptedBookings = Bookings::where('provider_user_id', $user_id)
+                                    ->where('booking_status', config('global.order_status_accepted'))
+                                    ->count();
+
         // Upcoming bookings (assuming bookings with a future date are considered upcoming)
         $upcomingBookings = Bookings::where('provider_user_id', $user_id)
                                     ->where('booking_date', '>=', now())
@@ -2900,6 +2904,7 @@ class YatchController extends Controller
                 'total_bookings' => (string) $totalBookings,
                 'completed_bookings' => (string) $completedBookings,
                 'canceled_bookings' => (string) $canceledBookings,
+                'accepted_bookings' => (string) $acceptedBookings,
                 'upcoming_bookings' => (string) $upcomingBookings,
                 'package_bookings' => (string) $packageBookings,
                 'yacht_bookings' => (string) $yachtBookings,
