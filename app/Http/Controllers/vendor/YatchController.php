@@ -3759,18 +3759,31 @@ class YatchController extends Controller
         $package_exttra_hour_price = 0;
 
         $mailbody =  view("emails.booking-package",compact('booking_list', 'user', 'package', 'package_exttra_hour_price'));
-        send_email($user->email,'New Booking',$mailbody);
+        if (!is_null($user->email)) {
+            send_email($user->email, 'New Booking', $mailbody);
+        }
         
         $mailbody =  view("emails.booking-package-provider",compact('booking_list', 'user', 'package', 'package_exttra_hour_price'));
-        send_email(User::find($booking->provider_user_id)->email,'New Booking',$mailbody);
-    
+        $provider = User::find($booking->provider_user_id);
+
+        if (!is_null($provider->email)) {
+            send_email($provider->email, 'New Booking', $mailbody);
+        }
+
     } else {
         $mailbody =  view("emails.booking-yatch",compact('booking', 'user'));
-        send_email($user->email,'New Booking',$mailbody);
+        
+        if (!is_null($user->email)) {
+            send_email($user->email, 'New Booking', $mailbody);
+        }
         
         $mailbody =  view("emails.booking-yatch-provider",compact('booking', 'user'));
-        send_email(User::find($booking->provider_user_id)->email,'New Booking',$mailbody);
-    
+        $provider = User::find($booking->provider_user_id);
+
+        if (!is_null($provider->email)) {
+            send_email($provider->email, 'New Booking', $mailbody);
+        }
+
     }
 
     try{
@@ -3855,7 +3868,7 @@ class YatchController extends Controller
 
     return response()->json([
         'status' => (string) 1,
-        'message' => "notify successfully",
+        'message' => "Notified successfully",
         'data' => (object) [],
         'errors' => (object) []
     ]);
