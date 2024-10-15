@@ -100,117 +100,97 @@ if (!function_exists('get_userId')) {
         </form>
 
         <div class="table-responsive mt-5">
-            <table class="table table-condensed table-striped" id="example2">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Booking Id</th>
-                        <th>Booked By</th>
-                        <th>Provider</th>
-                        <th>Package Name</th>
-                        <th>Amount</th>
-                        <th>Booking Status</th>
-                        <th>Booking Date</th>
-                        <th class="text-center">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php $i = $booking_list->perPage() * ($booking_list->currentPage() - 1); ?>
-                    @foreach ($booking_list as $booking)
+    <table class="table table-condensed table-striped" id="example2">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Booking Id</th>
+                <th>Booked By</th>
+                <th>Provider</th>
+                <th>Package Name</th>
+                <th>Amount</th>
+                <th>Booking Status</th>
+                <th>Booking Date</th>
+                <th class="text-center">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php $i = $booking_list->perPage() * ($booking_list->currentPage() - 1); ?>
+            @foreach ($booking_list as $booking)
 
-                    @php
-                    $trashed=0;
-                    $package=$booking->package;
-                    if(empty($package)){
-                    $package=getTrashedPackage($booking->package_id);
-                    $trashed=1;
-                    }
-                    
-                    @endphp
-                    <?php $i++; ?>
-                    <tr>
-                        <td>{{ $i }}</td>
-                        <td>{{$booking->booking_id}}</td>
-                        <td>
-                            <div class="d-flex align-items-center">
-                                <span class="ml-3">
-                                    <a href="#" class="yellow-color">{{$booking->first_name.' '.$booking->last_name}}</a>
-                                    <div>{{$booking->email}}</div>
-                                </span>
+            @php
+            $trashed = 0;
+            $package = $booking->package;
+            if (empty($package)) {
+                $package = getTrashedPackage($booking->package_id);
+                $trashed = 1;
+            }
+            @endphp
 
-                            </div>
-                        </td>
-
-                        <td>
-                            <div class="d-flex align-items-center">
-                                <span class="ml-3">
-                                    <a href="#" class="yellow-color">{{$booking->provider->name}}</a>
-                                    <div>{{$booking->provider->email}}</div>
-                                </span>
-
-                            </div>
-                        </td>
-                       
-
-                        <td>{{($package)? $package->name:' Deleted' }} {{($trashed==1)?'deleted':''}}</td>
-                        <td>{{$booking->grand_total}}</td>
-
-                        <td>
-
-                           
-
-                            @if ($editstatus)
-                            
-                            <select class="form-control" name="status" id="status" data-bookingid="{{$booking->id}}" data-url="{{ route('admin.change_booking.status') }}">
-                                <option value="{{$booking->booking_status}}" selected>{{ucfirst(get_booking_status_text($booking->booking_status))}}</option>
-
-                                @php
-                                $nextStatus = nextBookingStatusUpdated($booking->booking_status);
-                               
-                                @endphp
-
-                                @if ($nextStatus)
-                                <option value="{{$nextStatus}}">{{ucfirst(get_booking_status_text($nextStatus))}}</option>
-
-                                @endif
-
-                            </select>
-                            @else
-                            <span class="text-uppercase">{{ ucfirst(get_booking_status_text($booking->booking_status)) }}</span>
-                            @endif
-
-                        </td>
-
-
-                        <td>
-                            {{web_date_in_timezone($booking->booking_date,'d-M-Y')}}<br>
-                            {{ date("h:i A", strtotime($booking->slot_from))}}-{{ date("h:i A", strtotime($booking->slot_to))}}
-                        </td>
-
-
-                        <td class="text-center">
-                           
-
-                            <a href="{{ route('admin.package_booking.view_v2', [ 'id' => $booking->id]) }}" class="btn btn-icon btn-primary"><i class="fa-regular fa-eye"></i></a>
-                        </td>
-
-                    </tr>
-
-                    @endforeach
-                </tbody>
-            </table>
-
-
-            <div class="mt-4">
-                <span>Total {{ $bookings->total() }} entries</span>
-                <div class="col-sm-12 col-md-12 pull-right">
-                    <div class="dataTables_paginate paging_simple_numbers" id="example2_paginate">
-                        {!! $bookings->appends(request()->input())->links('admin.template.pagination') !!}
+            <?php $i++; ?>
+            <tr>
+                <td>{{ $i }}</td>
+                <td>{{ $booking->booking_id }}</td>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <span class="ml-3">
+                            <a href="#" class="yellow-color">{{ $booking->first_name . ' ' . $booking->last_name }}</a>
+                            <div>{{ $booking->email }}</div>
+                        </span>
                     </div>
-                </div>
-            </div>
+                </td>
 
+                <td>
+                    <div class="d-flex align-items-center">
+                        <span class="ml-3">
+                            <a href="#" class="yellow-color">{{ $booking->provider->name }}</a>
+                            <div>{{ $booking->provider->email }}</div>
+                        </span>
+                    </div>
+                </td>
+
+                <td>{{ ($package) ? $package->name : ' Deleted' }} {{ ($trashed == 1) ? 'deleted' : '' }}</td>
+                <td>{{ $booking->grand_total }}</td>
+
+                <td>
+                    @if ($editstatus)
+                    <select class="form-control" name="status" id="status" data-bookingid="{{ $booking->id }}" data-url="{{ route('admin.change_booking.status') }}">
+                        <option value="{{ $booking->booking_status }}" selected>{{ ucfirst(get_booking_status_text($booking->booking_status)) }}</option>
+                        @php
+                        $nextStatus = nextBookingStatusUpdated($booking->booking_status);
+                        @endphp
+                        @if ($nextStatus)
+                        <option value="{{ $nextStatus }}">{{ ucfirst(get_booking_status_text($nextStatus)) }}</option>
+                        @endif
+                    </select>
+                    @else
+                    <span class="text-uppercase">{{ ucfirst(get_booking_status_text($booking->booking_status)) }}</span>
+                    @endif
+                </td>
+
+                <td>
+                    {{ web_date_in_timezone($booking->booking_date, 'd-M-Y') }}<br>
+                    {{ date('h:i A', strtotime($booking->slot_from)) }} - {{ date('h:i A', strtotime($booking->slot_to)) }}
+                </td>
+
+                <td class="text-center">
+                    <a href="{{ route('admin.package_booking.view_v2', ['id' => $booking->id]) }}" class="btn btn-icon btn-primary"><i class="fa-regular fa-eye"></i></a>
+                </td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+
+    <div class="mt-4">
+        <span>Total {{ $booking_list->total() }} entries</span>
+        <div class="col-sm-12 col-md-12 pull-right">
+            <div class="dataTables_paginate paging_simple_numbers" id="example2_paginate">
+                {!! $booking_list->appends(request()->input())->links('admin.template.pagination') !!}
+            </div>
         </div>
+    </div>
+</div>
+
     </div>
 </div>
 @stop

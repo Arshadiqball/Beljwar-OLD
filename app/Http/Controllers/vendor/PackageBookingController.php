@@ -196,10 +196,13 @@ class PackageBookingController extends Controller
         $vendorId = request()->query('vendorid');
         $editstatus = request()->query('editstatus');
 
-        $booking_list = Bookings::with(['package','yatch','provider'])->where('booking_type','pacakge');
+        $booking_list = Bookings::with(['package','yatch','provider', 'booking_products', 'booking_addons'])->where('booking_type','pacakge');
         // If the booking status is provided then add the where clause
         if($request->booking_status != ''){
             $booking_list = $booking_list->where(['booking_status'=>$request->booking_status]);
+        } else{
+            
+            $booking_list = $booking_list->whereIn('booking_status',[0,1]);
         }
 
         if($request->from_date != ''){
@@ -241,7 +244,7 @@ class PackageBookingController extends Controller
                 $q->where(DB::raw('LOWER(name)'), 'like', '%' . strtolower($vendor_name) . '%');
             });
         }
-        $booking_list=$booking_list->orderBy('id','desc')->paginate(10);
+        $booking_list=$booking_list->orderBy('id','desc');
         // if user id is not equals to the current logged-in user id, then check if it's not admin then redirect to restricted page
         if ($user_id != Auth::id() && Auth::user()->user_type_id !== 1) {
             return redirect()->route('admin.restricted_page');
@@ -256,8 +259,8 @@ class PackageBookingController extends Controller
         }
 
         $bookings = $query->paginate(10);
-
-
+        $booking_list = $booking_list->paginate(10);
+        
         // Pass the yachts data to the view
         return view('admin.customers.package_booking.list_v2', compact('booking_list','page_heading', 'type', 'user_id', 'bookings', 'editstatus'));
     }
@@ -926,88 +929,68 @@ class PackageBookingController extends Controller
 
     private function excelReporting($users_db, $booking_list)
     {
-
-        $list = $users_db->get();
+        $list = $booking_list->get();  // Fetch bookings from the list
         $rows = array();
         $i = 1;
-        foreach ($list as $key => $val) {
-
-            $startTime = strtotime($val->start_time);
-            $endTime = strtotime($val->end_time);
-
-            // Round up the decimal to int
+    
+        foreach ($list as $key => $booking) {
+    
+            $startTime = strtotime($booking->slot_from);
+            $endTime = strtotime($booking->slot_to);
+    
+            // Calculate total hours
             $hours = ceil(abs($endTime - $startTime) / 3600);
-
-
-            // Customer name
-            if ($val->booking_for == "myself") {
-                $customer_name = $val->user->name;
-            } else {
-                $customer_name = $val->cstmr_first_name . " " . $val->cstmr_last_name;
-            }
-
-            // customer email
-            if ($val->booking_for == "myself") {
-                $customer_email = $val->user->email;
-            } else {
-                $customer_email = $val->cstmr_email;
-            }
-
-
-            // customer phone
-            if ($val->booking_for == "myself") {
-                $customer_phone = '+' . ($val->user->dial_code != '') ? $val->user->dial_code . ' ' . $val->user->phone : '-';
-            } else {
-                $customer_phone ='+' . ($val->cstmr_dial_code != '') ? $val->cstmr_dial_code . ' ' . $val->cstmr_phone : '-';
-            }
-
-            // Ready products
+    
+            // Customer Information
+            $customer_name = $booking->first_name . ' ' . $booking->last_name;
+            $customer_email = $booking->email;
+            $customer_phone = '+' . ($booking->user->dial_code ?? '') . ' ' . ($booking->user->phone ?? '-');
+    
+            // Provider Information
+            $provider_name = $booking->provider->name ?? 'N/A';
+            $provider_email = $booking->provider->email ?? 'N/A';
+            $provider_phone = '+' . ($booking->provider->dial_code ?? '') . ' ' . ($booking->provider->phone ?? '-');
+    
+            // Products
             $products = "";
-            foreach ($val->products as $product) {
+            foreach ($booking->booking_products as $product) {
                 $products .= $product->product->name . " x " . $product->qty . "\n";
             }
-
-            // Ready addons
+    
+            // Addons
             $addons = "";
-            foreach ($val->addons as $addon) {
-                $addons .= $addon->addon->name . " x " . $addon->qty . "\n";
+            foreach ($booking->booking_addons as $addon) {
+                $addons .= $addon->addon_product->name . " x " . $addon->addon_product->qty . "\n";
             }
-
-
+    
+            // Booking Data
             $rows[$key]['i'] = $i;
-            $rows[$key]['booking_id'] = $val->order_number;
-
-
+            $rows[$key]['booking_id'] = $booking->booking_id;
             $rows[$key]['products'] = $products;
             $rows[$key]['addons'] = $addons;
-
-
-            $rows[$key]['2'] = $val->total;
-            $rows[$key]['2b'] = $val->discount;
-            $rows[$key]['2c'] = $val->tax;
-            $rows[$key]['2d'] = PackageOrder::GrandTotalAmount($val);
-            $rows[$key]['3'] = web_date_in_timezone($val->created_at, 'd-M-Y h:i A');
-            $rows[$key]['4'] = web_date_in_timezone($val->date, 'd-M-Y');
-            $rows[$key]['5'] = $val->status;
-            $rows[$key]['6'] = $val->start_time;
-            $rows[$key]['7'] = $val->end_time;
-            $rows[$key]['8'] = $hours;
-            $rows[$key]['9'] = $val->guests_adults . " Adults & " .  $val->guests_children . " Childern";
-            $rows[$key]['10'] = $customer_name;
-            $rows[$key]['11'] = $customer_email;
-            $rows[$key]['12'] = $customer_phone;
-            $rows[$key]['13'] = ucfirst($val->package->user->name);
-            $rows[$key]['13a'] = $val->package->user->email;
-            $rows[$key]['14'] = '+' . ($val->package->user->dial_code != '') ? $val->package->user->dial_code . ' ' . $val->package->user->phone : '-';
-
-            $rows[$key]['15'] = $val->package->name;
-
-            $rows[$key]['16'] = $val->send_as_gift ? "Yes" : "No";
-
-
+            $rows[$key]['order_total'] = $booking->grand_total;
+            $rows[$key]['order_discount'] = $booking->discount ?? 'N/A';
+            $rows[$key]['order_tax'] = $booking->tax ?? 'N/A';
+            $rows[$key]['order_grand_total'] = $booking->grand_total;  // Assuming this is the total
+            $rows[$key]['order_date'] = web_date_in_timezone($booking->created_at, 'd-M-Y h:i A');
+            $rows[$key]['booking_date'] = web_date_in_timezone($booking->booking_date, 'd-M-Y');
+            $rows[$key]['booking_status'] = ucfirst(get_booking_status_text($booking->booking_status));
+            $rows[$key]['check_in'] = date('h:i A', strtotime($booking->slot_from));
+            $rows[$key]['check_out'] = date('h:i A', strtotime($booking->slot_to));
+            $rows[$key]['total_hours_duration'] = $hours;
+            $rows[$key]['number_of_guests'] = $booking->guests_adults . " Adults & " . $booking->guests_children . " Children";
+            $rows[$key]['customer_name'] = $customer_name;
+            $rows[$key]['customer_email'] = $customer_email;
+            $rows[$key]['customer_phone'] = $customer_phone;
+            $rows[$key]['provider_name'] = $provider_name;
+            $rows[$key]['provider_email'] = $provider_email;
+            $rows[$key]['provider_phone'] = $provider_phone;
+            $rows[$key]['package_name'] = $booking->package->name ?? 'Deleted';
+            $rows[$key]['send_as_gift'] = $booking->send_as_gift ? 'Yes' : 'No';
+    
             $i++;
         }
-
+    
         $headings = [
             "#",
             "Booking id",
@@ -1023,7 +1006,7 @@ class PackageBookingController extends Controller
             "Check in",
             "Check out",
             "Total Hours Duration",
-            "Number of guests",
+            "Number of Guests",
             "Customer Name",
             "Customer Email",
             "Customer Phone",
@@ -1031,17 +1014,15 @@ class PackageBookingController extends Controller
             "Provider Email",
             "Provider Phone",
             "Package Name",
-            "Send as gift"
+            "Send as Gift"
         ];
-
-
+    
         // Generate filename
         $file_name = 'package_bookings_' . date('d_m_Y_h_i_s') . '.xlsx';
-
-
+    
         return ExcelExporter::exportToExcel($headings, $rows, $file_name);
     }
-
+    
 
     public function getRescheduleDetails($id)
     {
