@@ -2202,9 +2202,9 @@ class YatchController extends Controller
         $validator = Validator::make($request->all(), [
             'yatch_id' => 'required',
             'date' => 'required',
-            'fromSlot' => 'required', // Ensure fromSlot is provided
-            'packageHours' => 'nullable', // Package hours can be optional
-            'packageId' => 'nullable' // Package ID can also be optional
+            'fromSlot' => 'nullable', // Now fromSlot is optional
+            'packageHours' => 'nullable', 
+            'packageId' => 'nullable'
         ]);
 
         if ($validator->fails()) {
@@ -2213,7 +2213,7 @@ class YatchController extends Controller
             $errors = $validator->messages();
         } else {
             $yatch_id = $request->yatch_id;
-            $fromSlot = $request->fromSlot;
+            $fromSlot = $request->fromSlot ?? null; // Handle nullable fromSlot
             $packageHours = $request->packageHours;
             $packageId = $request->packageId;
             $date = $request->date;
@@ -2225,26 +2225,29 @@ class YatchController extends Controller
 
             if ($is_available == 1) {
                 $bookings = Bookings::whereDate('booking_date', '=', date('Y-m-d', strtotime($date)))
-                    ->whereIn('booking_status', [config('global.order_status_accepted'), config('global.order_completed')])
                     ->get();
 
                 $slots = YachTimeSchedules::where(['yatch_id' => $yatch_id, 'day' => strtolower($day)])->get();
                 $slot_list = $slots->pluck('slot')->toArray();
 
                 $allSlots = [];
-                $startLoad = false;
 
-                // Filter slots from the given fromSlot
-                foreach ($slot_list as $slot) {
-                    if ($startLoad) {
-                        $allSlots[] = $slot;
-                    } elseif ($slot === $fromSlot) {
-                        $startLoad = true;
-                        $allSlots[] = $slot;
+                // If fromSlot is provided, start from that slot; otherwise, return all slots.
+                if ($fromSlot) {
+                    $startLoad = false;
+                    foreach ($slot_list as $slot) {
+                        if ($startLoad) {
+                            $allSlots[] = $slot;
+                        } elseif ($slot === $fromSlot) {
+                            $startLoad = true;
+                            $allSlots[] = $slot;
+                        }
                     }
+                } else {
+                    $allSlots = $slot_list; // If no fromSlot, use all slots
                 }
 
-                // If package hours are provided, apply the logic
+                // Apply package hours logic if provided
                 if ($packageHours && intval($packageHours) > 0) {
                     $minimumTimeDifference = intval($packageHours) * 2; // Required time difference
                     $newAllSlots = [];
@@ -2253,12 +2256,11 @@ class YatchController extends Controller
                         $slotFrom = $allSlots[$i];
                         $slotTo = isset($allSlots[$i + 1]) ? $allSlots[$i + 1] : null;
 
-                        // Check if the slot is available and consecutive
                         $isAvailable = $this->checkSlotAvailability($slotFrom, $slotTo, $bookings);
                         if (!$isAvailable) break;
 
                         // Calculate time difference
-                        $timeDifference = $this->calculateTimeDifference($fromSlot, $slotTo);
+                        $timeDifference = $this->calculateTimeDifference($slotFrom, $slotTo);
                         if ($minimumTimeDifference <= $timeDifference) {
                             $newAllSlots[] = ['slot_from' => $slotFrom, 'slot_to' => $slotTo, 'is_available' => $isAvailable];
                         }
@@ -2266,20 +2268,20 @@ class YatchController extends Controller
 
                     $o_data['list'] = convert_all_elements_to_string($newAllSlots);
                 } else {
-                    // No package, return consecutive available slots
+                    // No package hours, return available slots
                     $newAllSlots = [];
-                    foreach ($allSlots as $slotFrom) {
-                        $slotTo = isset($allSlots[$i + 1]) ? $allSlots[$i + 1] : null;
-                        $isAvailable = $this->checkSlotAvailability($slotFrom, $slotTo, $bookings);
+                    foreach ($allSlots as $index => $slot) {
+                        $slotTo = isset($allSlots[$index + 1]) ? $allSlots[$index + 1] : null;
+                        $isAvailable = $this->checkSlotAvailability($slot, $slotTo, $bookings);
 
                         $newAllSlots[] = [
-                            'slot_from' => $slotFrom,
+                            'slot_from' => $slot,
                             'slot_to' => $slotTo,
                             'is_available' => $isAvailable
                         ];
                     }
 
-                    $o_data['list'] = convert_all_elements_to_string($newAllSlots);
+                    $o_data['list'] = $newAllSlots;
                 }
 
                 $status = "1";

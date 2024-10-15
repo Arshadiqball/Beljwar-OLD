@@ -68,7 +68,6 @@ if (!function_exists('get_userId')) {
                     <label>Booking Status</label>
                     <select name="booking_status" class="form-control form-control-sm">
                         <option value="">All</option>
-                        <option value="0" @if (request()->get('booking_status') == 0) selected @endif>Upcoming</option>
                         <option value="1" @if (request()->get('booking_status') == 1) selected @endif>Confirmed</option>
                         <option value="2" @if (request()->get('booking_status') == 2) selected @endif>Completed</option>
                         <option value="10" @if (request()->get('booking_status') == 10) selected @endif>Cancelled</option>
