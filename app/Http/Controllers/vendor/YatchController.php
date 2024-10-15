@@ -2192,7 +2192,132 @@ class YatchController extends Controller
         return response()->json(['status'=>(string)$status,'message'=>$message,'data'=>(object)$o_data,'errors'=>(object)$errors]);
     }
 
-    public function get_yatch_day_to_slots_for_package(REQUEST $request){
+    public function get_yatch_day_to_slots_for_package(Request $request)
+    {
+        $status = "0";
+        $message = "";
+        $o_data = [];
+        $errors = [];
+
+        $validator = Validator::make($request->all(), [
+            'yatch_id' => 'required',
+            'date' => 'required',
+            'fromSlot' => 'required', // Ensure fromSlot is provided
+            'packageHours' => 'nullable', // Package hours can be optional
+            'packageId' => 'nullable' // Package ID can also be optional
+        ]);
+
+        if ($validator->fails()) {
+            $status = "0";
+            $message = "Kindly fill all the required fields";
+            $errors = $validator->messages();
+        } else {
+            $yatch_id = $request->yatch_id;
+            $fromSlot = $request->fromSlot;
+            $packageHours = $request->packageHours;
+            $packageId = $request->packageId;
+            $date = $request->date;
+            $day = date('D', strtotime($date));
+
+            $yatch_data = Yatch::find($yatch_id);
+            $is_available = $this->check_day_exist($yatch_data, strtolower($day));
+            $o_data['is_available'] = (string)$is_available;
+
+            if ($is_available == 1) {
+                $bookings = Bookings::whereDate('booking_date', '=', date('Y-m-d', strtotime($date)))
+                    ->whereIn('booking_status', [config('global.order_status_accepted'), config('global.order_completed')])
+                    ->get();
+
+                $slots = YachTimeSchedules::where(['yatch_id' => $yatch_id, 'day' => strtolower($day)])->get();
+                $slot_list = $slots->pluck('slot')->toArray();
+
+                $allSlots = [];
+                $startLoad = false;
+
+                // Filter slots from the given fromSlot
+                foreach ($slot_list as $slot) {
+                    if ($startLoad) {
+                        $allSlots[] = $slot;
+                    } elseif ($slot === $fromSlot) {
+                        $startLoad = true;
+                        $allSlots[] = $slot;
+                    }
+                }
+
+                // If package hours are provided, apply the logic
+                if ($packageHours && intval($packageHours) > 0) {
+                    $minimumTimeDifference = intval($packageHours) * 2; // Required time difference
+                    $newAllSlots = [];
+
+                    for ($i = 0; $i < count($allSlots); $i++) {
+                        $slotFrom = $allSlots[$i];
+                        $slotTo = isset($allSlots[$i + 1]) ? $allSlots[$i + 1] : null;
+
+                        // Check if the slot is available and consecutive
+                        $isAvailable = $this->checkSlotAvailability($slotFrom, $slotTo, $bookings);
+                        if (!$isAvailable) break;
+
+                        // Calculate time difference
+                        $timeDifference = $this->calculateTimeDifference($fromSlot, $slotTo);
+                        if ($minimumTimeDifference <= $timeDifference) {
+                            $newAllSlots[] = ['slot_from' => $slotFrom, 'slot_to' => $slotTo, 'is_available' => $isAvailable];
+                        }
+                    }
+
+                    $o_data['list'] = convert_all_elements_to_string($newAllSlots);
+                } else {
+                    // No package, return consecutive available slots
+                    $newAllSlots = [];
+                    foreach ($allSlots as $slotFrom) {
+                        $slotTo = isset($allSlots[$i + 1]) ? $allSlots[$i + 1] : null;
+                        $isAvailable = $this->checkSlotAvailability($slotFrom, $slotTo, $bookings);
+
+                        $newAllSlots[] = [
+                            'slot_from' => $slotFrom,
+                            'slot_to' => $slotTo,
+                            'is_available' => $isAvailable
+                        ];
+                    }
+
+                    $o_data['list'] = convert_all_elements_to_string($newAllSlots);
+                }
+
+                $status = "1";
+                $message = "Slots fetched successfully";
+            } else {
+                $message = "Sorry, no slots available for this date";
+            }
+        }
+
+        return response()->json([
+            'status' => (string)$status,
+            'message' => $message,
+            'data' => (object)$o_data,
+            'errors' => (object)$errors
+        ]);
+    }
+
+    // Helper method to check slot availability
+    private function checkSlotAvailability($slotFrom, $slotTo, $bookings)
+    {
+        foreach ($bookings as $booking) {
+            if ($slotFrom >= $booking->slot_from && $slotFrom < $booking->slot_to) {
+                return false; // Slot is already booked
+            }
+        }
+        return true;
+    }
+
+    // Helper method to calculate time difference
+    private function calculateTimeDifference($fromSlot, $toSlot)
+    {
+        $start = strtotime($fromSlot);
+        $end = strtotime($toSlot);
+        return abs($end - $start) / 60; // Return time difference in minutes
+    }
+
+
+    public function get_yatch_day_to_slots_for_package2(REQUEST $request){
         $status = "0";
         $message = "";
         $o_data = [];
