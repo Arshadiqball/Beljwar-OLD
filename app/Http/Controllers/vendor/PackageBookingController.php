@@ -251,6 +251,10 @@ class PackageBookingController extends Controller
         // Get the package orders by the user id
         $query = PackageOrder::with("user")->with(["package.user", "products.product", "addons.addon"])->with("products")->with("addons.addon")->orderBy("date", "desc");
 
+        if ($export) {
+            return $this->excelReporting($query, $booking_list);
+        }
+
         $bookings = $query->paginate(10);
 
 
@@ -920,7 +924,7 @@ class PackageBookingController extends Controller
     }
 
 
-    private function excelReporting($users_db)
+    private function excelReporting($users_db, $booking_list)
     {
 
         $list = $users_db->get();

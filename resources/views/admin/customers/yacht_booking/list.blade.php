@@ -80,11 +80,11 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
 
                 <div class="col-md-3 form-group">
                     <label class="w-100">Booking Date From:</label>
-                    <input type="text" name="from_date" id="from_date" class="form-control form-control-sm flatpickr-input" placeholder="" aria-controls="column-filter" value="{{ request()->get('from_date') }}">
+                    <input type="text" name="from_date" id="from_date" class="form-control form-control-sm flatpickr-input" placeholder="" aria-controls="column-filter" >
                 </div>
                 <div class="col-md-3 form-group">
                     <label class="w-100">Booking Date To:</label>
-                    <input type="text" name="to_date" id="to_date" class="form-control form-control-sm flatpickr-input" placeholder="" aria-controls="column-filter" value="{{ request()->get('to_date') }}">
+                    <input type="text" name="to_date" id="to_date" class="form-control form-control-sm flatpickr-input" placeholder="" aria-controls="column-filter" >
 
                 </div>
 
@@ -298,14 +298,14 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
 
     // Initialize Flatpickr for the "from" date
     const fromDatePicker = flatpickr("#from_date", {
-        minDate: "today",
+        // minDate: "today",
         dateFormat: "d/m/Y",
         onChange: updateToDateMin // Call updateToDateMin on change
     });
 
     // Initialize Flatpickr for the "to" date
     const toDatePicker = flatpickr("#to_date", {
-        minDate: "today",
+        // minDate: "today",
         dateFormat: "d/m/Y",
         onChange: checkDates // Call checkDates on change
     });

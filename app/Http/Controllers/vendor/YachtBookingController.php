@@ -216,7 +216,6 @@ class YachtBookingController extends Controller
             $query->withTrashed();
         }, "yacht.user", "yacht.yatchType"])->with("user")->orderBy("date", "desc");
 
-
         if ($user_id !== "all") {
             $query->where('user_id', $user_id);
         }
@@ -263,7 +262,15 @@ class YachtBookingController extends Controller
 
         // if booking status then filter by status
         if ($booking_status) {
-            $query->where('status', $booking_status);
+            if($booking_status == 'completed'){
+                $booking_list->where('booking_status', 2);
+            } else if($booking_status == 'cancelled'){
+                $booking_list->where('booking_status', 10);
+            } else if($booking_status == 'accepted'){
+                $booking_list->where('booking_status', 1);
+            } else if($booking_status == 'pending'){
+                $booking_list->where('booking_status', 0);
+            }
         }
 
         // if order min amount then filter by total amount greater than or equal to the order min amount
@@ -297,10 +304,11 @@ class YachtBookingController extends Controller
 
 
         if ($export) {
-            return $this->excelReporting($query);
+            return $this->excelReporting($query, $booking_list);
         }
 
         $bookings = $query->paginate(10);
+        // dd($bookings);
         $booking_list=$booking_list->orderBy('id','desc')->paginate(10);
        // dd($booking_list);
         // Pass the yachts data to the view
@@ -1086,76 +1094,59 @@ class YachtBookingController extends Controller
     }
 
 
-
-    private function excelReporting($users_db)
+    private function excelReporting($users_db, $booking_list)
     {
-
-        $list = $users_db->get();
+        // Assuming $users_db contains the same data as $booking_list used in your Blade file
+        $list = $booking_list->get(); // Fetch the booking list
         $rows = array();
         $i = 1;
-        foreach ($list as $key => $val) {
-
-            $startTime = strtotime($val->start_time);
-            $endTime = strtotime($val->end_time);
-
-            // Round up the decimal to int
+    
+        foreach ($list as $key => $booking) {
+            $startTime = strtotime($booking->slot_from);
+            $endTime = strtotime($booking->slot_to);
+    
+            // Calculate total hours duration
             $hours = ceil(abs($endTime - $startTime) / 3600);
+    
+            // Customer information
+            $customer_name = $booking->first_name . ' ' . $booking->last_name;
+            $customer_email = $booking->email;
 
-
-            // Customer name
-            if ($val->booking_for == "myself") {
-                $customer_name = $val->user->name;
-            } else {
-                $customer_name = $val->cstmr_first_name . " " . $val->cstmr_last_name;
-            }
-
-            // customer email
-            if ($val->booking_for == "myself") {
-                $customer_email = $val->user->email;
-            } else {
-                $customer_email = $val->cstmr_email;
-            }
-
-
-            // customer phone
-            if ($val->booking_for == "myself") {
-                $customer_phone = '+' . ($val->user->dial_code != '') ? $val->user->dial_code . ' ' . $val->user->phone : '-';
-            } else {
-                $customer_phone = '+' . ($val->cstmr_dial_code != '') ? $val->cstmr_dial_code . ' ' . $val->cstmr_phone : '-';
-            }
-
-
+            $customer_phone = '+' . ($booking->customer->dial_code ?? '') . ' ' . ($booking->customer->phone ?? '');
+    
+            // Captain information
+            $captain_name = $booking->yatch->captain_name ?? '-';
+            $captain_phone = '+' . ($booking->yatch->captain_dial_code ?? '') . ' ' . ($booking->yatch->captain_phone ?? '-');
+    
             $rows[$key]['i'] = $i;
-            $rows[$key]['booking_id'] = $val->order_number;
-            $rows[$key]['1'] = $val->rates_type;
-            $rows[$key]['2a'] = $val->rate;
-            $rows[$key]['2'] = $val->total;
-            $rows[$key]['2b'] = $val->discount;
-            $rows[$key]['2c'] = $val->tax;
-            $rows[$key]['2d'] = YachtOrder::GrandTotalAmount($val);
-            $rows[$key]['3'] = web_date_in_timezone($val->created_at, 'd-M-Y h:i A');
-            $rows[$key]['3a'] = ucfirst($val->booking_for);
-            $rows[$key]['4'] = web_date_in_timezone($val->date, 'd-M-Y');
-            $rows[$key]['5'] = $val->status;
-            $rows[$key]['6'] = $val->start_time;
-            $rows[$key]['7'] = $val->end_time;
-            $rows[$key]['8'] = $hours;
-            $rows[$key]['9'] = $val->guests_adults . " Adults & " .  $val->guests_children . " Childern";
-            $rows[$key]['10'] = $customer_name;
-            $rows[$key]['11'] = $customer_email;
-            $rows[$key]['12'] = $customer_phone;
-            $rows[$key]['13'] = $val->yacht->captain_name;
-            $rows[$key]['14'] = '+' . ($val->yacht->captain_dial_code != '') ? $val->yacht->captain_dial_code . ' ' . $val->yacht->captain_phone : '-';
-
-            $rows[$key]['15'] = $val->yacht->name;
-            $rows[$key]['16'] = $val->yacht->size;
-            $rows[$key]['17'] = $val->yacht->capacity;
-            $rows[$key]['18'] = $val->yacht->yatchType->name;
-
-
+            $rows[$key]['booking_id'] = $booking->booking_id;
+            $rows[$key]['yacht_rate_type'] = $booking->rates_type ?? '-';
+            $rows[$key]['yacht_hourly_rate'] = $booking->rate ?? '-';
+            $rows[$key]['order_total'] = $booking->total ?? '-';
+            $rows[$key]['order_discount'] = $booking->discount ?? '-';
+            $rows[$key]['order_tax'] = $booking->tax ?? '-';
+            $rows[$key]['grand_total'] = YachtOrder::GrandTotalAmount($booking);
+            $rows[$key]['order_date'] = web_date_in_timezone($booking->created_at, 'd-M-Y h:i A');
+            $rows[$key]['booking_for'] = ucfirst($booking->booking_for);
+            $rows[$key]['booking_date'] = web_date_in_timezone($booking->booking_date, 'd-M-Y');
+            $rows[$key]['booking_status'] = ucfirst(get_booking_status_text($booking->booking_status));
+            $rows[$key]['check_in'] = date("h:i A", strtotime($booking->slot_from));
+            $rows[$key]['check_out'] = date("h:i A", strtotime($booking->slot_to));
+            $rows[$key]['total_hours'] = $hours;
+            $rows[$key]['guests'] = $booking->guests_adults . " Adults & " . $booking->guests_children . " Children";
+            $rows[$key]['customer_name'] = $customer_name;
+            $rows[$key]['customer_email'] = $customer_email;
+            $rows[$key]['customer_phone'] = $customer_phone;
+            $rows[$key]['captain_name'] = $captain_name;
+            $rows[$key]['captain_phone'] = $captain_phone;
+            $rows[$key]['yacht_name'] = $booking->yatch->name ?? '-';
+            $rows[$key]['yacht_size'] = $booking->yatch->size ?? '-';
+            $rows[$key]['yacht_capacity'] = $booking->yatch->capacity ?? '-';
+            $rows[$key]['yacht_type'] = $booking->yatch->yatchType->name ?? '-';
+    
             $i++;
         }
-
+    
         $headings = [
             "#",
             "Booking id",
@@ -1183,12 +1174,12 @@ class YachtBookingController extends Controller
             "Yacht Capacity",
             "Yacht Type",
         ];
-
-
+    
         // Generate filename
         $file_name = 'yacht_bookings_' . date('d_m_Y_h_i_s') . '.xlsx';
-
-
+    
         return ExcelExporter::exportToExcel($headings, $rows, $file_name);
     }
+    
+
 }

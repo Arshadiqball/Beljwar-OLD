@@ -195,7 +195,7 @@
 
     // Initialize Flatpickr for the "from" date
     const fromDatePicker = flatpickr("#from_date", {
-        minDate: "today",
+        // minDate: "today",
         dateFormat: "d/m/Y",
         onChange: updateToDateMin // Call updateToDateMin on change
     });

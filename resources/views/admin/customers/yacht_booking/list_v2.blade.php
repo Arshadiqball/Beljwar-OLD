@@ -190,20 +190,23 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
 
 
                         <td class="text-center">
-
+                            @if(request()->get('reporting') == "true")
+                                
+                                <a href="{{ route('admin.yacht_booking.view_v2', [ 'id' => $booking->id]) }}" class="btn btn-icon btn-primary"><i class="fa-regular fa-eye"></i></a>
+                        
+                            @else
                             <div class="dropdown">
-                                <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    ....
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                    <a class="dropdown-item" href="{{ route('admin.yacht_booking.view_v2', [ 'id' => $booking->id]) }}">View</a>
-                                    <a class="dropdown-item" id="rescheduleBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Reshedule</a>
-                                    <a class="dropdown-item" id="cancelBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Cancel</a>
+                                    <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        ....
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                        <a class="dropdown-item" href="{{ route('admin.yacht_booking.view_v2', [ 'id' => $booking->id]) }}">View</a>
+                                        <a class="dropdown-item" id="rescheduleBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Reshedule</a>
+                                        <a class="dropdown-item" id="cancelBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Cancel</a>
+                                    </div>
                                 </div>
-                            </div>
+                            @endif
 
-
-{{--                            <a href="{{ route('admin.yacht_booking.view_v2', [ 'id' => $booking->id]) }}" class="btn btn-icon btn-primary"><i class="fa-regular fa-eye"></i></a>--}}
                         </td>
 
                     </tr>
@@ -364,7 +367,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
 
     // Initialize Flatpickr for the "from" date
     const fromDatePicker = flatpickr("#from_date", {
-        minDate: "today",
+        // minDate: "today",
         dateFormat: "d/m/Y",
         onChange: updateToDateMin // Call updateToDateMin on change
     });

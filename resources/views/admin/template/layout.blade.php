@@ -173,14 +173,14 @@
             </li>
             @endif
             @if(get_user_permission('customers_booking_order','r'))
-            <!-- <li>
-                <a href="{{ route('admin.yacht_booking.index', ['type' => 'Admin', 'user_id' => 'all', 'editstatus' => 'true', 'reporting' => 'true']) }}">Yatch Booking </a>
-            </li> -->
+            <li>
+                <a href="{{ route('admin.yacht_booking.index_v2', ['type' => 'Admin', 'user_id' => 'all', 'editstatus' => 'true', 'reporting' => 'true']) }}">Yatch Booking </a>
+            </li>
             @endif
             @if(get_user_permission('reporting_vendors_booking','r'))
-            <!-- <li>
-                <a href="{{ route('admin.package_booking.index', ['type' => 'Admin', 'user_id' => 'all', 'editstatus' => 'true', 'reporting' => 'true']) }}">Package Booking </a>
-            </li> -->
+            <li>
+                <a href="{{ route('admin.package_booking.index_v2', ['type' => 'Admin', 'user_id' => 'all', 'editstatus' => 'true', 'reporting' => 'true']) }}">Package Booking </a>
+            </li>
             @endif
 
 
