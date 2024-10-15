@@ -144,8 +144,8 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
                         <td>
                             <div class="d-flex align-items-center">
                                 <span class="ml-3">
-                                    <a href="#" class="yellow-color">{{$booking->provider->name}}</a>
-                                    <div>{{$booking->provider->email}}</div>
+                                    <a href="#" class="yellow-color">{{$booking->provider->name ?? ""}}</a>
+                                    <div>{{$booking->provider->email ?? ""}}</div>
                                 </span>
 
                             </div>
