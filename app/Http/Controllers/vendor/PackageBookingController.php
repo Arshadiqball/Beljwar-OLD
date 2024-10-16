@@ -1111,8 +1111,8 @@ class PackageBookingController extends Controller
         // Format the slots for JavaScript
         $formattedSlots = array_map(function ($slot) {
             return [
-                'id' => $slot['slot_from'],
-                'time' => date('h:i A', strtotime($slot['slot_from'])),
+                'slot_from' => date('h:i A', strtotime($slot['slot_from'])),
+                'slot_to' => date('h:i A', strtotime($slot['slot_to'])),
                 'is_available' => $slot['is_available'],
             ];
         }, $slot_list);
