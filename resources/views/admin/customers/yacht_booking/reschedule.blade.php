@@ -111,56 +111,64 @@
         document.getElementById('rescheduleDate').click();
     });
 
+    // Disable slot_to until slot_from is selected
+    $('select[name="slot_to"]').prop('disabled', true);
+    
+    // When a slot_from is selected, populate slot_to with valid options
+    $('select[name="slot_from"]').on('change', function () {
+        $('select[name="slot_to"]').prop('disabled', false);
+    });
 
     $('#rescheduleDate').on('change', function () {
-    var selectedDate = $(this).val();
-    var yachtId = '{{ $booking['yatch_id'] }}';
+        var selectedDate = $(this).val();
+        var yachtId = '{{ $booking['yatch_id'] }}';
 
-    // Make an AJAX request to fetch slots for the selected date
-    $.ajax({
-        url: '{{ config("app.url") }}/admin/customers/package_booking/get-available-slots',
-        method: 'POST',
-        data: {
-            yatch_id: yachtId,
-            date: selectedDate,
-            _token: $('input[name="_token"]').val()
-        },
-        success: function (response) {
-            // Clear the previous slot buttons and dropdown options
-            $('#slotButtons').empty();
-            $('select[name="slot_from"]').empty().append('<option value="">All</option>');
-            $('select[name="slot_to"]').empty().append('<option value="">All</option>');
+        // Make an AJAX request to fetch slots for the selected date
+        $.ajax({
+            url: '{{ config("app.url") }}/admin/customers/package_booking/get-available-slots',
+            method: 'POST',
+            data: {
+                yatch_id: yachtId,
+                date: selectedDate,
+                _token: $('input[name="_token"]').val()
+            },
+            success: function (response) {
+                // Clear the previous slot buttons and dropdown options
+                $('#slotButtons').empty();
+                $('select[name="slot_from"]').empty().append('<option value="">All</option>');
+                $('select[name="slot_to"]').empty().append('<option value="">All</option>');
 
-            // Populate both slot_from and slot_to options and buttons
-            $.each(response.slots, function (index, slot) {
-                var slotFromTime = slot.slot_from;
-                var slotToTime = slot.slot_to;
+                // Populate both slot_from and slot_to options and buttons
+                $.each(response.slots, function (index, slot) {
+                    var slotFromTime = slot.slot_from;
+                    var slotToTime = slot.slot_to;
 
-                var button = `<button type="button" class="btn btn-outline-primary slot-button" data-slot-id="${slotFromTime}">${slotFromTime}</button>`;
-                var fromOption = `<option value="${slotFromTime}">${slotFromTime}</option>`;
-                var toOption = `<option value="${slotToTime}">${slotToTime}</option>`;
+                    var button = `<button type="button" class="btn btn-outline-primary slot-button" data-slot-id="${slotFromTime}">${slotFromTime}</button>`;
+                    var fromOption = `<option value="${slotFromTime}">${slotFromTime}</option>`;
+                    var toOption = `<option value="${slotToTime}">${slotToTime}</option>`;
 
-                // Add buttons and dropdown options
-                $('#slotButtons').append(button);
-                $('select[name="slot_from"]').append(fromOption);
-                $('select[name="slot_to"]').append(toOption);
-            });
+                    // Add buttons and dropdown options
+                    $('#slotButtons').append(button);
+                    $('select[name="slot_from"]').append(fromOption);
+                    $('select[name="slot_to"]').append(toOption);
+                });
+                // Disable slot_to until slot_from is selected
+                $('select[name="slot_to"]').prop('disabled', true);
 
-            // Re-attach the click event for slot buttons
-            $('.slot-button').on('click', function () {
-                $('.slot-button').removeClass('btn-primary').addClass('btn-outline-primary');
-                $(this).removeClass('btn-outline-primary').addClass('btn-primary');
+                // Re-attach the click event for slot buttons
+                $('.slot-button').on('click', function () {
+                    $('.slot-button').removeClass('btn-primary').addClass('btn-outline-primary');
+                    $(this).removeClass('btn-outline-primary').addClass('btn-primary');
 
-                var selectedSlot = $(this).text();
-                $('#selectedSlot').val(selectedSlot);
-            });
-        },
-        error: function (xhr, status, error) {
-            console.error('Error fetching slots:', error);
-        }
+                    var selectedSlot = $(this).text();
+                    $('#selectedSlot').val(selectedSlot);
+                });
+            },
+            error: function (xhr, status, error) {
+                console.error('Error fetching slots:', error);
+            }
+        });
     });
-});
-
 
     function calculateOneHourLater(time) {
         const [hour, minute, period] = time.match(/(\d+):(\d+) (\w+)/).slice(1);
