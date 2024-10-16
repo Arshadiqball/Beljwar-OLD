@@ -1023,30 +1023,31 @@ class PackageBookingController extends Controller
         return ExcelExporter::exportToExcel($headings, $rows, $file_name);
     }
     
-
     public function getRescheduleDetails($id)
     {
-
-        $booking = Bookings::where(['id'=>$id])->first();
+        $booking = Bookings::where(['id' => $id])->first();
 
         if (!$booking) {
             return response()->json(['error' => 'Booking not found'], 404);
         }
 
+        // Prepare the request data
         $request = new Request([
-            'yatch_id'  => $booking['yatch_id'],
-            'date'      => $booking['booking_date'],
-            'package_id'=> $booking['package_id'],
-            'slot_from' => $booking['slot_from']
+            'yatch_id'  => $booking->yatch_id,
+            'date'      => $booking->booking_date,
+            'package_id'=> $booking->package_id,
+            'slot_from' => $booking->slot_from
         ]);
 
-        $slot_list = $this->getAvailableSlots($request);
+        // Fetch available slots
+        $slot_list = $this->getAvailableSlots($request); // Only pass the slot list
+        $slot_list = $slot_list->getData(true);
 
-        // Return the HTML view with the data
+        // Pass the slot list directly to the view
         return response()->json([
             'html' => view('admin.customers.yacht_booking.reschedule', [
-                'booking'   => $booking,
-                'slots'     => $slot_list,
+                'booking' => $booking,
+                'slots'   => $slot_list['slots'], // Ensure you are passing only the slot list array
             ])->render()
         ]);
     }
@@ -1090,37 +1091,42 @@ class PackageBookingController extends Controller
     {
         $slot_list = [];
         $whatsAppService = app(WhatsAppService::class);
-    
+
         // Call the method to get the slots
         $response = (new YatchController($whatsAppService))->get_yatch_day_to_slots_for_package($request);
-    
-        // Ensure the response is valid and can be decoded
-        if ($response instanceof \Illuminate\Http\JsonResponse) {
-            // Decode the JSON response as an associative array
-            $slots = json_decode($response->getContent(), true);
-    
-            if (isset($slots['status']) && $slots['status'] == "1") {
-                $slot_list = $slots['data']['list'] ?? []; 
-            }
+
+        // Debugging: Ensure the response is valid
+        if (!$response instanceof \Illuminate\Http\JsonResponse) {
+            return response()->json([
+                'status' => '0',
+                'slots' => [],
+                'message' => 'Invalid response from slot service'
+            ]);
         }
-    
-        // Format the response for JavaScript
-        $formattedSlots = [];
-        foreach ($slot_list as $slot) {
-            $formattedSlots[] = [
-                'id' => $slot['slot_from'], // Assuming slot_from as the unique ID
+
+        // Decode the JSON response
+        $slots = json_decode($response->getContent(), true);
+
+        if (isset($slots['status']) && $slots['status'] === "1") {
+            $slot_list = $slots['data']['list'] ?? [];
+        }
+
+        // Format the slots for JavaScript
+        $formattedSlots = array_map(function ($slot) {
+            return [
+                'id' => $slot['slot_from'],
                 'time' => date('h:i A', strtotime($slot['slot_from'])),
                 'is_available' => $slot['is_available'],
             ];
-        }
-    
+        }, $slot_list);
+
         return response()->json([
             'status' => '1',
             'slots' => $formattedSlots,
             'message' => 'Slots fetched successfully',
         ]);
     }
-        
+
     // Save the rescheduled appointment
     public function saveReschedule(Request $request)
     {

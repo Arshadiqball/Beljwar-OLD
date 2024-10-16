@@ -158,12 +158,13 @@
             },
             success: function(response) {
                 // Clear the previous slot buttons
-                $('#slotButtonsContainer').empty();
+                $('#slotButtons').empty();
 
                 // Iterate over the response slots and create buttons
                 $.each(response.slots, function(index, slot) {
                     var button = '<button type="button" class="btn btn-outline-primary slot-button" data-slot-id="' + slot.id + '">' + slot.time + '</button>';
-                    $('#slotButtonsContainer').append(button); // Append each button to the container
+
+                    $('#slotButtons').append(button); // Append each button to the container
                 });
 
                 // Re-attach the click event for slot buttons
