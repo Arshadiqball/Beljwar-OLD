@@ -85,7 +85,7 @@
                                         </button>
                                     @endforeach
                                 </div>
-{{--                                <input type="hidden" name="slot" id="selectedSlot">--}}
+                    <input type="hidden" name="slot" id="selectedSlot">
                             </div>
                         </div>
                     </div>
@@ -186,9 +186,37 @@
         });
     });
 
+    function calculateOneHourLater(time) {
+        const [hour, minute, period] = time.match(/(\d+):(\d+) (\w+)/).slice(1);
+        let date = new Date();
+        date.setHours(period === 'PM' ? parseInt(hour) + 12 : hour);
+        date.setMinutes(minute);
+        date.setMinutes(date.getMinutes() + 60); // Add one hour
+
+        const newHour = date.getHours() % 12 || 12; // Convert to 12-hour format
+        const newMinute = String(date.getMinutes()).padStart(2, '0');
+        const newPeriod = date.getHours() >= 12 ? 'PM' : 'AM';
+
+        return `${newHour}:${newMinute} ${newPeriod}`;
+    }
+
     // Handle save changes button
     $('#saveChangesBtn').on('click', function() {
         var formData = $('#rescheduleForm').serialize(); // Serialize form data
+        var selectedSlot = $('#selectedSlot').val(); 
+        if (!selectedSlot) {
+            alert('No slot selected!');
+            return;
+        }
+
+        formData = formData.map(function(item) {
+            if (item.name === 'slot_from') { 
+                item.value = selectedSlot; 
+            } else if(item.name === 'slot_to') {
+                item.value = calculateOneHourLater(selectedSlot);
+            }
+            return item;
+        });
 
         // Perform AJAX call to submit form
         $.ajax({
