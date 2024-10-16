@@ -176,7 +176,6 @@
         const selectedFromTime = $(this).val();
         const slotToSelect = $('select[name="slot_to"]');
         
-    console.log(availableSlots);
         // Clear previous options and disable initially
         slotToSelect.empty().append('<option value="">Select End Time</option>').prop('disabled', true);
 
@@ -193,10 +192,10 @@
                     const nextSlot = availableSlots[index + 1];
 
                     // Add the slot_to value to the dropdown
-                    slotToSelect.append(`<option value="${slot.slot_to}">${slot.slot_to}</option>`);
+                    slotToSelect.append(`<option value="${slot.slot_from}">${slot.slot_from}</option>`);
 
                     // Stop adding if the next slot is not consecutive
-                    if (!nextSlot || nextSlot.slot_from !== slot.slot_to) {
+                    if (!nextSlot || nextSlot.slot_from !== slot.slot_from) {
                         return false; // Break the loop if not consecutive
                     }
                 }
