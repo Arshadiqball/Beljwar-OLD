@@ -202,7 +202,7 @@
 
     // Handle save changes button
     $('#saveChangesBtn').on('click', function() {
-        var formData = $('#rescheduleForm').serialize(); // Serialize form data
+        var formData = $('#rescheduleForm').serializeArray(); 
         var selectedSlot = $('#selectedSlot').val(); 
         if (!selectedSlot) {
             alert('No slot selected!');
