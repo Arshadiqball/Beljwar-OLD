@@ -1025,13 +1025,12 @@ class PackageBookingController extends Controller
     
     public function getRescheduleDetails($id)
     {
-        $booking = Bookings::where(['id' => $id])->first();
+        $booking = Bookings::find($id);
 
         if (!$booking) {
             return response()->json(['error' => 'Booking not found'], 404);
         }
 
-        // Prepare the request data
         $request = new Request([
             'yatch_id'  => $booking->yatch_id,
             'date'      => $booking->booking_date,
@@ -1039,15 +1038,13 @@ class PackageBookingController extends Controller
             'slot_from' => $booking->slot_from
         ]);
 
-        // Fetch available slots
-        $slot_list = $this->getAvailableSlots($request); // Only pass the slot list
-        $slot_list = $slot_list->getData(true);
+        $response = $this->getAvailableSlots($request);
+        $slot_list = $response->getData(true); // Ensure data is an associative array
 
-        // Pass the slot list directly to the view
         return response()->json([
             'html' => view('admin.customers.yacht_booking.reschedule', [
                 'booking' => $booking,
-                'slots'   => $slot_list['slots'], // Ensure you are passing only the slot list array
+                'slots'   => $slot_list['slots'], // Make sure this is an array with correct keys
             ])->render()
         ]);
     }
