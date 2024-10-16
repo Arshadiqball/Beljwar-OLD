@@ -1085,12 +1085,12 @@ class PackageBookingController extends Controller
             'message' => 'Booking deleted successfully.'
         ]);
     }
-
     public function getAvailableSlots(Request $request)
     {
         $slot_list = [];
-        // Call the method to get the slots
         $whatsAppService = app(WhatsAppService::class);
+    
+        // Call the method to get the slots
         $response = (new YatchController($whatsAppService))->get_yatch_day_to_slots_for_package($request);
     
         // Ensure the response is valid and can be decoded
@@ -1103,9 +1103,23 @@ class PackageBookingController extends Controller
             }
         }
     
-        return $slot_list; // Return the available slots
-    }    
-
+        // Format the response for JavaScript
+        $formattedSlots = [];
+        foreach ($slot_list as $slot) {
+            $formattedSlots[] = [
+                'id' => $slot['slot_from'], // Assuming slot_from as the unique ID
+                'time' => date('h:i A', strtotime($slot['slot_from'])),
+                'is_available' => $slot['is_available'],
+            ];
+        }
+    
+        return response()->json([
+            'status' => '1',
+            'slots' => $formattedSlots,
+            'message' => 'Slots fetched successfully',
+        ]);
+    }
+    
     // Save the rescheduled appointment
     public function saveReschedule(Request $request)
     {
