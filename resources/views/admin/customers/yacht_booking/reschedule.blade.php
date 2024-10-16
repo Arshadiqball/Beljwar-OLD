@@ -51,7 +51,7 @@
                         <div class="col-md-6 mb-2">
                             <label for="slotFrom">Select From:</label>
                             <select class="form-control" name="slot_from" >
-                                <option value="">All</option>
+                                <option value="">Select Start Time</option>
                                 @foreach($slots as $slot)
                                     @if($slot['is_available'])
                                         <option value="{{ date('h:i A', strtotime($slot['slot_from'])) }}">{{ date('h:i A', strtotime($slot['slot_from'])) }}</option>
@@ -63,7 +63,7 @@
                         <div class="col-md-6 mb-2">
                             <label for="slotTo">Select To:</label>
                             <select class="form-control" name="slot_to" >
-                                <option value="">All</option>
+                                <option value="">Select End Time</option>
                                 @foreach($slots as $slot)
                                     @if($slot['is_available'])
                                         <option value="{{ date('h:i A', strtotime($slot['slot_to'])) }}">{{ date('h:i A', strtotime($slot['slot_to'])) }}</option>
