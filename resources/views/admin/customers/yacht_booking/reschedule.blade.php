@@ -162,7 +162,7 @@
 
                 // Iterate over the response slots and create buttons
                 $.each(response.slots, function(index, slot) {
-                    var button = '<button type="button" class="btn btn-outline-primary slot-button" data-slot-id="' + slot.id + '">' + slot.time + '</button>';
+                    var button = '<button type="button" class="btn btn-outline-primary slot-button" data-slot-id="' + slot.slot_from + '">' + slot.slot_from + '</button>';
 
                     $('#slotButtons').append(button); // Append each button to the container
                 });
