@@ -102,33 +102,6 @@
 
 
 <script>
-   /* $(document).ready(function() {
-        // When a slot button is clicked
-        $(document).on('click', '.slot-button', function() {
-            // Remove 'active' class from all slot buttons
-            $('.slot-button').removeClass('btn-primary').addClass('btn-outline-primary');
-
-            // Add 'active' class to the clicked button to highlight it
-            $(this).removeClass('btn-outline-primary').addClass('btn-primary');
-
-            // Get the text of the clicked button (slot time) and set it in the hidden input
-            var selectedSlotTime = $(this).text().trim();
-            $('#selectedSlot').val(selectedSlotTime);
-
-            const [from, to] = selectedSlotTime.split('-'); // Split the time range
-            document.getElementById('slotFrom').value = convertTo12HourFormat(from); // Set "from" time
-            document.getElementById('slotTo').value = convertTo12HourFormat(to);
-        });
-
-        // Function to convert 24-hour time format to 12-hour format with AM/PM
-        function convertTo12HourFormat(time) {
-            const [hour, minute] = time.split(':');
-            const hour12 = hour % 12 || 12; // Convert to 12-hour format
-            const period = hour < 12 ? 'AM' : 'PM'; // Determine AM/PM
-            return `${hour12}:${minute} ${period}`;
-        }
-    });*/
-
     flatpickr("#rescheduleDate", {
         dateFormat: "Y-m-d",
         minDate: "{{ date('Y-m-d') }}",
@@ -139,52 +112,55 @@
     });
 
 
-    $('#rescheduleDate').on('change', function() {
-        var selectedDate    = $(this).val();
-        var yachtId         = '{{ $booking['yatch_id'] }}';
-        var packageId       = '{{ $booking['package_id'] }}';
-        var slot_from       = '{{ $booking['slot_from'] }}';
+    $('#rescheduleDate').on('change', function () {
+    var selectedDate = $(this).val();
+    var yachtId = '{{ $booking['yatch_id'] }}';
 
-        // Make an AJAX request to fetch slots for the selected date
-        $.ajax({
-            url: '{{ config("app.url") }}/admin/customers/package_booking/get-available-slots',
-            method: 'POST',
-            data: {
-                yatch_id: yachtId,
-                date: selectedDate,
-                // package_id: packageId,
-                // slot_from:slot_from,
-                _token: $('input[name="_token"]').val()
-            },
-            success: function(response) {
-                // Clear the previous slot buttons
-                $('#slotButtons').empty();
+    // Make an AJAX request to fetch slots for the selected date
+    $.ajax({
+        url: '{{ config("app.url") }}/admin/customers/package_booking/get-available-slots',
+        method: 'POST',
+        data: {
+            yatch_id: yachtId,
+            date: selectedDate,
+            _token: $('input[name="_token"]').val()
+        },
+        success: function (response) {
+            // Clear the previous slot buttons and dropdown options
+            $('#slotButtons').empty();
+            $('select[name="slot_from"]').empty().append('<option value="">All</option>');
+            $('select[name="slot_to"]').empty().append('<option value="">All</option>');
 
-                // Iterate over the response slots and create buttons
-                $.each(response.slots, function(index, slot) {
-                    var button = '<button type="button" class="btn btn-outline-primary slot-button" data-slot-id="' + slot.slot_from + '">' + slot.slot_from + '</button>';
+            // Populate both slot_from and slot_to options and buttons
+            $.each(response.slots, function (index, slot) {
+                var slotFromTime = slot.slot_from;
+                var slotToTime = slot.slot_to;
 
-                    $('#slotButtons').append(button); // Append each button to the container
-                });
+                var button = `<button type="button" class="btn btn-outline-primary slot-button" data-slot-id="${slotFromTime}">${slotFromTime}</button>`;
+                var fromOption = `<option value="${slotFromTime}">${slotFromTime}</option>`;
+                var toOption = `<option value="${slotToTime}">${slotToTime}</option>`;
 
-                // Re-attach the click event for slot buttons
-                $('.slot-button').on('click', function() {
-                    // Remove active class from all buttons
-                    $('.slot-button').removeClass('btn-primary').addClass('btn-outline-primary');
+                // Add buttons and dropdown options
+                $('#slotButtons').append(button);
+                $('select[name="slot_from"]').append(fromOption);
+                $('select[name="slot_to"]').append(toOption);
+            });
 
-                    // Highlight the clicked button
-                    $(this).removeClass('btn-outline-primary').addClass('btn-primary');
+            // Re-attach the click event for slot buttons
+            $('.slot-button').on('click', function () {
+                $('.slot-button').removeClass('btn-primary').addClass('btn-outline-primary');
+                $(this).removeClass('btn-outline-primary').addClass('btn-primary');
 
-                    // Store the selected slot
-                    var selectedSlot = $(this).text();
-                    $('#selectedSlot').val(selectedSlot);
-                });
-            },
-            error: function(xhr, status, error) {
-                console.error('Error fetching slots:', error);
-            }
-        });
+                var selectedSlot = $(this).text();
+                $('#selectedSlot').val(selectedSlot);
+            });
+        },
+        error: function (xhr, status, error) {
+            console.error('Error fetching slots:', error);
+        }
     });
+});
+
 
     function calculateOneHourLater(time) {
         const [hour, minute, period] = time.match(/(\d+):(\d+) (\w+)/).slice(1);
