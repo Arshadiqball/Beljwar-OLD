@@ -1086,22 +1086,25 @@ class PackageBookingController extends Controller
         ]);
     }
 
-    public function getAvailableSlots(Request $request) {
+    public function getAvailableSlots(Request $request)
+    {
         $slot_list = [];
-
+        // Call the method to get the slots
         $whatsAppService = app(WhatsAppService::class);
-       
         $response = (new YatchController($whatsAppService))->get_yatch_day_to_slots_for_package($request);
-        
-        // Decode the JSON response
-        $slots = json_decode($response->getContent(), true); // Decode as an associative array
-
-        if($slots['status']){
-            $slot_list = $slots['data']['list'];
+    
+        // Ensure the response is valid and can be decoded
+        if ($response instanceof \Illuminate\Http\JsonResponse) {
+            // Decode the JSON response as an associative array
+            $slots = json_decode($response->getContent(), true);
+    
+            if (isset($slots['status']) && $slots['status'] == "1") {
+                $slot_list = $slots['data']['list'] ?? []; // Fetch the slot list
+            }
         }
-
-        return $response;
-    }
+    
+        return $slot_list; // Return the available slots
+    }    
 
     // Save the rescheduled appointment
     public function saveReschedule(Request $request)

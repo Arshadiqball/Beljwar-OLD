@@ -51,6 +51,7 @@
                         <div class="col-md-6 mb-2">
                             <label for="slotFrom">Select From:</label>
                             <select class="form-control" name="slot_from" >
+                                <option value="">All</option>
                                 @foreach($slots as $slot)
                                     @if($slot['is_available'])
                                         <option value="{{ date('h:i A', strtotime($slot['slot_from'])) }}">{{ date('h:i A', strtotime($slot['slot_from'])) }}</option>
@@ -62,6 +63,7 @@
                         <div class="col-md-6 mb-2">
                             <label for="slotTo">Select To:</label>
                             <select class="form-control" name="slot_to" >
+                                <option value="">All</option>
                                 @foreach($slots as $slot)
                                     @if($slot['is_available'])
                                         <option value="{{ date('h:i A', strtotime($slot['slot_to'])) }}">{{ date('h:i A', strtotime($slot['slot_to'])) }}</option>
@@ -148,10 +150,10 @@
             url: '{{ config("app.url") }}/admin/customers/package_booking/get-available-slots',
             method: 'POST',
             data: {
-                yacht_id: yachtId,
+                yatch_id: yachtId,
                 date: selectedDate,
-                package_id: packageId,
-                slot_from:slot_from,
+                // package_id: packageId,
+                // slot_from:slot_from,
                 _token: $('input[name="_token"]').val()
             },
             success: function(response) {

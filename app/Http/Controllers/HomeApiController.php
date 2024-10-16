@@ -1662,21 +1662,21 @@ class HomeApiController extends Controller
                 }
                 $day_result=[];
                 for($i=0;$i<=23;$i++){
-                    $is_available=0;
+                    $is_available="0";
                     date_default_timezone_set('Asia/Dubai');
                     $selected_slot = date('H:i',strtotime($i.":00"));
                     if($selected_slot > $slot_to){
                         $selected_slot_to = date('H:i',strtotime(($i + 1).":00"));
                         if( in_array($selected_slot.":00",$slot_list) ){
-                            $is_available=1;
+                            $is_available="1";
                             if(date('Y-m-d',strtotime($date)) == date('Y-m-d')){
                                 if(date('H:i',strtotime(($selected_slot))) < date('H:i')){
-                                    $is_available=0;
+                                    $is_available="0";
                                 }
                             }
                             foreach($bookings as $b){
                                 if( date('H:i:s',strtotime($selected_slot)) >= $b->slot_from  && date('H:i:s',strtotime($selected_slot)) < $b->slot_to){
-                                    $is_available=0;
+                                    $is_available="0";
                                     continue;
                                 }
                             }
