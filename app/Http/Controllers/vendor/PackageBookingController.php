@@ -954,7 +954,7 @@ class PackageBookingController extends Controller
             // Products
             $products = "";
             foreach ($booking->booking_products as $product) {
-                $products .= $product->product->name . " x " . $product->qty . "\n";
+                $products .= $product->name ?? "" . " x " . $product->qty ?? "" . "\n";
             }
     
             // Addons
