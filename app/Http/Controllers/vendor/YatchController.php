@@ -2233,9 +2233,13 @@ class YatchController extends Controller
 
                 $newAllSlots = $this->prepareNewAllSlots($allSlots, $packageHours, $bookings);
 
-                // Sort the slots by 'slot_from' time
                 usort($newAllSlots, function ($a, $b) {
-                    return strtotime($a['slot_from']) - strtotime($b['slot_from']);
+                    $fromTimeComparison = strtotime($a['slot_from']) - strtotime($b['slot_from']);
+                    if ($fromTimeComparison === 0) {
+                        // If 'slot_from' times are the same, sort by 'slot_to'
+                        return strtotime($a['slot_to']) - strtotime($b['slot_to']);
+                    }
+                    return $fromTimeComparison;
                 });
 
                 $o_data['list'] = convert_all_elements_to_string($newAllSlots);

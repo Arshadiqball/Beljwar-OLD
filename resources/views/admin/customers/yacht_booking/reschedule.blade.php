@@ -171,36 +171,41 @@
         });
     });
 
+
     $('select[name="slot_from"]').on('change', function () {
-    var selectedFromTime = $(this).val();
-    $('select[name="slot_to"]').empty().append('<option value="">Select End Time</option>');
+        const selectedFromTime = $(this).val();
+        const slotToSelect = $('select[name="slot_to"]');
+        
+    console.log(availableSlots);
+        // Clear previous options and disable initially
+        slotToSelect.empty().append('<option value="">Select End Time</option>').prop('disabled', true);
 
-    if (selectedFromTime) {
-        let addOptions = false;
+        if (selectedFromTime) {
+            let foundStart = false;
 
-        // Filter and add valid slot_to options
-        availableSlots.forEach((slot, index) => {
-            if (slot.slot_from === selectedFromTime) {
-                addOptions = true; // Start adding options after selected slot_from
-            }
-
-            if (addOptions && slot.slot_to) {
-                var toOption = `<option value="${slot.slot_to}">${slot.slot_to}</option>`;
-                $('select[name="slot_to"]').append(toOption);
-
-                // Stop if the next slot is not consecutive
-                if (
-                    index + 1 < availableSlots.length &&
-                    availableSlots[index + 1].slot_from !== slot.slot_to
-                ) {
-                    return false; // Break loop
+            // Loop through available slots to find matching consecutive times
+            availableSlots.forEach((slot, index) => {
+                if (slot.slot_from === selectedFromTime) {
+                    foundStart = true; // Start adding options from selected slot_from
                 }
-            }
-        });
 
-        $('select[name="slot_to"]').prop('disabled', false); // Enable slot_to
-    }
-});
+                if (foundStart) {
+                    const nextSlot = availableSlots[index + 1];
+
+                    // Add the slot_to value to the dropdown
+                    slotToSelect.append(`<option value="${slot.slot_to}">${slot.slot_to}</option>`);
+
+                    // Stop adding if the next slot is not consecutive
+                    if (!nextSlot || nextSlot.slot_from !== slot.slot_to) {
+                        return false; // Break the loop if not consecutive
+                    }
+                }
+            });
+
+            // Enable the slot_to dropdown
+            slotToSelect.prop('disabled', false);
+        }
+    });
 
 
     function calculateOneHourLater(time) {
