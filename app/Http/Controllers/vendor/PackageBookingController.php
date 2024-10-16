@@ -1091,7 +1091,7 @@ class PackageBookingController extends Controller
 
         $whatsAppService = app(WhatsAppService::class);
        
-        $response = (new YatchController($whatsAppService))->get_yatch_day_slots($request);
+        $response = (new YatchController($whatsAppService))->get_yatch_day_to_slots_for_package($request);
         
         // Decode the JSON response
         $slots = json_decode($response->getContent(), true); // Decode as an associative array
