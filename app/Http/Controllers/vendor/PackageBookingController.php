@@ -1085,6 +1085,7 @@ class PackageBookingController extends Controller
             'message' => 'Booking deleted successfully.'
         ]);
     }
+    
     public function getAvailableSlots(Request $request)
     {
         $slot_list = [];
@@ -1099,7 +1100,7 @@ class PackageBookingController extends Controller
             $slots = json_decode($response->getContent(), true);
     
             if (isset($slots['status']) && $slots['status'] == "1") {
-                $slot_list = $slots['data']['list'] ?? []; // Fetch the slot list
+                $slot_list = $slots['data']['list'] ?? []; 
             }
         }
     
@@ -1119,7 +1120,7 @@ class PackageBookingController extends Controller
             'message' => 'Slots fetched successfully',
         ]);
     }
-    
+        
     // Save the rescheduled appointment
     public function saveReschedule(Request $request)
     {
