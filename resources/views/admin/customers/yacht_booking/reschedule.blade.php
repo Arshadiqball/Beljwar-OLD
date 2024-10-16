@@ -114,10 +114,6 @@
     // Disable slot_to until slot_from is selected
     $('select[name="slot_to"]').prop('disabled', true);
     
-    // When a slot_from is selected, populate slot_to with valid options
-    $('select[name="slot_from"]').on('change', function () {
-        $('select[name="slot_to"]').prop('disabled', false);
-    });
 
     $('#rescheduleDate').on('change', function () {
         var selectedDate = $(this).val();
@@ -133,35 +129,28 @@
                 _token: $('input[name="_token"]').val()
             },
             success: function (response) {
-                // Clear the previous slot buttons and dropdown options
+                // Clear previous slot buttons and dropdown options
                 $('#slotButtons').empty();
-                $('select[name="slot_from"]').empty().append('<option value="">All</option>');
-                $('select[name="slot_to"]').empty().append('<option value="">All</option>');
+                $('select[name="slot_from"]').empty().append('<option value="">Select Start Time</option>');
+                $('select[name="slot_to"]').empty().append('<option value="">Select End Time</option>');
 
-                // Populate both slot_from and slot_to options and buttons
+                // Populate slot_from options and buttons
                 $.each(response.slots, function (index, slot) {
                     var slotFromTime = slot.slot_from;
-                    var slotToTime = slot.slot_to;
-
                     var button = `<button type="button" class="btn btn-outline-primary slot-button" data-slot-id="${slotFromTime}">${slotFromTime}</button>`;
                     var fromOption = `<option value="${slotFromTime}">${slotFromTime}</option>`;
-                    var toOption = `<option value="${slotToTime}">${slotToTime}</option>`;
-
-                    // Add buttons and dropdown options
                     $('#slotButtons').append(button);
                     $('select[name="slot_from"]').append(fromOption);
-                    $('select[name="slot_to"]').append(toOption);
                 });
-                // Disable slot_to until slot_from is selected
+
+                // Disable slot_to until a slot_from is selected
                 $('select[name="slot_to"]').prop('disabled', true);
 
-                // Re-attach the click event for slot buttons
+                // Re-attach click event to slot buttons
                 $('.slot-button').on('click', function () {
                     $('.slot-button').removeClass('btn-primary').addClass('btn-outline-primary');
                     $(this).removeClass('btn-outline-primary').addClass('btn-primary');
-
-                    var selectedSlot = $(this).text();
-                    $('#selectedSlot').val(selectedSlot);
+                    $('#selectedSlot').val($(this).text());
                 });
             },
             error: function (xhr, status, error) {
@@ -169,6 +158,40 @@
             }
         });
     });
+
+    // Handle slot_from change and filter valid slot_to options
+    $('select[name="slot_from"]').on('change', function () {
+        $('select[name="slot_to"]').prop('disabled', false);
+        var selectedFromTime = $(this).val();
+        $('select[name="slot_to"]').empty().append('<option value="">Select End Time</option>');
+
+        // Only show consecutive slot_to options based on the selected slot_from
+        if (selectedFromTime) {
+            let addOptions = false;
+
+            $.each(response.slots, function (index, slot) {
+                if (slot.slot_from === selectedFromTime) {
+                    addOptions = true; // Start adding options after the selected slot_from
+                }
+
+                if (addOptions && slot.slot_to) {
+                    var toOption = `<option value="${slot.slot_to}">${slot.slot_to}</option>`;
+                    $('select[name="slot_to"]').append(toOption);
+
+                    // Stop if the next slot is not consecutive
+                    if (
+                        index + 1 < response.slots.length &&
+                        response.slots[index + 1].slot_from !== slot.slot_to
+                    ) {
+                        return false; // Break loop
+                    }
+                }
+            });
+
+            $('select[name="slot_to"]').prop('disabled', false); // Enable slot_to
+        }
+    });
+
 
     function calculateOneHourLater(time) {
         const [hour, minute, period] = time.match(/(\d+):(\d+) (\w+)/).slice(1);
