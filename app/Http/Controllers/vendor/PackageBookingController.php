@@ -1089,10 +1089,8 @@ class PackageBookingController extends Controller
         $slot_list = [];
         $whatsAppService = app(WhatsAppService::class);
 
-        // Call the method to get the slots
         $response = (new YatchController($whatsAppService))->get_yatch_day_to_slots_for_package($request);
 
-        // Debugging: Ensure the response is valid
         if (!$response instanceof \Illuminate\Http\JsonResponse) {
             return response()->json([
                 'status' => '0',
