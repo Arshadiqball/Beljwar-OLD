@@ -1367,7 +1367,7 @@ class HomeApiController extends Controller
             $tax = ( ($amount_total - $discount) * $tax_percentage) /  100;
             $grand_total = $amount_total + $tax - $discount;
             if(!empty($coupon_data)){
-                $ret = $this->processCouponData($coupon_data,($amount_total - $discount),$user_id,$request);
+                $ret = $this->processCouponData($coupon_data,(($amount_total+(float)$package_exttra_hour_price) - $discount),$user_id,$request);
                 if($ret['status'] == 1){
                     $o_data['coupon_applied_status'] = (string)$ret['status'];
                     $o_data['coupon_message'] = "coupon applied successfully";
@@ -2066,7 +2066,7 @@ class HomeApiController extends Controller
             $tax = ( ($amount_total - $discount) * $tax_percentage) /  100;
             $grand_total = $amount_total + $tax - $discount;
             if(!empty($coupon_data)){
-                $ret = $this->processCouponData($coupon_data,($amount_total - $discount),$user_id,$request);
+                $ret = $this->processCouponData($coupon_data,(($amount_total+(float)$package_exttra_hour_price) - $discount),$user_id,$request);
                 if($ret['status'] == 1){
                     $o_data['coupon_applied_status'] = (string)$ret['status'];
                     $o_data['coupon_message'] = "coupon applied successfully";
