@@ -2185,10 +2185,18 @@ class HomeApiController extends Controller
                     $user = User::find($booking->user_id);
                     $package = VendorPackage::find($booking->package_id);
                     
-                    $booking_list = $booking;
-                    $mailbody =  view("emails.booking-package",compact('booking_list', 'booking', 'user', 'package', 'package_exttra_hour_price'));
-                    send_email($request->email,'New Booking',$mailbody);
+                    if (!empty($booking->package_id)) {
                     
+                        $booking_list = $booking;
+                        
+                        // $mailbody =  view("emails.booking-package",compact('booking_list', 'booking', 'user', 'package', 'package_exttra_hour_price'));
+                        // send_email($request->email,'New Booking',$mailbody);
+                        
+                    } else {
+                        
+                        // $mailbody =  view("emails.booking-yatch",compact('booking', 'user'));
+                        // send_email($user->email,'New Booking',$mailbody);
+                    }
                 }
             }else{
                 $message = "somthing went wrong please try again ";
