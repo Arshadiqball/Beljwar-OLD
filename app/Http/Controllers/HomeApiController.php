@@ -2444,8 +2444,8 @@ class HomeApiController extends Controller
                             
                             Captain Details:
                             
-                            Captain Name: {$booking->provider->name}
-                            Captain Phone Number: {$booking->provider->phone}
+                            Captain Name: {$yatch->captain_name}
+                            Captain Phone Number: +{$yatch->captain_dial_code} {$yatch->captain_phone}
                             
                             Best regards,
                             Beljwar Team";
