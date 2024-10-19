@@ -25,7 +25,11 @@ use App\Models\Bookings;
 use Illuminate\Database\QueryException;
 use App\Models\ModifyRequest;
 use App\Services\WhatsAppService;
-
+use App\Models\YatchNormalRates;
+use App\Models\SpecialDayRates;
+use App\Models\TodayRates;
+use App\Models\Setting;
+use DateTime;
 
 class PackageBookingController extends Controller
 {
@@ -1300,15 +1304,184 @@ class PackageBookingController extends Controller
         ]);
 
         try {
+            $tax_data = Setting::where(['meta_key'=>'tax'])->get()->first();
+            $tax_percentage = $tax_data->meta_value;
+            
+            $booking_date = ($request->date !='')?date('Y-m-d',strtotime($request->date)):date('Y-m-d');
+            $day = date('D',strtotime($booking_date));
+            $slot_from = ($request->slot_from !='')?date('H:i',strtotime($request->slot_from)):0;
+            $slot_to = ($request->slot_to !='')?date('H:i',strtotime($request->slot_to)):0;
+            
             // Split the time slot into 'from' and 'to'
 //            list($slot_from, $slot_to) = explode('-', $request->input('slot'));
 
             // Find the appointment and update it with new details
             $booking = Bookings::findOrFail($request->input('id')); // Use findOrFail for better error handling
+            $package_id = $booking->package_id;
+            $yatch_id = $booking->yatch_id;
+            if($booking->package_id > 0){
+                $pacakge_data = VendorPackage::where(['id'=>$package_id])
+                                    ->select(['id','name','user_id','price','offer_price','yatch_id','location','lattitude','longitude','duration'])
+                                    ->get();
+
+                if($pacakge_data->count() > 0){
+                    $package_slot_to = date('H:i', strtotime('+'.$pacakge_data->first()->duration.' hours', strtotime($slot_from)));
+                    
+
+                }
+            }
+            
+            $yatch_data = Yatch::where('active', 1)
+                ->where(['id'=>$yatch_id])
+                ->orderBy('created_at', 'desc')
+                ->select(['*'])
+                ->get();
+                
+            if($package_id > 0){
+                $pacakge_data = $pacakge_data->first();
+                $sub_total = $pacakge_data->offer_price;
+
+                $yatch_details = $yatch_data->first();
+                $rate = [];
+                if($yatch_details->is_today_overrided == 1){
+                    $check_today_rate = TodayRates::whereDate('date','=',$booking_date)->where(['yatch_id'=>$yatch_id])->get();
+                    if($check_today_rate->count() > 0){
+                        $rate =  $check_today_rate->first();
+                    }
+                }
+                if(empty($rate) && $yatch_details->is_special_day_overrided == 1){
+                    $check_special_rate = SpecialDayRates::whereDate('date','=',$booking_date)->where(['yatch_id'=>$yatch_id])->get();
+                    if($check_special_rate->count() > 0){
+                        $rate =  $check_special_rate->first();
+                    }
+                }
+
+                if(empty($rate)){
+                    $normal_rates = YatchNormalRates::where(['yatch_id'=>$yatch_id,'day'=>strtolower($day)])->get();
+                    if($normal_rates->count() > 0){
+                        $rate = $normal_rates->first();
+                    }
+                }
+                if(empty($rate)){
+                    $status = "3";
+                    $message = "No rates are added for this yatch";
+                }else{
+                    
+                    if($slot_to >0 && $package_slot_to > 0){
+                        $morning_slot_start = $rate->morning_from??'09:00';
+                        $morning_slot_end = $rate->morning_to??'12:00';
+                        $afternonn_slot_from = $rate->afternoon_from??'12:00';
+                        $afternonn_slot_end = $rate->afternoon_to??'15:00';
+                        $evening_slot_start = $rate->evening_from??'15:00';
+                        $evening_slot_end = $rate->evening_to??'21:00';
+
+                        if($package_slot_to < $morning_slot_start){
+                            $morning_slot_start = $package_slot_to;
+                        }
+                        if($slot_to > $evening_slot_end){
+                            $evening_slot_end = $slot_to;
+                        }
+
+                        $times = $this->calculatePhaseHours($package_slot_to,$slot_to,$morning_slot_start,$morning_slot_end,$afternonn_slot_from,$afternonn_slot_end,$evening_slot_start,$evening_slot_end);
+
+                        $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
+                        $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
+                        $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
+
+                        // $o_data['morning_rate'] = $morning_rate;
+                        // $o_data['afternoon_rate'] = $afternoon_rate;
+                        // $o_data['evening_rate'] = $evening_rate;
+                        // $o_data['times'] = $times;
+                        $package_exttra_hour_price = $morning_rate + $afternoon_rate + $evening_rate;
+                        $sub_total = $sub_total + $package_exttra_hour_price;
+                        // $tax = ($sub_total * $tax_percentage) /  100;
+                        // $grand_total = $sub_total + $tax;
+
+                    }
+                }
+
+
+            }else{
+
+                $yatch_details = $yatch_data->first();
+                $rate = [];
+                if($yatch_details->is_today_overrided == 1){
+                    $check_today_rate = TodayRates::whereDate('date','=',$booking_date)->where(['yatch_id'=>$yatch_id])->get();
+                    if($check_today_rate->count() > 0){
+                        $rate =  $check_today_rate->first();
+                    }
+                }
+                if(empty($rate) && $yatch_details->is_special_day_overrided == 1){
+                    $check_special_rate = SpecialDayRates::whereDate('date','=',$booking_date)->where(['yatch_id'=>$yatch_id])->get();
+                    if($check_special_rate->count() > 0){
+                        $rate =  $check_special_rate->first();
+                    }
+                }
+
+                if(empty($rate)){
+                    $normal_rates = YatchNormalRates::where(['yatch_id'=>$yatch_id,'day'=>strtolower($day)])->get();
+                    if($normal_rates->count() > 0){
+                        $rate = $normal_rates->first();
+                    }
+                }
+                
+                if(empty($rate)){
+                    $status = "3";
+                    $message = "No rates are added for this yatch";
+                }else{
+                    
+                    if($slot_to >0 && $slot_from > 0){
+                        $morning_slot_start = $rate->morning_from??'09:00';
+                        $morning_slot_end = $rate->morning_to??'12:00';
+                        $afternonn_slot_from = $rate->afternoon_from??'12:00';
+                        $afternonn_slot_end = $rate->afternoon_to??'15:00';
+                        $evening_slot_start = $rate->evening_from??'15:00';
+                        $evening_slot_end = $rate->evening_to??'21:00';
+
+                        if($slot_from < $morning_slot_start){
+                            $morning_slot_start = $slot_from;
+                        }
+                        if($slot_to > $evening_slot_end){
+                            $evening_slot_end = $slot_to;
+                        }
+
+                        $times = $this->calculatePhaseHours($slot_from,$slot_to,$morning_slot_start,$morning_slot_end,$afternonn_slot_from,$afternonn_slot_end,$evening_slot_start,$evening_slot_end);
+
+                        $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
+                        $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
+                        $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
+
+                        // $o_data['morning_rate'] = $morning_rate;
+                        // $o_data['afternoon_rate'] = $afternoon_rate;
+                        // $o_data['evening_rate'] = $evening_rate;
+                        // $o_data['times'] = $times;
+                        $sub_total = $morning_rate + $afternoon_rate + $evening_rate;
+                        // $tax = ($sub_total * $tax_percentage) /  100;
+                        // $grand_total = $sub_total + $tax;
+
+                    }
+                }
+
+
+            }
+            $amount_total = $sub_total + $booking->add_on_total	 + $booking->extra_product_prices;
+
+            $tax = ( ($amount_total ) * $tax_percentage) /  100;
+            $grand_total = $amount_total + $tax;
+            
+            $exttra_new_price = 0;
+            if($grand_total > $booking->grand_total){
+                $exttra_new_price = $grand_total - $booking->grand_total;
+            }else{
+                $exttra_new_price =  $booking->grand_total - $grand_total;
+            }
+            
+            
             $booking->booking_date      = date('Y-m-d', strtotime($request->input('date')));
             $booking->reschedule_reason = $request->input('reschedule_reason');
             $booking->slot_from         = $request->input('slot_from');
             $booking->slot_to           = $request->input('slot_to');
+            $booking->reschedule_price  = $exttra_new_price;
             $booking->booking_status    = config('global.order_status_accepted');
             $booking->save();
 
@@ -1322,7 +1495,52 @@ class PackageBookingController extends Controller
             return response()->json(['success' => false, 'message' => 'Failed to reschedule the appointment. Please try again later.'], 500);
         }
     }
+    private function calculatePhaseHours($start_time, $end_time,$morning_start,$morning_end,$afternoon_start,$afternoon_end,$evening_start,$evening_end) {
+    // Define the phase boundaries
+            $morning_start = new DateTime($morning_start);
+            $morning_end = new DateTime($morning_end);
+            $afternoon_start = new DateTime($afternoon_start);
+            $afternoon_end = new DateTime($afternoon_end);
+            $evening_start = new DateTime($evening_start);
+            $evening_end = new DateTime($evening_end);
 
+            // Convert input times to DateTime objects
+            $start = new DateTime($start_time);
+            $end = new DateTime($end_time);
+
+            // Initialize hour counters
+            $morning_hours = 0;
+            $afternoon_hours = 0;
+            $evening_hours = 0;
+
+            // Calculate hours in each phase
+            if ($start < $morning_end && $end > $morning_start) {
+                $phase_start = max($start, $morning_start);
+                $phase_end = min($end, $morning_end);
+                $morning_interval = $phase_start->diff($phase_end);
+                $morning_hours += $morning_interval->h + ($morning_interval->i / 60);
+            }
+
+            if ($start < $afternoon_end && $end > $afternoon_start) {
+                $phase_start = max($start, $afternoon_start);
+                $phase_end = min($end, $afternoon_end);
+                $afternoon_interval = $phase_start->diff($phase_end);
+                $afternoon_hours += $afternoon_interval->h + ($afternoon_interval->i / 60);
+            }
+
+            if ($start < $evening_end && $end > $evening_start) {
+                $phase_start = max($start, $evening_start);
+                $phase_end = min($end, $evening_end);
+                $evening_interval = $phase_start->diff($phase_end);
+                $evening_hours += $evening_interval->h + ($evening_interval->i / 60);
+            }
+
+            return [
+                'morning_hours' => $morning_hours,
+                'afternoon_hours' => $afternoon_hours,
+                'evening_hours' => $evening_hours
+            ];
+        }
 
     // Save the rescheduled appointment
     public function saveCancel(Request $request)
