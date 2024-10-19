@@ -1114,17 +1114,20 @@ class PackageBookingController extends Controller
     {
         $slot_list = [];
         $formattedSlots=[];
+        $formattedSlots2 = [];
         $package_id = $request->package_id??0;
         $yatch_id = $request->yatch_id??0;
         $slot_from = $request->slot_from;
         $booking_id = $request->booking_id??0;
         $message ='';
+        $duration=0;
         if($package_id > 0){
             $package = VendorPackage::find($package_id);
             $duration = $package->duration ?? 1;
             if($request->slot_from !=''){
                 $slot_from = date('H:i', strtotime($request->slot_from));
                 $slot_to = date('H:i', strtotime('+' . $duration . ' hours', strtotime($slot_from)));
+                $slot_to = $slot_from;
             }else{
                 $slot_to = '00:00';
             }
@@ -1176,13 +1179,13 @@ class PackageBookingController extends Controller
                                     continue;
                                 }
                             }
-                            if($is_available == 1){
+                            //if($is_available == 1){
                                 $day_result[] = [
                                     'slot_from' =>  date('h:i A',strtotime(($selected_slot))),
                                     'slot_to'   => date('h:i A',strtotime(($selected_slot_to))),
                                     'is_available' => $is_available
                                 ];
-                            }
+                            //}
                         }
                     }
                 }
@@ -1191,8 +1194,58 @@ class PackageBookingController extends Controller
                 usort($day_result, function ($a, $b) {
                     return strtotime($a['slot_from']) - strtotime($b['slot_from']);
                 });
-    
-                $formattedSlots = convert_all_elements_to_string($day_result);
+                //echo $duration;
+                //$formattedSlots = convert_all_elements_to_string($day_result);
+                //printr($day_result);
+                $new_result = [];
+                foreach($day_result as $dk=>$dv){
+                    
+                    $available=1;
+                    if($duration > 0){
+                        for($i=0;$i<=$duration;$i++){
+                            if($day_result[$i+1]['is_available'] == 0){
+                                $available = 0; break;
+                            }
+                        }
+                    }
+                    
+                    if($available == 1 && $dv['is_available']==1){
+                        $new_result[] = $dv;
+                    }
+                    
+                    $next_expected = date('h:i A', strtotime('+1 hour', strtotime($dv['slot_from'])));
+                  // if(isset($day_result[$dk+1]['slot_from'])  ) echo $next_expected.'--' .$day_result[$dk+1]['slot_from'].'</br>';
+                   // if(isset($day_result[$dk+1]['slot_from']) && $next_expected != $day_result[$dk+1]['slot_from']) break;
+                    
+                }
+               // printr($day_result);
+                
+                //printr($new_result);
+                $formattedSlots = convert_all_elements_to_string($new_result);
+                
+                
+                $new_result2 = [];
+                foreach($day_result as $dk=>$dv){
+                    
+                    $available=1;
+                    if($duration > 0){
+                        for($i=0;$i<=$duration;$i++){
+                            if($day_result[$i+1]['is_available'] == 0){
+                                $available = 0; break;
+                            }
+                        }
+                    }
+                    
+                    if($available == 1 && $dv['is_available']==1){
+                        $new_result2[] = $dv;
+                    }
+                    
+                    $next_expected = date('h:i A', strtotime('+1 hour', strtotime($dv['slot_from'])));
+                  // if(isset($day_result[$dk+1]['slot_from'])  ) echo $next_expected.'--' .$day_result[$dk+1]['slot_from'].'</br>';
+                    if(isset($day_result[$dk+1]['slot_from']) && $next_expected != $day_result[$dk+1]['slot_from']) break;
+                    
+                }
+                $formattedSlots2 = convert_all_elements_to_string($new_result2);
                 $message = "Slots fetched";
             } else {
                 $message = "Sorry no slots available for this date";
@@ -1230,19 +1283,67 @@ class PackageBookingController extends Controller
                                 continue;
                             }
                         }
-                        if($is_available == 1){
+                        //if($is_available == 1){
                             $res = [
                                 'slot_from' =>  date('h:i A',strtotime(($selected_slot))),
                                 'slot_to'   => date('h:i A',strtotime(($selected_slot_to))),
                                 'is_available'=> $is_available
                             ];
-                        }
+                        //}
 
                     $day_result[] = $res;
                     }
 
                 }
-                $formattedSlots = convert_all_elements_to_string($day_result);
+                $new_result = [];
+                foreach($day_result as $dk=>$dv){
+                    
+                    $available=1;
+                    if($duration > 0){
+                        for($i=0;$i<=$duration;$i++){
+                            if($day_result[$i+1]['is_available'] == 0){
+                                $available = 0; break;
+                            }
+                        }
+                    }
+                    
+                    if($available == 1 && $dv['is_available']==1){
+                        $new_result[] = $dv;
+                    }
+                    
+                    $next_expected = date('h:i A', strtotime('+1 hour', strtotime($dv['slot_from'])));
+                  // if(isset($day_result[$dk+1]['slot_from'])  ) echo $next_expected.'--' .$day_result[$dk+1]['slot_from'].'</br>';
+                   // if(isset($day_result[$dk+1]['slot_from']) && $next_expected != $day_result[$dk+1]['slot_from']) break;
+                    
+                }
+               // printr($day_result);
+                
+                //printr($new_result);
+                $formattedSlots = convert_all_elements_to_string($new_result);
+                
+                
+                $new_result2 = [];
+                foreach($day_result as $dk=>$dv){
+                    
+                    $available=1;
+                    if($duration > 0){
+                        for($i=0;$i<=$duration;$i++){
+                            if($day_result[$i+1]['is_available'] == 0){
+                                $available = 0; break;
+                            }
+                        }
+                    }
+                    
+                    if($available == 1 && $dv['is_available']==1){
+                        $new_result2[] = $dv;
+                    }
+                    
+                    $next_expected = date('h:i A', strtotime('+1 hour', strtotime($dv['slot_from'])));
+                  // if(isset($day_result[$dk+1]['slot_from'])  ) echo $next_expected.'--' .$day_result[$dk+1]['slot_from'].'</br>';
+                    if(isset($day_result[$dk+1]['slot_from']) && $next_expected != $day_result[$dk+1]['slot_from']) break;
+                    
+                }
+                $formattedSlots2 = convert_all_elements_to_string($new_result2);
                 
                 $message = "slots fetched";
             }else{
@@ -1253,6 +1354,7 @@ class PackageBookingController extends Controller
         return response()->json([
             'status' => '1',
             'slots' => $formattedSlots,
+            'slots2'=>$formattedSlots2,
             'message' => $message,
         ]);
     }
@@ -1326,7 +1428,7 @@ class PackageBookingController extends Controller
                                     ->get();
 
                 if($pacakge_data->count() > 0){
-                    $package_slot_to = date('H:i', strtotime('+'.$pacakge_data->first()->duration.' hours', strtotime($slot_from)));
+                    $slot_to = $package_slot_to = date('H:i', strtotime('+'.$pacakge_data->first()->duration.' hours', strtotime($slot_from)));
                     
 
                 }
@@ -1481,7 +1583,7 @@ class PackageBookingController extends Controller
             $booking->booking_date      = date('Y-m-d', strtotime($request->input('date')));
             $booking->reschedule_reason = $request->input('reschedule_reason');
             $booking->slot_from         = $request->input('slot_from');
-            $booking->slot_to           = $request->input('slot_to');
+            $booking->slot_to           = $slot_to;
             $booking->reschedule_price  = $exttra_new_price;
             $booking->booking_status    = config('global.order_status_accepted');
             $booking->new_grand_total   = $grand_total;

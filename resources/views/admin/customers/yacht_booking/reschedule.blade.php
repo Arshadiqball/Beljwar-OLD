@@ -207,7 +207,7 @@
                 $('select[name="slot_to"]').empty().append('<option value="">Select End Time</option>');
 
                 // Populate slot_from options and buttons
-                $.each(response.slots, function (index, slot) {
+                $.each(response.slots2, function (index, slot) {
                     var slotFromTime = slot.slot_to;
                     var button = `<button type="button" class="btn btn-outline-primary slot-button" data-slot-id="${slotFromTime}">${slotFromTime}</button>`;
                     var fromOption = `<option value="${slotFromTime}">${slotFromTime}</option>`;
