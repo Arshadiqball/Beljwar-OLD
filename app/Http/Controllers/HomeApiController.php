@@ -2321,6 +2321,7 @@ class HomeApiController extends Controller
                     $booking->grand_total = $temp_data->grand_total;
                     $booking->extra_product_prices = $temp_data->extra_product_prices;
                     $booking->add_on_total = $temp_data->add_on_total;
+                    $booking->package_extra_hours = $temp_data->package_extra_hours;
                     $booking->coupon_discount = $temp_data->coupon_discount??0;
                     $booking->coupon_id = $temp_data->coupon_id??0;
                     $booking->need_update_on_email_whatsap = $temp_data->need_update_on_email_whatsap??0;
