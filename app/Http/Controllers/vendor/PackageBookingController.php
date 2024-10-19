@@ -1035,12 +1035,14 @@ class PackageBookingController extends Controller
             'yatch_id'  => $booking->yatch_id,
             'date'      => $booking->booking_date,
             'package_id'=> $booking->package_id,
-            'slot_from' => $booking->slot_from
+            //'slot_from' => $booking->slot_from,
+            'booking_id'=>$booking->id
         ]);
 
         $response = $this->getAvailableSlots($request);
+        
         $slot_list = $response->getData(true); // Ensure data is an associative array
-
+        //printr($slot_list);
         return response()->json([
             'html' => view('admin.customers.yacht_booking.reschedule', [
                 'booking' => $booking,
@@ -1083,8 +1085,174 @@ class PackageBookingController extends Controller
             'message' => 'Booking deleted successfully.'
         ]);
     }
-    
+    private function check_day_exist($yatch_data,$day){
+        switch ($day) {
+            case 'sun':
+                return $yatch_data->is_sunday_available??0;
+            case 'mon':
+                return $yatch_data->is_monday_available??0;
+            case 'tue':
+                return $yatch_data->is_tuesday_available??0;
+            case 'wed':
+                return $yatch_data->is_wednesday_available??0;
+            case 'thu':
+                return $yatch_data->is_thursday_available??0;
+            case 'fri':
+                return $yatch_data->is_friday_available??0;
+            case 'sat':
+                return $yatch_data->is_saturday_available??0;
+
+            default:
+                return 0;
+        }
+    }
     public function getAvailableSlots(Request $request)
+    {
+        $slot_list = [];
+        $formattedSlots=[];
+        $package_id = $request->package_id??0;
+        $yatch_id = $request->yatch_id??0;
+        $slot_from = $request->slot_from;
+        $booking_id = $request->booking_id??0;
+        $message ='';
+        if($package_id > 0){
+            $package = VendorPackage::find($package_id);
+            $duration = $package->duration ?? 1;
+            if($request->slot_from !=''){
+                $slot_from = date('H:i', strtotime($request->slot_from));
+                $slot_to = date('H:i', strtotime('+' . $duration . ' hours', strtotime($slot_from)));
+            }else{
+                $slot_to = '00:00';
+            }
+            $yatch_data = Yatch::find($yatch_id);
+            $date = $request->date;
+            if($date){
+                $date = date('Y-m-d',strtotime($date));
+            }
+            $day = date('D', strtotime($date));
+            $is_available = $this->check_day_exist($yatch_data, strtolower($day));
+            
+            if ($is_available == 1) {
+                $bookings = Bookings::whereDate('booking_date', date('Y-m-d', strtotime($date)))
+                    ->whereIn('booking_status', [
+                        config('global.order_status_accepted'),
+                        config('global.order_completed')
+                    ])->where('id','!=',$booking_id)->get();
+    
+                $slots = YachTimeSchedules::where([
+                    'yatch_id' => $yatch_id,
+                    'day' => strtolower($day)
+                ])->get();
+                // printr([
+                //     'yatch_id' => $yatch_id,
+                //     'day' => strtolower($day)
+                // ]);
+                $slot_list = $slots->pluck('slot')->toArray();
+                //printr($slot_list);
+                $day_result = [];
+                date_default_timezone_set('Asia/Dubai');
+    
+                for ($i = 0; $i <= 23; $i++) {
+                    $is_available = "0";
+                    $selected_slot = date('H:i', strtotime($i . ":00"));
+                    $selected_slot_to = date('H:i', strtotime(($i + 1) . ":00"));
+    
+                    if ($selected_slot > $slot_to) {
+                        if (in_array($selected_slot . ":00", $slot_list)) {
+                            $is_available = "1";
+                            if (date('Y-m-d', strtotime($date)) == date('Y-m-d') &&
+                                date('H:i', strtotime($selected_slot)) < date('H:i')) {
+                                $is_available = "0";
+                            }
+    
+                            foreach ($bookings as $b) {
+                                if (date('H:i:s', strtotime($selected_slot)) >= $b->slot_from &&
+                                    date('H:i:s', strtotime($selected_slot)) < $b->slot_to) {
+                                    $is_available = "0";
+                                    continue;
+                                }
+                            }
+                            if($is_available == 1){
+                                $day_result[] = [
+                                    'slot_from' =>  date('h:i A',strtotime(($selected_slot))),
+                                    'slot_to'   => date('h:i A',strtotime(($selected_slot_to))),
+                                    'is_available' => $is_available
+                                ];
+                            }
+                        }
+                    }
+                }
+    
+                // Sort the slots by 'slot_from' time
+                usort($day_result, function ($a, $b) {
+                    return strtotime($a['slot_from']) - strtotime($b['slot_from']);
+                });
+    
+                $formattedSlots = convert_all_elements_to_string($day_result);
+                $message = "Slots fetched";
+            } else {
+                $message = "Sorry no slots available for this date";
+            }
+        }else{
+            $yatch_data = Yatch::find($yatch_id);
+            $date = $request->date;
+            $day = date('D',strtotime($date));
+            $is_available = $this->check_day_exist($yatch_data,strtolower($day));
+            if($is_available == 1){
+                $bookings = Bookings::whereDate('booking_date','=',date('Y-m-d',strtotime($date)))->whereIn('booking_status',[config('global.order_status_accepted'),config('global.order_completed')])->where('id','!=',$booking_id)->get();
+                $slots = YachTimeSchedules::where(['yatch_id'=>$yatch_id,'day'=>strtolower($day)])->get();
+                $slot_list = [];
+                if($slots->count() > 0){
+                    foreach($slots as $key){
+                        $slot_list[]=$key->slot;
+                    }
+                }
+                $day_result=[];
+                for($i=0;$i<=23;$i++){
+                    $is_available=0;
+                    date_default_timezone_set('Asia/Dubai');
+                    $selected_slot = date('H:i',strtotime($i.":00"));
+                    $selected_slot_to = date('H:i',strtotime(($i + 1).":00"));
+                    if( in_array($selected_slot.":00",$slot_list) ){
+                        $is_available=1;
+                        if(date('Y-m-d',strtotime($date)) == date('Y-m-d')){
+                            if(date('H:i',strtotime(($selected_slot))) < date('H:i')){
+                                $is_available=0;
+                            }
+                        }
+                        foreach($bookings as $b){
+                            if( date('H:i:s',strtotime($selected_slot)) >= $b->slot_from  && date('H:i:s',strtotime($selected_slot)) < $b->slot_to){
+                                $is_available=0;
+                                continue;
+                            }
+                        }
+                        if($is_available == 1){
+                            $res = [
+                                'slot_from' =>  date('h:i A',strtotime(($selected_slot))),
+                                'slot_to'   => date('h:i A',strtotime(($selected_slot_to))),
+                                'is_available'=> $is_available
+                            ];
+                        }
+
+                    $day_result[] = $res;
+                    }
+
+                }
+                $formattedSlots = convert_all_elements_to_string($day_result);
+                
+                $message = "slots fetched";
+            }else{
+                $message = "Sorry no slots available for this date";
+            }
+        }
+        
+        return response()->json([
+            'status' => '1',
+            'slots' => $formattedSlots,
+            'message' => $message,
+        ]);
+    }
+    public function getAvailableSlotsOld(Request $request)
     {
         $slot_list = [];
         $whatsAppService = app(WhatsAppService::class);
@@ -1114,7 +1282,7 @@ class PackageBookingController extends Controller
                 'is_available' => $slot['is_available'],
             ];
         }, $slot_list);
-
+        //printr($formattedSlots);
         return response()->json([
             'status' => '1',
             'slots' => $formattedSlots,
@@ -1144,7 +1312,7 @@ class PackageBookingController extends Controller
             $booking->booking_status    = config('global.order_status_accepted');
             $booking->save();
 
-            ModifyRequest::where('booking_id', $booking->id)->delete();
+            //ModifyRequest::where('booking_id', $booking->id)->delete();
 
             // Return success response
             return response()->json(['success' => true, 'message' => 'Appointment rescheduled successfully']);
