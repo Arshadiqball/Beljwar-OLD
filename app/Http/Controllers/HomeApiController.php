@@ -2338,6 +2338,8 @@ class HomeApiController extends Controller
                     $booking->updated_at = gmdate('Y-m-d H:i:s');
                     $booking->save();
 
+                    $package_exttra_hour_price = $temp_data->package_extra_hours;
+
                     $category_text = TempCategoryTexts::where(['booking_id'=>$temp_data->id])->get();
                     foreach($category_text as  $v){
                         $ct = new CategoryTexts();
