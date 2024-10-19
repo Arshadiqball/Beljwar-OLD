@@ -2071,8 +2071,8 @@ class HomeApiController extends Controller
                     $o_data['coupon_applied_status'] = (string)$ret['status'];
                     $o_data['coupon_message'] = "coupon applied successfully";
                     $coupon_discount = $ret['coupon_discount'];
-                    $tax = ( ($amount_total - $discount - $coupon_discount) * $tax_percentage) /  100;
-                    $grand_total = $amount_total + $tax - $discount - $coupon_discount;
+                    $tax = ( ($amount_total - $coupon_discount) * $tax_percentage) /  100;
+                    $grand_total = $amount_total + $tax - $coupon_discount;
                 }else{
                     $o_data['coupon_message'] = $ret['coupon_message'];
                 }
