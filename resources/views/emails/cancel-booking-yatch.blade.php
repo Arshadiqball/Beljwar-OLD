@@ -102,10 +102,13 @@
                                                                         <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Yacht Price:</td>
                                                                         <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking->sub_total}}</th>
                                                                     </tr>
-                                                                    <tr>
-                                                                        <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Discount:</td>
-                                                                        <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking->discount}}</th>
-                                                                    </tr>
+                                                                    @if(!empty($booking->discount) && $booking->discount != 0)
+                                                                        <tr>
+                                                                            <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Discount:</td>
+                                                                            <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking->discount}}</th>
+                                                                        </tr>
+                                                                    @endif
+
                                                                     <tr>
                                                                         <td style="width: 40%;border: 1px solid #eee; padding: 5px;">VAT:</td>
                                                                         <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking->tax}}</th>

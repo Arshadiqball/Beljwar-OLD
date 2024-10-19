@@ -89,14 +89,20 @@
                                                                         <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Package Price:</td>
                                                                         <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking_list->sub_total}}</th>
                                                                     </tr>
-                                                                    <tr>
-                                                                        <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Addons:</td>
-                                                                        <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking_list->add_on_total}}</th>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Extra Products:</td>
-                                                                        <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking_list->extra_product_prices}}</th>
-                                                                    </tr>
+                                                                    @if(isset($booking_list->add_on_total) && $booking_list->add_on_total > 0)
+                                                                        <tr>
+                                                                            <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Addons:</td>
+                                                                            <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking_list->add_on_total}}</th>
+                                                                        </tr>
+                                                                    @endif
+
+                                                                    @if(isset($booking_list->extra_product_prices) && $booking_list->extra_product_prices > 0)
+                                                                        <tr>
+                                                                            <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Extra Products:</td>
+                                                                            <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking_list->extra_product_prices}}</th>
+                                                                        </tr>
+                                                                    @endif
+
                                                                     
                                                                     <!-- <tr>
                                                                         <td colspan="12" style="width:100%">

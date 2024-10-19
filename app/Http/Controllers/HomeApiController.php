@@ -2451,29 +2451,42 @@ class HomeApiController extends Controller
                             Beljwar Team";
                             
                         } else{
+                            
                             $wp_message = "Dear {$name},
 
-                            Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
-                            
-                            Booking Details:
-                            
-                            Yacht Name: {$yatch->name}
-                            Location: {$yatch->location}
-                            Number of Guests: {$yatch->capacity}
-                            Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
-                            Yacht Price: AED {$booking->sub_total}
-                            Extra Products: AED {$booking->extra_product_prices}
-                            Discount: AED {$booking->discount}
-                            VAT: AED {$booking->tax}
-                            Grand Total: AED {$booking->grand_total}
-                            
-                            Captain Details:
-                            
-                            Captain Name: {$yatch->captain_name}
-                            Captain Phone Number: +{$yatch->captain_dial_code} {$yatch->captain_phone}
-                            
-                            Best regards,
-                            Beljwar Team";
+                                Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
+
+                                Booking Details:
+
+                                Yacht Name: {$yatch->name}
+                                Location: {$yatch->location}
+                                Number of Guests: {$yatch->capacity}
+                                Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
+                                Yacht Price: AED {$booking->sub_total}";
+
+                                // Add Extra Products if applicable
+                                if (!empty($booking->extra_product_prices) && $booking->extra_product_prices != 0) {
+                                    $wp_message .= "\nExtra Products: AED {$booking->extra_product_prices}";
+                                }
+
+                                // Add Discount if applicable
+                                if (!empty($booking->discount) && $booking->discount != 0) {
+                                    $wp_message .= "\nDiscount: AED {$booking->discount}";
+                                }
+
+                                $wp_message .= "
+                                VAT: AED {$booking->tax}
+                                Grand Total: AED {$booking->grand_total}
+
+                                Captain Details:
+
+                                Captain Name: {$yatch->captain_name}
+                                Captain Phone Number: +{$yatch->captain_dial_code} {$yatch->captain_phone}
+
+                                Best regards,
+                                Beljwar Team";
+
+
                         }
                             
                         // Now send the message using sendMessage function
