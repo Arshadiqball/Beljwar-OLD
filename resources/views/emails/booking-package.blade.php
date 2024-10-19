@@ -103,15 +103,20 @@
                                                                             <div style="border-top: 2px dotted #eee; margin-top: 15px; margin-bottom: 15px;"></div>
                                                                         </td>
                                                                     </tr> -->
-                                                                                                                                       
-                                                                    <tr>
-                                                                        <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Extra Hours:</td>
-                                                                        <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$package_exttra_hour_price}}</th>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Discount:</td>
-                                                                        <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking_list->discount}}</th>
-                                                                    </tr>
+                                                                    @if(!empty($package_exttra_hour_price) && $package_exttra_hour_price != 0)
+                                                                        <tr>
+                                                                            <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Extra Hours:</td>
+                                                                            <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$package_exttra_hour_price}}</th>
+                                                                        </tr>
+                                                                    @endif
+
+                                                                    @if(!empty($booking_list->discount) && $booking_list->discount != 0)
+                                                                        <tr>
+                                                                            <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Discount:</td>
+                                                                            <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking_list->discount}}</th>
+                                                                        </tr>
+                                                                    @endif
+
                                                                     <tr>
                                                                         <td style="width: 40%;border: 1px solid #eee; padding: 5px;">VAT:</td>
                                                                         <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking_list->tax}}</th>
