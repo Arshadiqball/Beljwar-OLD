@@ -42,7 +42,7 @@
                         <div class="col-md-12 mb-2">
                             <div id="dateWrapper"  class="form-group">
                                 <label for="rescheduleDate">Reschedule Date:</label>
-                                <input type="text" name="date" id="rescheduleDate" class="form-control form-control-sm flatpickr-input" placeholder="" aria-controls="column-filter" value="{{ date('d/m/Y', strtotime($booking['booking_date'])) }}" readonly="readonly">
+                                <input type="text" name="date" id="rescheduleDate" class="form-control form-control-sm flatpickr-input" placeholder="" aria-controls="column-filter" value="{{ date('Y-m-d', strtotime($booking['booking_date'])) }}" readonly="readonly">
                             </div>
                         </div>
                     </div>
@@ -63,7 +63,7 @@
                         <div class="col-md-6 mb-2">
                             <label for="slotTo">Select To:</label>
                             <select class="form-control" name="slot_to" >
-                                <option value="">Select End Time</option>
+                                <option value="">Select End Time  </option>
                                 @foreach($slots as $slot)
                                     @if($slot['is_available'])
                                         <option value="{{ date('h:i A', strtotime($slot['slot_to'])) }}">{{ date('h:i A', strtotime($slot['slot_to'])) }}</option>
@@ -113,12 +113,16 @@
 
     // Disable slot_to until slot_from is selected
     $('select[name="slot_to"]').prop('disabled', true);
-    let availableSlots = [];
-
+    
+    if (typeof availableSlots === 'undefined') {
+        let availableSlots = [];
+    }
+ 
     $('#rescheduleDate').on('change', function () {
         var selectedDate = $(this).val();
         var yachtId = '{{ $booking['yatch_id'] }}';
-
+        var package_id = '{{ $booking['package_id'] }}';
+        var booking_id = '{{ $booking['id'] }}';
         // Make an AJAX request to fetch slots for the selected date
         $.ajax({
             url: '{{ config("app.url") }}/admin/customers/package_booking/get-available-slots',
@@ -126,6 +130,8 @@
             data: {
                 yatch_id: yachtId,
                 date: selectedDate,
+                package_id:package_id,
+                booking_id:booking_id,
                 _token: $('input[name="_token"]').val()
             },
             success: function (response) {
@@ -171,8 +177,55 @@
         });
     });
 
-
     $('select[name="slot_from"]').on('change', function () {
+        const selectedFromTime = $(this).val();
+        const slotToSelect = $('select[name="slot_to"]');
+        
+        // Clear previous options and disable initially
+        slotToSelect.empty().append('<option value="">Select End Time</option>').prop('disabled', true);
+        var selectedDate = $('#rescheduleDate').val();
+        var yachtId = '{{ $booking['yatch_id'] }}';
+        var package_id = '{{ $booking['package_id'] }}';
+        var booking_id = '{{ $booking['id'] }}';
+        // Make an AJAX request to fetch slots for the selected date
+        $.ajax({
+            url: '{{ config("app.url") }}/admin/customers/package_booking/get-available-slots',
+            method: 'POST',
+            data: {
+                yatch_id: yachtId,
+                date: selectedDate,
+                package_id:package_id,
+                slot_from:selectedFromTime,
+                booking_id:booking_id,
+                _token: $('input[name="_token"]').val()
+            },
+            success: function (response) {
+                availableSlots = response.slots;
+                // Clear previous slot buttons and dropdown options
+                $('#slotButtons').empty();
+                
+                $('select[name="slot_to"]').empty().append('<option value="">Select End Time</option>');
+
+                // Populate slot_from options and buttons
+                $.each(response.slots, function (index, slot) {
+                    var slotFromTime = slot.slot_from;
+                    var button = `<button type="button" class="btn btn-outline-primary slot-button" data-slot-id="${slotFromTime}">${slotFromTime}</button>`;
+                    var fromOption = `<option value="${slotFromTime}">${slotFromTime}</option>`;
+                    $('#slotButtons').append(button);
+                    $('select[name="slot_to"]').append(fromOption);
+                });
+
+                slotToSelect.prop('disabled', false);
+
+
+                
+            },
+            error: function (xhr, status, error) {
+                console.error('Error fetching slots:', error);
+            }
+        });
+    });
+    $('select[name="slot_from-old"]').on('change', function () {
         const selectedFromTime = $(this).val();
         const slotToSelect = $('select[name="slot_to"]');
         
@@ -224,20 +277,20 @@
     // Handle save changes button
     $('#saveChangesBtn').on('click', function() {
         var formData = $('#rescheduleForm').serializeArray(); 
-        var selectedSlot = $('#selectedSlot').val(); 
-        if (!selectedSlot) {
-            alert('No slot selected!');
-            return;
-        }
+        // var selectedSlot = $('#selectedSlot').val(); 
+        // if (!selectedSlot) {
+        //     alert('No slot selected!');
+        //     return;
+        // }
 
-        formData = formData.map(function(item) {
-            if (item.name === 'slot_from') { 
-                item.value = selectedSlot; 
-            } else if(item.name === 'slot_to') {
-                item.value = calculateOneHourLater(selectedSlot);
-            }
-            return item;
-        });
+        // formData = formData.map(function(item) {
+        //     if (item.name === 'slot_from') { 
+        //         item.value = selectedSlot; 
+        //     } else if(item.name === 'slot_to') {
+        //         item.value = calculateOneHourLater(selectedSlot);
+        //     }
+        //     return item;
+        // });
 
         // Perform AJAX call to submit form
         $.ajax({
