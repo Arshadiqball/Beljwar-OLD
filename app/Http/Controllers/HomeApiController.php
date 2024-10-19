@@ -1347,7 +1347,7 @@ class HomeApiController extends Controller
 
             }
 
-            $amount_total = $sub_total + $addon_prices + $extra_product_prices + $package_exttra_hour_price;
+            $amount_total = $sub_total + $addon_prices + $extra_product_prices + (float)$package_exttra_hour_price;
             if($offer_id > 0){
                 $offer_data = YachtOffer::where(['id'=>$offer_id])->get()->first();
                 if($offer_data){
@@ -1367,7 +1367,7 @@ class HomeApiController extends Controller
             $tax = ( ($amount_total - $discount) * $tax_percentage) /  100;
             $grand_total = $amount_total + $tax - $discount;
             if(!empty($coupon_data)){
-                $ret = $this->processCouponData($coupon_data,(($amount_total+(float)$package_exttra_hour_price) - $discount),$user_id,$request);
+                $ret = $this->processCouponData($coupon_data,(($amount_total) - $discount),$user_id,$request);
                 if($ret['status'] == 1){
                     $o_data['coupon_applied_status'] = (string)$ret['status'];
                     $o_data['coupon_message'] = "coupon applied successfully";
