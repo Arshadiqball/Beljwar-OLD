@@ -1304,6 +1304,7 @@ class PackageBookingController extends Controller
         ]);
 
         try {
+            $package_exttra_hour_price=0;
             $tax_data = Setting::where(['meta_key'=>'tax'])->get()->first();
             $tax_percentage = $tax_data->meta_value;
             
@@ -1383,7 +1384,7 @@ class PackageBookingController extends Controller
                         }
 
                         $times = $this->calculatePhaseHours($package_slot_to,$slot_to,$morning_slot_start,$morning_slot_end,$afternonn_slot_from,$afternonn_slot_end,$evening_slot_start,$evening_slot_end);
-
+                        //printr($rate->toArray());
                         $morning_rate = $times['morning_hours'] * $rate->morning_rate??0;
                         $afternoon_rate = $times['afternoon_hours'] * $rate->afternoon_rate??0;
                         $evening_rate = $times['evening_hours'] * $rate->evening_rate??0;
@@ -1464,18 +1465,18 @@ class PackageBookingController extends Controller
 
 
             }
-            $amount_total = $sub_total + $booking->add_on_total	 + $booking->extra_product_prices;
+            $amount_total = $sub_total + $booking->add_on_total	 + $booking->extra_product_prices + (float)$package_exttra_hour_price;
 
             $tax = ( ($amount_total ) * $tax_percentage) /  100;
             $grand_total = $amount_total + $tax;
             
             $exttra_new_price = 0;
+            $refund	= 0;
             if($grand_total > $booking->grand_total){
                 $exttra_new_price = $grand_total - $booking->grand_total;
             }else{
-                $exttra_new_price =  $booking->grand_total - $grand_total;
+                $refund	= $booking->grand_total - $grand_total;
             }
-            
             
             $booking->booking_date      = date('Y-m-d', strtotime($request->input('date')));
             $booking->reschedule_reason = $request->input('reschedule_reason');
@@ -1483,16 +1484,19 @@ class PackageBookingController extends Controller
             $booking->slot_to           = $request->input('slot_to');
             $booking->reschedule_price  = $exttra_new_price;
             $booking->booking_status    = config('global.order_status_accepted');
+            $booking->new_grand_total   = $grand_total;
+            $booking->reschedule_refund_amount	        = $refund;
+            $booking->is_rescheduled    = 1;
             $booking->save();
 
-            //ModifyRequest::where('booking_id', $booking->id)->delete();
-
+            ModifyRequest::where('booking_id', $booking->id)->delete();
+            exec("php " . base_path() . "/artisan app:reschedule-mail " . $booking->id . " > /dev/null 2>&1 & ");
             // Return success response
             return response()->json(['success' => true, 'message' => 'Appointment rescheduled successfully']);
         } catch (\Exception $e) {
 
             // Return error response
-            return response()->json(['success' => false, 'message' => 'Failed to reschedule the appointment. Please try again later.'], 500);
+            return response()->json(['success' => false, 'message' => 'Failed to reschedule the appointment. Please try again later.'.$e->getMessage()], 500);
         }
     }
     private function calculatePhaseHours($start_time, $end_time,$morning_start,$morning_end,$afternoon_start,$afternoon_end,$evening_start,$evening_end) {
