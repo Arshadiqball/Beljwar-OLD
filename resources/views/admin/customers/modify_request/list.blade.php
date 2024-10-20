@@ -206,7 +206,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
                                     @if($booking->booking_status == 1)
                                         <a class="dropdown-item" id="cancelBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Cancel</a>
                                     @endif
-                                    <a class="dropdown-item text-danger" id="confirmDeleteBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Delete</a>
+                                    <!--<a class="dropdown-item text-danger" id="confirmDeleteBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Delete</a>-->
                                 </div>
                             </div>
 
