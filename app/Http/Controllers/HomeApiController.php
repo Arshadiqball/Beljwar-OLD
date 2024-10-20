@@ -2327,7 +2327,7 @@ class HomeApiController extends Controller
                     $booking->need_update_on_email_whatsap = $temp_data->need_update_on_email_whatsap??0;
                     $booking->created_by =$temp_data->user_id;
                     $booking->offer_id = $temp_data->offer_id;
-                    $booking->profile_title = $temp_data->profile_title;
+                    $booking->profile_title = $temp_data->profile_title ?? "Mr";
                     $booking->first_name = $temp_data->first_name;
                     $booking->last_name = $temp_data->last_name;
                     $booking->email = strtolower($temp_data->email);
