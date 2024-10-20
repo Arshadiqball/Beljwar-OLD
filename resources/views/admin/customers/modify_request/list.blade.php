@@ -187,6 +187,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
                         <td>
                             {{web_date_in_timezone($booking->booking_date,'d-M-Y')}}<br>
                             {{ date("h:i A", strtotime($booking->slot_from))}}-{{ date("h:i A", strtotime($booking->slot_to))}}
+                           
                         </td>
 
 
@@ -198,8 +199,10 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
                                     <a class="dropdown-item" href="{{ route('admin.modify_request.view', [ 'id' => $booking->id]) }}">View</a>
+                                    @if(in_array(strtolower($booking->modifyRequest->request_title??''),['some other date','same return time, but less total hours','same no.of hours, but a later return time']))
+                                    
                                     <a class="dropdown-item" id="rescheduleBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Reshedule</a>
-                                        
+                                    @endif 
                                     @if($booking->booking_status == 1)
                                         <a class="dropdown-item" id="cancelBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Cancel</a>
                                     @endif

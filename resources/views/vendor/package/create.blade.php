@@ -141,6 +141,13 @@ if (!function_exists('ifProductActive')) {
                             <input type="number" name="offer_price" class="form-control frmt_price" data-parsley-required-message="Enter offer price" value="{{ $offer_price }}">
                         </div>
                     </div>
+                    
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Duration</label>
+                            <input type="number" name="duration" class="form-control" data-parsley-required-message="Enter Duration in hours" value="{{ $duration }}">
+                        </div>
+                    </div>
 
                     <div class="col-md-4">
                         <div class="form-group">

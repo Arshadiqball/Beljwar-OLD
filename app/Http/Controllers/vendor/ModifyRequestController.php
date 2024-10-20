@@ -56,7 +56,7 @@ class ModifyRequestController extends Controller
                 $query->where('booking_type', 'yatch');
             });*/
 
-        $booking_list = Bookings::with(['package','yatch','provider'])->whereHas('modifyRequest') ;
+        $booking_list = Bookings::with(['package','yatch','provider','modifyRequest'])->whereHas('modifyRequest') ;
         if(!empty($vendorId )){
             $booking_list=$booking_list->where('provider_user_id',$vendorId);
         }
@@ -162,7 +162,7 @@ class ModifyRequestController extends Controller
 
         $bookings = $query->paginate(10);
         $booking_list=$booking_list->orderBy('id','desc')->paginate(10);
-        // dd($booking_list);
+         //dd($booking_list->toArray());
         // Pass the yachts data to the view
         return view('admin.customers.modify_request.list', compact('page_heading', 'type','booking_list', 'user_id', 'bookings', 'editstatus'));
 

@@ -214,6 +214,7 @@ class PackageController extends Controller
         $videos = [];
         $lattitude = null;
         $longitude = null;
+        $duration='';
 
         // get the package categories where deleted is 0
         $package_categories = Categories::GetFormatedCategories();
@@ -245,7 +246,7 @@ class PackageController extends Controller
 
         $products = [];
 
-        return view('vendor.package.create', compact('vendors', 'page_heading', 'id', 'categories', 'name', 'sub_title', 'price', 'offer_price', 'what_includes', 'package_details', 'departure_info', 'return_info', 'additional_info', 'cancellation_policy', 'faq_info', 'help_info', 'location', 'starting_point', 'yatch_id', 'medias', 'package_categories', 'user_id', 'type', 'addons', 'yatches', 'facilities', 'facilities_master', 'addons_master', 'productCategories', 'products', 'lattitude', 'longitude', 'videos', 'package_includes', 'includes'));
+        return view('vendor.package.create', compact('vendors', 'page_heading','duration', 'id', 'categories', 'name', 'sub_title', 'price', 'offer_price', 'what_includes', 'package_details', 'departure_info', 'return_info', 'additional_info', 'cancellation_policy', 'faq_info', 'help_info', 'location', 'starting_point', 'yatch_id', 'medias', 'package_categories', 'user_id', 'type', 'addons', 'yatches', 'facilities', 'facilities_master', 'addons_master', 'productCategories', 'products', 'lattitude', 'longitude', 'videos', 'package_includes', 'includes'));
     }
 
 
@@ -309,7 +310,7 @@ class PackageController extends Controller
         $longitude = $package->longitude;
         $starting_point = $package->starting_point;
         $yatch_id = $package->yatch_id;
-
+        $duration=$package->duration;
         $includes = $package->includes;
 
         // Get images and videos media from static function
@@ -343,7 +344,7 @@ class PackageController extends Controller
         $vendors = VendorUserDetail::all();
         $vendor_id = $user_id;
 
-        return view('vendor.package.create', compact('page_heading', 'id', 'categories', 'name', 'sub_title', 'price', 'what_includes', 'package_details', 'departure_info', 'return_info', 'additional_info', 'cancellation_policy', 'faq_info', 'help_info', 'location', 'starting_point', 'yatch_id', 'medias', 'package_categories', 'user_id', 'type', 'addons', 'yatches', 'facilities', 'facilities_master', 'addons_master', 'products', 'productCategories', 'offer_price', 'lattitude', 'longitude', 'videos', 'includes', 'package_includes','vendors','vendor_id'));
+        return view('vendor.package.create', compact('page_heading', 'id','duration', 'categories', 'name', 'sub_title', 'price', 'what_includes', 'package_details', 'departure_info', 'return_info', 'additional_info', 'cancellation_policy', 'faq_info', 'help_info', 'location', 'starting_point', 'yatch_id', 'medias', 'package_categories', 'user_id', 'type', 'addons', 'yatches', 'facilities', 'facilities_master', 'addons_master', 'products', 'productCategories', 'offer_price', 'lattitude', 'longitude', 'videos', 'includes', 'package_includes','vendors','vendor_id'));
     }
 
 
@@ -556,6 +557,7 @@ class PackageController extends Controller
                 $package->starting_point = $request->txt_starting_point;
                 $package->yatch_id = $request->yatch_id;
                 $package->sub_title = $request->sub_title ?? "";
+                $package->duration=$request->duration??1;
 
                 // Save the package to the database
                 $package->save();

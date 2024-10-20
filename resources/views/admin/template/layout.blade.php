@@ -44,6 +44,18 @@
 
         </ul>
     </li>
+     <li>
+         <div class="iocn-link">
+                <a href="{{ route('admin.yatch.index', ['type'=> 'admin', 'user_id'=> 'all']) }}"><i class='bx bx-tachometer'></i>
+                <span class="link_name">All Yatches</span></a>
+        </div>
+            </li>
+            <li>
+                <div class="iocn-link">
+                <a href="{{route('admin.package.index', ['type'=> 'admin', 'user_id'=> 'all'])}}"><i class='bx bx-tachometer'></i>
+                <span class="link_name">All Packages</span></a>
+                </div>
+            </li>
 
     <li>
         <div class="iocn-link">
@@ -91,12 +103,7 @@
         </div>
         <ul class="sub-menu">
 
-          {{--  <li>
-                <a href="{{ route('admin.yatch.index', ['type'=> 'admin', 'user_id'=> 'all']) }}">All Yatchs</a>
-            </li>
-            <li>
-                <a href="{{route('admin.package.index', ['type'=> 'admin', 'user_id'=> 'all'])}}">All Packages</a>
-            </li>--}}
+          
 
             <li>
                 <a href="{{ route('admin.yacht_booking.index_v2', ['type' => 'Admin', 'user_id' => 'all', 'editstatus' => 'true']) }}">Yatch Booking </a>
