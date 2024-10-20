@@ -2377,7 +2377,7 @@ class HomeApiController extends Controller
                     $output['invoice_id'] = (string)$booking->booking_id;
                     
                     $user=User::find($user_id);
-                    if($temp_data->payment_type != PAYMENT_TYPE_WALLET){
+                    if($temp_data->payment_type == PAYMENT_TYPE_WALLET){
                         $user->wallet_amount = $user->wallet_amount - $booking->grand_total;
                         $user->updated_at = gmdate('Y-m-d H:i:s');
                         $user->save();

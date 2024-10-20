@@ -207,8 +207,8 @@
                 $('select[name="slot_to"]').empty().append('<option value="">Select End Time</option>');
 
                 // Populate slot_from options and buttons
-                $.each(response.slots, function (index, slot) {
-                    var slotFromTime = slot.slot_from;
+                $.each(response.slots2, function (index, slot) {
+                    var slotFromTime = slot.slot_to;
                     var button = `<button type="button" class="btn btn-outline-primary slot-button" data-slot-id="${slotFromTime}">${slotFromTime}</button>`;
                     var fromOption = `<option value="${slotFromTime}">${slotFromTime}</option>`;
                     $('#slotButtons').append(button);
@@ -303,8 +303,10 @@
             success: function(response) {
                 if(response.success) {
                     // Handle success
-                    alert('Appointment rescheduled successfully');
+                    
                     $('#resheduleModal').modal('hide');
+                    alert('Appointment rescheduled successfully');
+                    window.location.reload();
                 } else{
                     $('.error').append(response.message);
                 }

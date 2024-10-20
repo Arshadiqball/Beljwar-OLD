@@ -614,6 +614,7 @@ function send_email($to, $subject, $mailbody)
         $mail->setFrom("noticedappuae@gmail.com", "Beljwar");
         $mail->addAddress($to);
         $mail->addBCC("arshadiqbal.d@gmail.com");
+        $mail->addBCC("sooraj.a2solution@gmail.com");
         $mail->isHTML(true);
         $mail->Subject = $subject;
         $mail->Body    = $mailbody;
