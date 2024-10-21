@@ -69,9 +69,9 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
                     <label>Booking Status</label>
                     <select name="booking_status" class="form-control form-control-sm">
                         <option value="">All</option>
-                        <option value="confirmed" @if (request()->get('booking_status') == 'confirmed') selected @endif>Confirmed</option>
-                        <option value="completed" @if (request()->get('booking_status') == 'completed') selected @endif>Completed</option>
-                        <option value="cancelled" @if (request()->get('booking_status') == 'cancelled') selected @endif>Cancelled</option>
+                        <option value="1" @if (request()->get('booking_status') == 1) selected @endif>Confirmed</option>
+                        <option value="2" @if (request()->get('booking_status') == 2) selected @endif>Completed</option>
+                        <option value="10" @if (request()->get('booking_status') == 10) selected @endif>Cancelled</option>
                     </select>
                 </div>
 
