@@ -1133,7 +1133,7 @@ class YachtBookingController extends Controller
 
     private function excelReporting($users_db, $booking_list)
     {
-        $list = $booking_list->orderBy('id', 'desc')->get(); 
+        $list = $booking_list; 
         $rows = array();
         $i = 1;
     
