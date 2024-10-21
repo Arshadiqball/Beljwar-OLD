@@ -1610,7 +1610,7 @@ class PackageBookingController extends Controller
 
 
             }
-            $amount_total = $sub_total + $booking->add_on_total	 + $booking->extra_product_prices + (float)$package_exttra_hour_price;
+            $amount_total = $sub_total + $booking->add_on_total	 + $booking->extra_product_prices;
 
             $tax = ( ($amount_total ) * $tax_percentage) /  100;
             $grand_total = $amount_total + $tax;
