@@ -2625,7 +2625,7 @@ class YatchController extends Controller
                         // $o_data['evening_rate'] = $evening_rate;
                         // $o_data['times'] = $times;
                         $package_exttra_hour_price = $morning_rate + $afternoon_rate + $evening_rate;
-                        $sub_total = $sub_total + $package_exttra_hour_price;
+                        $sub_total = $sub_total;
                         // $tax = ($sub_total * $tax_percentage) /  100;
                         // $grand_total = $sub_total + $tax;
 
@@ -2695,7 +2695,7 @@ class YatchController extends Controller
 
         }
 
-        $amount_total = $sub_total + $addon_prices + $extra_product_prices;
+        $amount_total = $sub_total + $addon_prices + $extra_product_prices + (float) $package_exttra_hour_price;
         if($offer_id > 0){
             $offer_data = YachtOffer::where(['id'=>$offer_id])->get()->first();
             if($offer_data){

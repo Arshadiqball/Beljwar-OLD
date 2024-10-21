@@ -1539,7 +1539,7 @@ class PackageBookingController extends Controller
                         // $o_data['evening_rate'] = $evening_rate;
                         // $o_data['times'] = $times;
                         $package_exttra_hour_price = $morning_rate + $afternoon_rate + $evening_rate;
-                        $sub_total = $sub_total + $package_exttra_hour_price;
+                        $sub_total = $sub_total;
                         // $tax = ($sub_total * $tax_percentage) /  100;
                         // $grand_total = $sub_total + $tax;
 
@@ -1610,7 +1610,7 @@ class PackageBookingController extends Controller
 
 
             }
-            $amount_total = $sub_total + $booking->add_on_total	 + $booking->extra_product_prices;
+            $amount_total = $sub_total + $booking->add_on_total	 + $booking->extra_product_prices + (float)$package_exttra_hour_price;
 
             $tax = ( ($amount_total ) * $tax_percentage) /  100;
             $grand_total = $amount_total + $tax;
