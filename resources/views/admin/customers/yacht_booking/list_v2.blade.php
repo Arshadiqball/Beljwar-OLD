@@ -158,26 +158,8 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
                         <td>
 
 
-
-                            @if ($editstatus)
-
-                            <select class="form-control" name="status" id="status" data-bookingid="{{$booking->id}}" data-url="{{ route('admin.change_booking.status') }}">
-                                <option value="{{$booking->booking_status}}" selected>{{ucfirst(get_booking_status_text($booking->booking_status))}}</option>
-
-                                @php
-                                $nextStatus = nextBookingStatusUpdated($booking->booking_status);
-
-                                @endphp
-
-                                @if ($nextStatus)
-                                <option value="{{$nextStatus}}">{{ucfirst(get_booking_status_text($nextStatus))}}</option>
-
-                                @endif
-
-                            </select>
-                            @else
-                            <span class="text-uppercase">{{ ucfirst(get_booking_status_text($booking->booking_status)) }}</span>
-                            @endif
+                        <span class="text-uppercase">{{ ucfirst(get_booking_status_text($booking->booking_status)) }}</span>
+                            
 
                         </td>
 
