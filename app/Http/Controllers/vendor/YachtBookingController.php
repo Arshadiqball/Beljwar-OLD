@@ -224,6 +224,8 @@ class YachtBookingController extends Controller
         ,'bookings.grand_total'
         ,'bookings.slot_from'
         ,'bookings.slot_to'
+        ,'bookings.dial_code'
+        ,'bookings.phone_number'
         )
         ->where('booking_type','yatch')->where('booking_status', '<>', 0);;
         if(!empty($vendorId )){
@@ -342,6 +344,8 @@ class YachtBookingController extends Controller
         ,'bookings.grand_total'
         ,'bookings.slot_from'
         ,'bookings.slot_to'
+        ,'bookings.dial_code'
+        ,'bookings.phone_number'
         )->orderBy('id', 'desc');
 
 
@@ -1151,7 +1155,7 @@ class YachtBookingController extends Controller
             $customer_name = $booking->first_name . ' ' . $booking->last_name;
             $customer_email = $booking->email;
 
-            $customer_phone = '+' . ($booking->customer->dial_code ?? '') . ' ' . ($booking->customer->phone ?? '');
+            $customer_phone = '+' . ($booking->dial_code ?? '') . ' ' . ($booking->phone_number ?? '');
     
             // Captain information
             $captain_name = $booking->yatch->captain_name ?? '-';
