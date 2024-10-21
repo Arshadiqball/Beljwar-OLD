@@ -214,7 +214,7 @@ $trashed=1;
 
                             <div class="text-right">
                                 <span class="text-muted">No. of Guests</span>
-                                <h6>{{$booking_list->no_of_adults}} Adults & {{$booking_list->no_of_children}} Childern</h6>
+                                <h6>{{$booking->yatch->capacity}}</h6>
                             </div>
 
 
