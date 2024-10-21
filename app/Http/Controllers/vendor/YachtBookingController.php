@@ -327,10 +327,6 @@ class YachtBookingController extends Controller
         }
 
 
-        if ($export) {
-            return $this->excelReporting($query, $booking_list);
-        }
-
         $booking_list = $booking_list->groupBy('bookings.booking_id'
         ,'bookings.provider_user_id'
         ,'bookings.yatch_id'
@@ -346,9 +342,16 @@ class YachtBookingController extends Controller
         ,'bookings.grand_total'
         ,'bookings.slot_from'
         ,'bookings.slot_to'
-        )->orderBy('id', 'desc')
-        ->paginate(10);
+        )->orderBy('id', 'desc');
+
+
+        if ($export) {
+            return $this->excelReporting($booking_list, $booking_list);
+        }
+
+        $booking_list->paginate(10);
         $bookings = $booking_list;
+        
         // Pass the yachts data to the view
         return view('admin.customers.yacht_booking.list_v2', compact('page_heading', 'type','booking_list', 'user_id', 'bookings', 'editstatus'));
 
