@@ -1136,7 +1136,7 @@ class YachtBookingController extends Controller
 
     private function excelReporting($users_db, $booking_list)
     {
-        $list = $booking_list; 
+        $list = $booking_list->get(); 
         $rows = array();
         $i = 1;
     
