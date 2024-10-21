@@ -207,7 +207,7 @@ class YachtBookingController extends Controller
         if ($user_id != Auth::id() && Auth::user()->user_type_id !== 1) {
             return redirect()->route('admin.restricted_page');
         }
-        $booking_list = Bookings::with(['package','yatch','provider'])->where('booking_type','yatch');
+        $booking_list = Bookings::with(['package','yatch','provider'])->where('booking_type','yatch')->where('booking_status', '<>', 0);;
         if(!empty($vendorId )){
             $booking_list=$booking_list->where('provider_user_id',$vendorId);
         }
