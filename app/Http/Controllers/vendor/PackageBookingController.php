@@ -200,7 +200,7 @@ class PackageBookingController extends Controller
         $vendorId = request()->query('vendorid');
         $editstatus = request()->query('editstatus');
 
-        $booking_list = Bookings::with(['package','yatch','provider', 'booking_products', 'booking_addons'])
+        $booking_list = Bookings::with(['package','yatch','provider', 'booking_products', 'booking_addons', 'customer'])
         ->select('bookings.booking_id', DB::raw('MAX(bookings.id) as id'),
         'bookings.provider_user_id',
         'bookings.booking_date',
@@ -216,6 +216,9 @@ class PackageBookingController extends Controller
         ,'bookings.grand_total'
         ,'bookings.slot_from'
         ,'bookings.slot_to'
+        ,'bookings.discount'
+        ,'bookings.dial_code'
+        ,'bookings.phone_number'
         )
         ->where('booking_type','pacakge')->where('booking_status', '<>', 0);
         // If the booking status is provided then add the where clause
@@ -280,6 +283,9 @@ class PackageBookingController extends Controller
         ,'bookings.grand_total'
         ,'bookings.slot_from'
         ,'bookings.slot_to'
+        ,'bookings.discount'
+        ,'bookings.dial_code'
+        ,'bookings.phone_number'
         )->orderBy('id', 'desc');
 
         // if user id is not equals to the current logged-in user id, then check if it's not admin then redirect to restricted page
@@ -981,7 +987,7 @@ class PackageBookingController extends Controller
             // Customer Information
             $customer_name = $booking->first_name . ' ' . $booking->last_name;
             $customer_email = $booking->email;
-            $customer_phone = '+' . ($booking->user->dial_code ?? '') . ' ' . ($booking->user->phone ?? '-');
+            $customer_phone = '+' . ($booking->dial_code ?? '') . ' ' . ($booking->phone_number ?? '-');
     
             // Provider Information
             $provider_name = $booking->provider->name ?? 'N/A';
@@ -989,10 +995,14 @@ class PackageBookingController extends Controller
             $provider_phone = '+' . ($booking->provider->dial_code ?? '') . ' ' . ($booking->provider->phone ?? '-');
     
             // Products
-            $products = "";
+            $products = [];
             foreach ($booking->booking_products as $product) {
-                $products .= $product->name ?? "" . " x " . $product->qty ?? "" . "\n";
+                $name = $product->product->name ?? "";
+                $qty = $product->qty ?? "";
+                $products[] = "{$name} x {$qty}";
             }
+            $products = implode(", ", $products);
+            
     
             // Addons
             $addons = "";
