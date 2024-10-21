@@ -8,6 +8,7 @@ use App\Models\Vendor\Yatch;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Validator;
+use DateTime;
 use Illuminate\Support\Facades\Auth;
 use App\Models\CountryModel;
 use App\Models\Facility;
@@ -128,12 +129,12 @@ class YachtBookingController extends Controller
 
         // if order min amount then filter by total amount greater than or equal to the order min amount
         if ($order_min_amount) {
-            $query->where('total', '>=', $order_min_amount);
+            $query->where('grand_total', '>=', $order_min_amount);
         }
 
         // if order max amount then filter by total amount less than or equal to the order max amount
         if ($order_max_amount) {
-            $query->where('total', '<=', $order_max_amount);
+            $query->where('grand_total', '<=', $order_max_amount);
         }
 
 
@@ -207,7 +208,24 @@ class YachtBookingController extends Controller
         if ($user_id != Auth::id() && Auth::user()->user_type_id !== 1) {
             return redirect()->route('admin.restricted_page');
         }
-        $booking_list = Bookings::with(['package','yatch','provider'])->where('booking_type','yatch')->where('booking_status', '<>', 0);;
+        $booking_list = Bookings::with(['package','yatch','provider'])
+        ->select('bookings.booking_id', DB::raw('MAX(bookings.id) as id'),
+        'bookings.provider_user_id',
+        'bookings.booking_date',
+        'bookings.yatch_id'
+        ,'bookings.package_id'
+        ,'bookings.first_name'
+        ,'bookings.last_name'
+        ,'bookings.email'
+        ,'bookings.booking_status'
+        ,'bookings.booking_type'
+        ,'bookings.sub_total'
+        ,'bookings.tax'
+        ,'bookings.grand_total'
+        ,'bookings.slot_from'
+        ,'bookings.slot_to'
+        )
+        ->where('booking_type','yatch')->where('booking_status', '<>', 0);;
         if(!empty($vendorId )){
             $booking_list=$booking_list->where('provider_user_id',$vendorId);
         }
@@ -221,45 +239,45 @@ class YachtBookingController extends Controller
         } 
 
         if ($user_id !== "all") {
-            $query->where('user_id', $user_id);
+            $booking_list->where('user_id', $user_id);
         }
 
         if ($vendorId) {
-            $query->where('vendor_id', $vendorId);
+            $booking_list->where('vendor_id', $vendorId);
         }
 
 
         // if customer name then filter by user.name by lowercasing the name
         if ($customer_name) {
-            $query->whereHas('user', function ($q) use ($customer_name) {
+            $booking_list->whereHas('customer', function ($q) use ($customer_name) {
                 $q->whereRaw('LOWER(name) like ?', ['%' . strtolower($customer_name) . '%']);
             });
         }
 
         // if customer email then filter by user.email by lowercasing the email
         if ($customer_email) {
-            $query->whereHas('user', function ($q) use ($customer_email) {
+            $booking_list->whereHas('customer', function ($q) use ($customer_email) {
                 $q->whereRaw('LOWER(email) like ?', ['%' . strtolower($customer_email) . '%']);
             });
         }
 
         // if vendor name then filter by vendor.name by lowercasing the name
         if ($vendor_name) {
-            $query->whereHas('yacht.user', function ($q) use ($vendor_name) {
+            $booking_list->whereHas('yatch.user', function ($q) use ($vendor_name) {
                 $q->whereRaw('LOWER(name) like ?', ['%' . strtolower($vendor_name) . '%']);
             });
         }
 
         // if vendor email then filter by vendor.email by lowercasing the email
         if ($vendor_email) {
-            $query->whereHas('yacht.user', function ($q) use ($vendor_email) {
+            $booking_list->whereHas('yatch.user', function ($q) use ($vendor_email) {
                 $q->whereRaw('LOWER(email) like ?', ['%' . strtolower($vendor_email) . '%']);
             });
         }
 
         // if yacht name then filter by yacht.name by lowercasing the name
         if ($yacht_name) {
-            $query->whereHas('yacht', function ($q) use ($yacht_name) {
+            $booking_list->whereHas('yatch', function ($q) use ($yacht_name) {
                 $q->whereRaw('LOWER(name) like ?', ['%' . strtolower($yacht_name) . '%']);
             });
         }
@@ -279,12 +297,12 @@ class YachtBookingController extends Controller
 
         // if order min amount then filter by total amount greater than or equal to the order min amount
         if ($order_min_amount) {
-            $query->where('total', '>=', $order_min_amount);
+            $booking_list->where('grand_total', '>=', $order_min_amount);
         }
 
         // if order max amount then filter by total amount less than or equal to the order max amount
         if ($order_max_amount) {
-            $query->where('total', '<=', $order_max_amount);
+            $booking_list->where('grand_total', '<=', $order_max_amount);
         }
 
 
@@ -292,18 +310,20 @@ class YachtBookingController extends Controller
         if ($from_date) {
 
             // Convert the date to the date and time format 08-May-2024 04:21 AM to set the time to 00:00:00
-            $from_date = date('d-M-Y h:i A', strtotime($from_date . " 00:00:00"));
+            $from_date = DateTime::createFromFormat('d/m/Y H:i:s', $from_date . ' 00:00:00')
+                ->format('d-M-Y h:i A');
 
-            $query->where('date', '>=', $from_date);
+            $booking_list->where('booking_date', '>=', $from_date);
         }
 
         // if to date then filter by date less than or equal to the to date
         if ($to_date) {
 
-            // Convert the date to the date and time format to set the time to 23:59:59
-            $to_date = date('d-M-Y h:i A', strtotime($to_date . " 23:59:59"));
 
-            $query->where('date', '<=', $to_date);
+            $to_date = DateTime::createFromFormat('d/m/Y H:i:s', $to_date . ' 00:00:00')
+            ->format('d-M-Y h:i A');     
+            
+            $booking_list->where('booking_date', '<=', $to_date);
         }
 
 
@@ -311,10 +331,24 @@ class YachtBookingController extends Controller
             return $this->excelReporting($query, $booking_list);
         }
 
-        $bookings = $query->paginate(10);
-        // dd($bookings);
-        $booking_list=$booking_list->orderBy('id','desc')->paginate(10);
-       // dd($booking_list);
+        $booking_list = $booking_list->groupBy('bookings.booking_id'
+        ,'bookings.provider_user_id'
+        ,'bookings.yatch_id'
+        ,'bookings.package_id'
+        ,'bookings.first_name'
+        ,'bookings.last_name'
+        ,'bookings.email'
+        ,'bookings.booking_date'
+        ,'bookings.booking_status'
+        ,'bookings.booking_type'
+        ,'bookings.sub_total'
+        ,'bookings.tax'
+        ,'bookings.grand_total'
+        ,'bookings.slot_from'
+        ,'bookings.slot_to'
+        )->orderBy('id', 'desc')
+        ->paginate(10);
+        $bookings = $booking_list;
         // Pass the yachts data to the view
         return view('admin.customers.yacht_booking.list_v2', compact('page_heading', 'type','booking_list', 'user_id', 'bookings', 'editstatus'));
 

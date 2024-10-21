@@ -300,52 +300,6 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
         "responsive": true,
     });
 
-    $(document).on('click', '#rescheduleBtn', function() {
-        var bookingId = $(this).data('id'); // Get appointment ID from the clicked link
-
-        // Perform AJAX call to fetch the modal HTML
-        $.ajax({
-            url: '{{ config('app.url') }}/admin/customers/package_booking/' + bookingId + '/reschedule',
-            method: 'GET',
-            success: function(response) {
-                // Remove existing modal if any
-                $('#resheduleModal').remove();
-
-                // Append the new modal to the body
-                $('body').append(response.html);
-
-                // Show the modal
-                $('#resheduleModal').modal('show');
-            },
-            error: function(xhr, status, error) {
-                console.error('Error fetching modal:', error);
-            }
-        });
-    });
-
-    $(document).on('click', '#cancelBtn', function() {
-        var bookingId = $(this).data('id'); // Get appointment ID from the clicked link
-
-        // Perform AJAX call to fetch the modal HTML
-        $.ajax({
-            url: '{{ config('app.url') }}/admin/customers/package_booking/' + bookingId + '/cancel',
-            method: 'GET',
-            success: function(response) {
-                // Remove existing modal if any
-                $('#cancelModal').remove();
-
-                // Append the new modal to the body
-                $('body').append(response.html);
-
-                // Show the modal
-                $('#cancelModal').modal('show');
-            },
-            error: function(xhr, status, error) {
-                console.error('Error fetching modal:', error);
-            }
-        });
-    });
-
     // Initialize Flatpickr for the "from" date
     const fromDatePicker = flatpickr("#from_date", {
         // minDate: "today",
@@ -355,7 +309,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
 
     // Initialize Flatpickr for the "to" date
     const toDatePicker = flatpickr("#to_date", {
-        minDate: "today",
+        // minDate: "today",
         dateFormat: "d/m/Y",
         onChange: checkDates // Call checkDates on change
     });

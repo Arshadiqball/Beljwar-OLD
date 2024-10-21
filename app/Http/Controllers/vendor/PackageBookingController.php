@@ -229,19 +229,18 @@ class PackageBookingController extends Controller
         if($request->from_date != ''){
             $booking_list= $booking_list->whereDate('booking_date','<=',date('Y-m-d',strtotime($request->to_date)));
         }
-        if($customer_name){
-            $booking_list = $booking_list->where(function($query) use ($customer_name) {
-                $query->where('first_name', 'like', '%' . $customer_name . '%')
-                      ->orWhere('last_name', 'like', '%' . $customer_name . '%');
+         // if customer name then filter by user.name by lowercasing the name
+         if ($customer_name) {
+            $booking_list->whereHas('customer', function ($q) use ($customer_name) {
+                $q->whereRaw('LOWER(name) like ?', ['%' . strtolower($customer_name) . '%']);
             });
-
-
         }
-        if($customer_email){
 
-            $booking_list = $booking_list->where(['email'=>$customer_email]);
-
-
+        // if customer email then filter by user.email by lowercasing the email
+        if ($customer_email) {
+            $booking_list->whereHas('customer', function ($q) use ($customer_email) {
+                $q->whereRaw('LOWER(email) like ?', ['%' . strtolower($customer_email) . '%']);
+            });
         }
 
         // If the package name is provided then add the where clause with lowercase name
@@ -251,15 +250,17 @@ class PackageBookingController extends Controller
             });
         }
 
-        if ($vendor_email) {
-            $booking_list->whereHas('provider', function ($q) use ($vendor_email) {
-                $q->where(DB::raw('LOWER(email)'), 'like', '%' . strtolower($vendor_email) . '%');
+        // if vendor name then filter by vendor.name by lowercasing the name
+        if ($vendor_name) {
+            $booking_list->whereHas('yatch.user', function ($q) use ($vendor_name) {
+                $q->whereRaw('LOWER(name) like ?', ['%' . strtolower($vendor_name) . '%']);
             });
         }
 
-        if ($vendor_name) {
-            $booking_list->whereHas('provider', function ($q) use ($vendor_name) {
-                $q->where(DB::raw('LOWER(name)'), 'like', '%' . strtolower($vendor_name) . '%');
+        // if vendor email then filter by vendor.email by lowercasing the email
+        if ($vendor_email) {
+            $booking_list->whereHas('yatch.user', function ($q) use ($vendor_email) {
+                $q->whereRaw('LOWER(email) like ?', ['%' . strtolower($vendor_email) . '%']);
             });
         }
         
