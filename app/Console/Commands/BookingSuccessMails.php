@@ -34,7 +34,7 @@ class BookingSuccessMails extends Command
         
         $id = $this->argument("id");
         $booking = Bookings::find($id);
-        printr($booking->toArray());
+        //printr($booking->toArray());
         $user_id= $booking->user_id;
         $user=User::find($user_id);
         
@@ -47,6 +47,7 @@ class BookingSuccessMails extends Command
                         send_email($user->email,'New Booking',$mailbody);
                         
                         if($user->email != $booking->email){
+                            echo $booking->email;
                             $mailbody =  view("emails.booking-package_someone",compact('booking_list', 'user', 'package', 'package_exttra_hour_price'));
                             send_email($booking->email,'New Booking',$mailbody);
                         }
