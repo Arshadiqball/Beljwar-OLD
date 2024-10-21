@@ -1093,11 +1093,9 @@ class YachtBookingController extends Controller
         return $returnRate();
     }
 
-
     private function excelReporting($users_db, $booking_list)
     {
-        // Assuming $users_db contains the same data as $booking_list used in your Blade file
-        $list = $booking_list->get(); // Fetch the booking list
+        $list = $booking_list->orderBy('desc')->get(); 
         $rows = array();
         $i = 1;
     
@@ -1120,12 +1118,10 @@ class YachtBookingController extends Controller
     
             $rows[$key]['i'] = $i;
             $rows[$key]['booking_id'] = $booking->booking_id;
-            $rows[$key]['yacht_rate_type'] = $booking->rates_type ?? '-';
-            $rows[$key]['yacht_hourly_rate'] = $booking->rate ?? '-';
-            $rows[$key]['order_total'] = $booking->total ?? '-';
+            $rows[$key]['order_total'] = $booking->sub_total ?? '-';
             $rows[$key]['order_discount'] = $booking->discount ?? '-';
             $rows[$key]['order_tax'] = $booking->tax ?? '-';
-            $rows[$key]['grand_total'] = YachtOrder::GrandTotalAmount($booking);
+            $rows[$key]['grand_total'] = $booking->grand_total;
             $rows[$key]['order_date'] = web_date_in_timezone($booking->created_at, 'd-M-Y h:i A');
             $rows[$key]['booking_for'] = ucfirst($booking->booking_for);
             $rows[$key]['booking_date'] = web_date_in_timezone($booking->booking_date, 'd-M-Y');
@@ -1150,8 +1146,6 @@ class YachtBookingController extends Controller
         $headings = [
             "#",
             "Booking id",
-            "Yacht Rate Type",
-            "Yacht Hourly Rate",
             "Order Total Amount",
             "Order Discount Amount",
             "Order Tax",
@@ -1177,7 +1171,6 @@ class YachtBookingController extends Controller
     
         // Generate filename
         $file_name = 'yacht_bookings_' . date('d_m_Y_h_i_s') . '.xlsx';
-    
         return ExcelExporter::exportToExcel($headings, $rows, $file_name);
     }
     

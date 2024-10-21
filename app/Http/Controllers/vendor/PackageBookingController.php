@@ -200,15 +200,29 @@ class PackageBookingController extends Controller
         $vendorId = request()->query('vendorid');
         $editstatus = request()->query('editstatus');
 
-        $booking_list = Bookings::with(['package','yatch','provider', 'booking_products', 'booking_addons'])->where('booking_type','pacakge');
+        $booking_list = Bookings::with(['package','yatch','provider', 'booking_products', 'booking_addons'])
+        ->select('bookings.booking_id', DB::raw('MAX(bookings.id) as id'),
+        'bookings.provider_user_id',
+        'bookings.booking_date',
+        'bookings.yatch_id'
+        ,'bookings.package_id'
+        ,'bookings.first_name'
+        ,'bookings.last_name'
+        ,'bookings.email'
+        ,'bookings.booking_status'
+        ,'bookings.booking_type'
+        ,'bookings.sub_total'
+        ,'bookings.tax'
+        ,'bookings.grand_total'
+        ,'bookings.slot_from'
+        ,'bookings.slot_to'
+        )
+        ->where('booking_type','pacakge')->where('booking_status', '<>', 0);
         // If the booking status is provided then add the where clause
         if($request->booking_status != ''){
             $booking_list = $booking_list->where(['booking_status'=>$request->booking_status]);
-        } else{
-            
-            $booking_list = $booking_list->whereIn('booking_status',[0,1]);
-        }
-
+        } 
+        
         if($request->from_date != ''){
             $booking_list= $booking_list->whereDate('booking_date','>=',date('Y-m-d',strtotime($request->from_date)));
         }
@@ -248,7 +262,25 @@ class PackageBookingController extends Controller
                 $q->where(DB::raw('LOWER(name)'), 'like', '%' . strtolower($vendor_name) . '%');
             });
         }
-        $booking_list=$booking_list->orderBy('id','desc');
+        
+        $booking_list = $booking_list->where(['booking_type'=>'pacakge']);
+        $booking_list = $booking_list->groupBy('bookings.booking_id'
+        ,'bookings.provider_user_id'
+        ,'bookings.yatch_id'
+        ,'bookings.package_id'
+        ,'bookings.first_name'
+        ,'bookings.last_name'
+        ,'bookings.email'
+        ,'bookings.booking_date'
+        ,'bookings.booking_status'
+        ,'bookings.booking_type'
+        ,'bookings.sub_total'
+        ,'bookings.tax'
+        ,'bookings.grand_total'
+        ,'bookings.slot_from'
+        ,'bookings.slot_to'
+        )->orderBy('id', 'desc');
+
         // if user id is not equals to the current logged-in user id, then check if it's not admin then redirect to restricted page
         if ($user_id != Auth::id() && Auth::user()->user_type_id !== 1) {
             return redirect()->route('admin.restricted_page');
@@ -964,7 +996,7 @@ class PackageBookingController extends Controller
             // Addons
             $addons = "";
             foreach ($booking->booking_addons as $addon) {
-                $addons .= $addon->addon_product->name . " x " . $addon->addon_product->qty . "\n";
+                $addons .= ($addon->addon_product->name ?? "") . " x " . ($addon->addon_product->qty ?? "") . "\n";
             }
     
             // Booking Data
@@ -972,10 +1004,10 @@ class PackageBookingController extends Controller
             $rows[$key]['booking_id'] = $booking->booking_id;
             $rows[$key]['products'] = $products;
             $rows[$key]['addons'] = $addons;
-            $rows[$key]['order_total'] = $booking->grand_total;
+            $rows[$key]['order_total'] = $booking->sub_total;
             $rows[$key]['order_discount'] = $booking->discount ?? 'N/A';
             $rows[$key]['order_tax'] = $booking->tax ?? 'N/A';
-            $rows[$key]['order_grand_total'] = $booking->grand_total;  // Assuming this is the total
+            $rows[$key]['order_grand_total'] = $booking->grand_total;  
             $rows[$key]['order_date'] = web_date_in_timezone($booking->created_at, 'd-M-Y h:i A');
             $rows[$key]['booking_date'] = web_date_in_timezone($booking->booking_date, 'd-M-Y');
             $rows[$key]['booking_status'] = ucfirst(get_booking_status_text($booking->booking_status));
