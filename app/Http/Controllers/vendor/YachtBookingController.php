@@ -349,7 +349,7 @@ class YachtBookingController extends Controller
             return $this->excelReporting($booking_list, $booking_list);
         }
 
-        $booking_list->paginate(10);
+        $booking_list = $booking_list->paginate(10);
         $bookings = $booking_list;
         
         // Pass the yachts data to the view
