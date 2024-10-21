@@ -419,12 +419,12 @@ $trashed=1;
                         <div class="">
                             <div>
                                 <span class="text-muted">Name</span>
-                                <h6>{{$booking_list->provider->name}}</h6>
+                                <h6>{{$booking_list->yatch->captain_name}}</h6>
                             </div>
                             <hr>
                             <div>
                                 <span class="text-muted">Phone Number</span>
-                                <h6>+971 589632584</h6>
+                                <h6>+{{$booking->yatch->captain_dial_code}} {{$booking->yatch->captain_phone}}</h6>
                             </div>
                         </div>
                     </div>

@@ -133,6 +133,13 @@
                                                                         </tr>
                                                                     @endif
 
+                                                                    @if(!empty($booking_list->coupon_discount) && $booking_list->coupon_discount != 0)
+                                                                        <tr>
+                                                                            <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Coupon Discount:</td>
+                                                                            <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking_list->coupon_discount}}</th>
+                                                                        </tr>
+                                                                    @endif
+
                                                                     <tr>
                                                                         <td style="width: 40%;border: 1px solid #eee; padding: 5px;">VAT:</td>
                                                                         <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking_list->tax}}</th>

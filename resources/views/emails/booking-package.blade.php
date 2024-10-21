@@ -66,6 +66,10 @@
                                                             <table width="100%" style="line-height: 28px; font-size: 14px;" cellpadding="0" cellspacing="0" role="presentation">
                                                                 <tbody>
                                                                     <tr>
+                                                                        <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Booking ID :</td>
+                                                                        <th style="border: 1px solid #eee; padding: 5px; text-align: right">{{$booking_list->id}}</th>
+                                                                    </tr>
+                                                                    <tr>
                                                                         <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Package Name :</td>
                                                                         <th style="border: 1px solid #eee; padding: 5px; text-align: right">{{$package->name}}</th>
                                                                     </tr>
@@ -120,6 +124,13 @@
                                                                         <tr>
                                                                             <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Discount:</td>
                                                                             <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking_list->discount}}</th>
+                                                                        </tr>
+                                                                    @endif
+
+                                                                    @if(!empty($booking_list->coupon_discount) && $booking_list->coupon_discount != 0)
+                                                                        <tr>
+                                                                            <td style="width: 40%;border: 1px solid #eee; padding: 5px;">Coupon Discount:</td>
+                                                                            <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{$booking_list->coupon_discount}}</th>
                                                                         </tr>
                                                                     @endif
 
