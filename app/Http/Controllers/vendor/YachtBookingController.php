@@ -215,6 +215,10 @@ class YachtBookingController extends Controller
         $query = YachtOrder::with(["yacht" => function ($query) {
             $query->withTrashed();
         }, "yacht.user", "yacht.yatchType"])->with("user")->orderBy("date", "desc");
+        
+        if($request->booking_status != ''){
+            $booking_list = $booking_list->where(['booking_status'=>$request->booking_status]);
+        } 
 
         if ($user_id !== "all") {
             $query->where('user_id', $user_id);
