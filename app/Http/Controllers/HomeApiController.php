@@ -1347,7 +1347,7 @@ class HomeApiController extends Controller
 
             }
 
-            $amount_total = $sub_total + $addon_prices + $extra_product_prices + (float)$package_exttra_hour_price;
+            $amount_total = $sub_total + $addon_prices + $extra_product_prices;
             if($offer_id > 0){
                 $offer_data = YachtOffer::where(['id'=>$offer_id])->get()->first();
                 if($offer_data){
@@ -2046,7 +2046,7 @@ class HomeApiController extends Controller
 
             }
 
-            $amount_total = $sub_total + $addon_prices + $extra_product_prices+ (float)$package_exttra_hour_price;
+            $amount_total = $sub_total + $addon_prices + $extra_product_prices;
             if($offer_id > 0){
                 $offer_data = YachtOffer::where(['id'=>$offer_id])->get()->first();
                 if($offer_data){
