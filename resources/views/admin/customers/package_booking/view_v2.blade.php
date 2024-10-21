@@ -424,7 +424,7 @@ $trashed=1;
                             <hr>
                             <div>
                                 <span class="text-muted">Phone Number</span>
-                                <h6>+{{$booking->yatch->captain_dial_code}} {{$booking->yatch->captain_phone}}</h6>
+                                <h6>+{{$booking_list->yatch->captain_dial_code}} {{$booking_list->yatch->captain_phone}}</h6>
                             </div>
                         </div>
                     </div>
