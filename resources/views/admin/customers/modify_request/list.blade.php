@@ -199,7 +199,7 @@ return ($user_id == "all") ? $booking->vendor_id : $user_id;
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
                                     <a class="dropdown-item" href="{{ route('admin.modify_request.view', [ 'id' => $booking->id]) }}">View</a>
-                                    @if(in_array(strtolower($booking->modifyRequest->request_title??''),['some other date','same return time, but less total hours','same no.of hours, but a later return time']))
+                                    @if(in_array(strtolower($booking->modifyRequest->request_title??''),['some other date','some other time']))
                                     
                                     <a class="dropdown-item" id="rescheduleBtn" href="javascript:void(0);" data-id="{{$booking->id}}">Reshedule</a>
                                     @endif 
