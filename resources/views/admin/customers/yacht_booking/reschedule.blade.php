@@ -12,6 +12,9 @@
         border-color: #007bff;
         color: #007bff;
     }
+    button.btn.btn-outline-primary.slot-button:disabled {
+        background-color: #959595 !important;
+    }
 </style>
 <div class="modal fade" id="resheduleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
@@ -29,6 +32,11 @@
                     <input type="hidden" name="yatch_id" id="yatch_id" value="{{ $booking['yatch_id'] }}">
 
                     <div class="row">
+                        @if($booking->package_id > 0)
+                        <div class="col-md-6 mb-2">
+                        <p>Package Duration : {{$booking->package->duration}} hours</p>
+                        </div>
+                        @endif
                         <div class="col-md-12 mb-2">
                             <div class="form-group">
                                 <label>Reason for Reschedule</label>
@@ -79,7 +87,7 @@
                             <div class="form-group">
                                 <label>Select Slot</label>
                                 <div id="slotButtons">
-                                    @foreach($slots as $slot)
+                                    @foreach($full_slots as $slot)
                                         <button type="button" class="btn btn-outline-primary slot-button" {{ (!$slot['is_available']) ? 'disabled' : ''}}>
                                             {{ date('h:i A', strtotime($slot['slot_from'])) }}
                                         </button>
@@ -144,7 +152,8 @@
                 // Populate slot_from options and buttons
                 $.each(response.slots, function (index, slot) {
                     var slotFromTime = slot.slot_from;
-                    var button = `<button type="button" class="btn btn-outline-primary slot-button" data-slot-id="${slotFromTime}">${slotFromTime}</button>`;
+                    var slotToTime = slot.slot_to;
+                    var button = `<button type="button" class="btn btn-outline-primary slot-button" data-slot-id="${slotFromTime}">${slotFromTime}-${slotToTime}</button>`;
                     var fromOption = `<option value="${slotFromTime}">${slotFromTime}</option>`;
                     $('#slotButtons').append(button);
                     $('select[name="slot_from"]').append(fromOption);
@@ -202,16 +211,19 @@
             success: function (response) {
                 availableSlots = response.slots;
                 // Clear previous slot buttons and dropdown options
-                $('#slotButtons').empty();
+                //$('#slotButtons').empty();
                 
                 $('select[name="slot_to"]').empty().append('<option value="">Select End Time</option>');
 
                 // Populate slot_from options and buttons
-                $.each(response.slots2, function (index, slot) {
-                    var slotFromTime = slot.slot_to;
+                $.each(response.full_slots, function (index, slot) {
+                    var slotFromTime = slot.slot_from;
+                    var slotToTime = slot.slot_to;
+                    
                     var button = `<button type="button" class="btn btn-outline-primary slot-button" data-slot-id="${slotFromTime}">${slotFromTime}</button>`;
-                    var fromOption = `<option value="${slotFromTime}">${slotFromTime}</option>`;
-                    $('#slotButtons').append(button);
+                    var fromOption = `<option value="${slotToTime}">${slotToTime}</option>`;
+                    //$('#slotButtons').append(button);
+                    if(slot.is_available == 0) return false;
                     $('select[name="slot_to"]').append(fromOption);
                 });
 

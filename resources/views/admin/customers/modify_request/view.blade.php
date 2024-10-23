@@ -115,7 +115,7 @@ use App\Models\Vendor\YachtOrder;
                                 <h6>#{{$booking->booking_id}}</h6>
                             </div>
                             <div class="text-right">
-                                <span class="text-muted">Yacht Price</span>
+                                <span class="text-muted"> Price</span>
                                 <h6>{{$booking->grand_total}} AED</h6>
                             </div>
                         </div>
@@ -218,7 +218,7 @@ use App\Models\Vendor\YachtOrder;
 
                             <div>
                                 <span class="text-muted">Date</span>
-                                <h6>{{web_date_in_timezone($booking->booking_date,'d-M-Y h:i A')}}</h6>
+                                <h6>{{web_date_in_timezone($booking->booking_date,'d-M-Y')}}</h6>
                             </div>
 
                             <div class="text-right">
@@ -250,7 +250,7 @@ use App\Models\Vendor\YachtOrder;
 
 
         <div class="card mt-3">
-            <h5 class="card-header mb-0">Remark</h5>
+            <h5 class="card-header mb-0">Remark : {{$modify_request->request_title}}</h5>
             <div class="card-body">
                 <div class="row">
                     <div class="col-12">
@@ -336,7 +336,7 @@ use App\Models\Vendor\YachtOrder;
                     <div class="col-12">
                         <div class="d-flex align-items-center justify-content-between">
                             <div>
-                                <span>Yacht Price</span>
+                                <span>Price</span>
                             </div>
 
                             <div class="text-right">
@@ -349,7 +349,7 @@ use App\Models\Vendor\YachtOrder;
                     <div class="col-12">
                         <hr>
                     </div>
-
+                    @if($booking->extra_product_prices > 0)
                     <div class="col-12">
                         <div class="d-flex align-items-center justify-content-between">
                             <div>
@@ -361,7 +361,8 @@ use App\Models\Vendor\YachtOrder;
                             </div>
                         </div>
                     </div>
-
+                    @endif
+                    @if($booking->discount > 0)
                     <div class="col-12">
                         <div class="d-flex align-items-center justify-content-between">
                             <div>
@@ -373,7 +374,8 @@ use App\Models\Vendor\YachtOrder;
                             </div>
                         </div>
                     </div>
-
+                    @endif
+                    @if($booking->tax > 0)
                     <div class="col-12">
                         <div class="d-flex align-items-center justify-content-between">
                             <div>
@@ -385,6 +387,7 @@ use App\Models\Vendor\YachtOrder;
                             </div>
                         </div>
                     </div>
+                    @endif
                     <div class="col-12">
                         <hr>
                     </div>
@@ -399,7 +402,121 @@ use App\Models\Vendor\YachtOrder;
                             </div>
                         </div>
                     </div>
+                    @if($booking->is_rescheduled == 1)
+                <div class="col-12">
+                        <hr>
+                    </div>
+                    <h3 class="d-flex align-items-center justify-content-between">Reschedule Details</h3>
+                    <div class="col-12">
+                        <hr>
+                    </div>
+                    @if($booking->add_on_total > 0)
+                    <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span>Addons</span>
+                            </div>
 
+                            <div class="text-right">
+                                <h6>AED {{$booking->add_on_total}}</h6>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                    @if($booking->extra_product_prices > 0)
+                    <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span>Extra Products</span>
+                            </div>
+
+                            <div class="text-right">
+                                <h6>AED {{$booking->extra_product_prices}}</h6>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                    @if($booking->discount > 0)
+                    <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span>discount</span>
+                            </div>
+
+                            <div class="text-right">
+                                <h6>AED {{$booking->discount}}</h6>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                    
+                    @if($booking->reschedule_extra_hours_price > 0)
+                    <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span>Extra Hours Price</span>
+                            </div>
+
+                            <div class="text-right">
+                                <h6>AED {{$booking->reschedule_extra_hours_price}}</h6>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                    @if($booking->reschedule_tax > 0)
+                    <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span>Tax</span>
+                            </div>
+
+                            <div class="text-right">
+                                <h6>AED {{$booking->reschedule_tax}}</h6>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                    <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h5 class="mb-0" style="color: #1D3466;">New Grand Total</h5>
+                            </div>
+
+                            <div class="text-right">
+                                <h5>AED {{$booking->new_grand_total}}</h5>
+                            </div>
+                        </div>
+                    </div>
+                     
+                    
+                    @if($booking->reschedule_refund_amount > 0)
+                    <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h5 class="mb-0" style="color: #1D3466;">Rescheduled Refund</h5>
+                            </div>
+
+                            <div class="text-right">
+                                <h5>AED {{$booking->reschedule_refund_amount}}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                    
+                    @if($booking->reschedule_price > 0)
+                    <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h5 class="mb-0" style="color: #1D3466;">Rescheduled Exra Amount</h5>
+                            </div>
+
+                            <div class="text-right">
+                                <h5>AED {{$booking->reschedule_price}}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                @endif
                 </div>
             </div>
         </div>

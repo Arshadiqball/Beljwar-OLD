@@ -1072,7 +1072,7 @@ class PackageBookingController extends Controller
     
     public function getRescheduleDetails($id)
     {
-        $booking = Bookings::find($id);
+        $booking = Bookings::with(['package'])->find($id);
 
         if (!$booking) {
             return response()->json(['error' => 'Booking not found'], 404);
@@ -1093,7 +1093,8 @@ class PackageBookingController extends Controller
         return response()->json([
             'html' => view('admin.customers.yacht_booking.reschedule', [
                 'booking' => $booking,
-                'slots'   => $slot_list['slots'], // Make sure this is an array with correct keys
+                'slots'   => $slot_list['slots'], // Make sure this is an array with correct keys.
+                'full_slots'   => $slot_list['full_slots'], // Make sure this is an array with correct keys
             ])->render()
         ]);
     }
@@ -1156,6 +1157,7 @@ class PackageBookingController extends Controller
     public function getAvailableSlots(Request $request)
     {
         $slot_list = [];
+        $fullformattedSlots=[];
         $formattedSlots=[];
         $formattedSlots2 = [];
         $package_id = $request->package_id??0;
@@ -1187,7 +1189,7 @@ class PackageBookingController extends Controller
                     ->whereIn('booking_status', [
                         config('global.order_status_accepted'),
                         config('global.order_completed')
-                    ])->where('id','!=',$booking_id)->get();
+                    ])->where(['yatch_id'=>$yatch_id])->where('id','!=',$booking_id)->get();
     
                 $slots = YachTimeSchedules::where([
                     'yatch_id' => $yatch_id,
@@ -1207,7 +1209,7 @@ class PackageBookingController extends Controller
                     $selected_slot = date('H:i', strtotime($i . ":00"));
                     $selected_slot_to = date('H:i', strtotime(($i + 1) . ":00"));
     
-                    if ($selected_slot > $slot_to) {
+                    if ($selected_slot >= $slot_to) {
                         if (in_array($selected_slot . ":00", $slot_list)) {
                             $is_available = "1";
                             if (date('Y-m-d', strtotime($date)) == date('Y-m-d') &&
@@ -1238,19 +1240,19 @@ class PackageBookingController extends Controller
                     return strtotime($a['slot_from']) - strtotime($b['slot_from']);
                 });
                 //echo $duration;
-                //$formattedSlots = convert_all_elements_to_string($day_result);
+                $fullformattedSlots = convert_all_elements_to_string($day_result);
                 //printr($day_result);
                 $new_result = [];
                 foreach($day_result as $dk=>$dv){
                     
                     $available=1;
-                    if($duration > 0){
-                        for($i=0;$i<=$duration;$i++){
-                            if($day_result[$i+1]['is_available'] == 0){
-                                $available = 0; break;
-                            }
-                        }
-                    }
+                    // if($duration > 0){
+                    //     for($i=0;$i<=$duration;$i++){
+                    //         if($day_result[$i+1]['is_available'] == 0){
+                    //             $available = 0; break;
+                    //         }
+                    //     }
+                    // }
                     
                     if($available == 1 && $dv['is_available']==1){
                         $new_result[] = $dv;
@@ -1271,13 +1273,13 @@ class PackageBookingController extends Controller
                 foreach($day_result as $dk=>$dv){
                     
                     $available=1;
-                    if($duration > 0){
-                        for($i=0;$i<=$duration;$i++){
-                            if($day_result[$i+1]['is_available'] == 0){
-                                $available = 0; break;
-                            }
-                        }
-                    }
+                    // if($duration > 0){
+                    //     for($i=0;$i<=$duration;$i++){
+                    //         if($day_result[$i+1]['is_available'] == 0){
+                    //             $available = 0; break;
+                    //         }
+                    //     }
+                    // }
                     
                     if($available == 1 && $dv['is_available']==1){
                         $new_result2[] = $dv;
@@ -1298,8 +1300,14 @@ class PackageBookingController extends Controller
             $date = $request->date;
             $day = date('D',strtotime($date));
             $is_available = $this->check_day_exist($yatch_data,strtolower($day));
+            if($request->slot_from !=''){
+                $slot_from = date('H:i', strtotime($request->slot_from));
+                $slot_to = $slot_from;
+            }else{
+                $slot_to = '00:00';
+            }
             if($is_available == 1){
-                $bookings = Bookings::whereDate('booking_date','=',date('Y-m-d',strtotime($date)))->whereIn('booking_status',[config('global.order_status_accepted'),config('global.order_completed')])->where('id','!=',$booking_id)->get();
+                $bookings = Bookings::whereDate('booking_date','=',date('Y-m-d',strtotime($date)))->whereIn('booking_status',[config('global.order_status_accepted'),config('global.order_completed')])->where(['yatch_id'=>$yatch_id])->where('id','!=',$booking_id)->get();
                 $slots = YachTimeSchedules::where(['yatch_id'=>$yatch_id,'day'=>strtolower($day)])->get();
                 $slot_list = [];
                 if($slots->count() > 0){
@@ -1313,7 +1321,8 @@ class PackageBookingController extends Controller
                     date_default_timezone_set('Asia/Dubai');
                     $selected_slot = date('H:i',strtotime($i.":00"));
                     $selected_slot_to = date('H:i',strtotime(($i + 1).":00"));
-                    if( in_array($selected_slot.":00",$slot_list) ){
+                    if ($selected_slot >= $slot_to) {
+                        if( in_array($selected_slot.":00",$slot_list) ){
                         $is_available=1;
                         if(date('Y-m-d',strtotime($date)) == date('Y-m-d')){
                             if(date('H:i',strtotime(($selected_slot))) < date('H:i')){
@@ -1336,8 +1345,14 @@ class PackageBookingController extends Controller
 
                     $day_result[] = $res;
                     }
+                    }
 
                 }
+                usort($day_result, function ($a, $b) {
+                    return strtotime($a['slot_from']) - strtotime($b['slot_from']);
+                });
+                //echo $duration;
+                $fullformattedSlots = convert_all_elements_to_string($day_result);
                 $new_result = [];
                 foreach($day_result as $dk=>$dv){
                     
@@ -1354,7 +1369,7 @@ class PackageBookingController extends Controller
                         $new_result[] = $dv;
                     }
                     
-                    $next_expected = date('h:i A', strtotime('+1 hour', strtotime($dv['slot_from'])));
+                    //$next_expected = date('h:i A', strtotime('+1 hour', strtotime($dv['slot_from'])));
                   // if(isset($day_result[$dk+1]['slot_from'])  ) echo $next_expected.'--' .$day_result[$dk+1]['slot_from'].'</br>';
                    // if(isset($day_result[$dk+1]['slot_from']) && $next_expected != $day_result[$dk+1]['slot_from']) break;
                     
@@ -1398,6 +1413,7 @@ class PackageBookingController extends Controller
             'status' => '1',
             'slots' => $formattedSlots,
             'slots2'=>$formattedSlots2,
+            'full_slots'=>$fullformattedSlots,
             'message' => $message,
         ]);
     }
@@ -1471,7 +1487,7 @@ class PackageBookingController extends Controller
                                     ->get();
 
                 if($pacakge_data->count() > 0){
-                    $slot_to = $package_slot_to = date('H:i', strtotime('+'.$pacakge_data->first()->duration.' hours', strtotime($slot_from)));
+                    $package_slot_to = date('H:i', strtotime('+'.$pacakge_data->first()->duration.' hours', strtotime($slot_from)));
                     
 
                 }
@@ -1545,7 +1561,7 @@ class PackageBookingController extends Controller
 
                     }
                 }
-
+                //$slot_to = $package_slot_to;
 
             }else{
 
@@ -1610,13 +1626,14 @@ class PackageBookingController extends Controller
 
 
             }
-            $amount_total = $sub_total + $booking->add_on_total	 + $booking->extra_product_prices + (float)$package_exttra_hour_price;
+            $amount_total = $sub_total + $booking->add_on_total	 + $booking->extra_product_prices + $package_exttra_hour_price;
 
             $tax = ( ($amount_total ) * $tax_percentage) /  100;
             $grand_total = $amount_total + $tax;
             
             $exttra_new_price = 0;
             $refund	= 0;
+            
             if($grand_total > $booking->grand_total){
                 $exttra_new_price = $grand_total - $booking->grand_total;
             }else{
@@ -1632,6 +1649,8 @@ class PackageBookingController extends Controller
             $booking->new_grand_total   = $grand_total;
             $booking->reschedule_refund_amount	        = $refund;
             $booking->is_rescheduled    = 1;
+            $booking->reschedule_tax = $tax;
+            $booking->reschedule_extra_hours_price  = $package_exttra_hour_price;
             $booking->save();
 
             ModifyRequest::where('booking_id', $booking->id)->delete();
