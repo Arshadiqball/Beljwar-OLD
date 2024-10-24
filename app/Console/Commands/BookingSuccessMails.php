@@ -78,6 +78,7 @@ class BookingSuccessMails extends Command
         }
         
         try{
+            $yatch = Yatch::find($booking->yatch_id);
             $name = $user->name ?? $user->first_name . ' ' . $user->last_name;
                 
             if (!empty($booking->package_id)) {
