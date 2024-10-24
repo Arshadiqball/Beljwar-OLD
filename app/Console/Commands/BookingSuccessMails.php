@@ -105,7 +105,8 @@ class BookingSuccessMails extends Command
                 if (!empty($booking->coupon_discount) && $booking->coupon_discount != 0) {
                     $wp_message .= "Coupon Discount: AED {$booking->coupon_discount}";
                 }
-                $wp_message .= "VAT: AED {$booking->tax}
+                $wp_message .= "
+                VAT: AED {$booking->tax}
                 Extra Hours: {$package_exttra_hour_price}
                 Grand Total: AED {$total}
                 
