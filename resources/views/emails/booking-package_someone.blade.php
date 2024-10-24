@@ -129,7 +129,7 @@
                                                                     </tr>
                                                                     <tr>
                                                                         <th style="width: 40%;border: 1px solid #eee; padding: 5px;">Grand Total:</th>
-                                                                        <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{(float)$booking_list->grand_total+(float)$package_exttra_hour_price}}</th>
+                                                                        <th style="border: 1px solid #eee; padding: 5px; text-align: right">AED {{(float)$booking_list->grand_total}}</th>
                                                                     </tr>
                                                                 </tbody>
                                                             </table>
