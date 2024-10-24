@@ -4132,6 +4132,9 @@ class YatchController extends Controller
                 $data->booking_status_text =  get_booking_status_text($data->booking_status);
                 $time1 = strtotime($data->slot_from);
                 $time2 = strtotime($data->slot_to);
+                if($data->slot_to == "00:00:00"){
+                    $time2 = strtotime("23:59:59");
+                }
                 $difference = round(abs($time2 - $time1) / 3600,2);
                 $data->hours = $difference;
 

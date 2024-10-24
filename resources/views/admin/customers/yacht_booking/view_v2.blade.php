@@ -336,7 +336,7 @@ use App\Models\Vendor\YachtOrder;
                             <div>
                                 <span class="text-muted">Phone Number</span>
                                 <h6>
-                                    +{{$booking->phone_number}} 
+                                    +{{str_replace("+","",$booking->dial_code)}}{{$booking->phone_number}} 
                                 </h6>
                             </div>
                         </div>
@@ -611,6 +611,30 @@ use App\Models\Vendor\YachtOrder;
                         </div>
                     </div>
                     @endif
+                @endif
+                @if($booking->refund > 0)
+                <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h5 class="mb-0" style="color: #1D3466;">Refund amount on cancellation</h5>
+                            </div>
+
+                            <div class="text-right">
+                                <h5>AED {{$booking->refund}}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h5 class="mb-0" style="color: #1D3466;">Refund Choice</h5>
+                            </div>
+
+                            <div class="text-right">
+                                <h5>{{$booking->refund_choice}}</h5>
+                            </div>
+                        </div>
+                    </div>
                 @endif
 
                 </div>

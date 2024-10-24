@@ -81,7 +81,7 @@ class HomeApiController extends Controller
         $o_data['package_categories'] = convert_all_elements_to_string($package_categories->toArray());
     
         // Fetch active offers
-        $offers = YachtOffer::where(['status' => 1])->limit(5)->get();
+        $offers = YachtOffer::where(['status' => 1])->orderBy('id','desc')->limit(5)->get();
         $o_data['offers'] = convert_all_elements_to_string($offers->toArray());
     
         // Fetch special yachts that have normal rates and at least one available day
@@ -1606,7 +1606,11 @@ class HomeApiController extends Controller
                             }
                         }
                         foreach($bookings as $b){
-                            if( date('H:i:s',strtotime($selected_slot)) >= $b->slot_from  && date('H:i:s',strtotime($selected_slot)) < $b->slot_to){
+                            $b_slot_to = $b->slot_to;
+                            if($b->slot_to == "00:00:00"){
+                                $b_slot_to = "23:59:59";
+                            }
+                            if( date('H:i:s',strtotime($selected_slot)) >= $b->slot_from  && date('H:i:s',strtotime($selected_slot)) < $b_slot_to){
                                 $is_available=0;
                                 continue;
                             }
@@ -2221,7 +2225,7 @@ class HomeApiController extends Controller
         \Stripe\Stripe::setApiKey(env('STRIPE_SECRET'));
         $checkout_session = \Stripe\PaymentIntent::create([
             'amount' => ceil($amount_to_pay) * 100,
-            'currency' => 'SAR',
+            'currency' => 'AED',
             'description' => "booking",
             'shipping' => [
                 'name' => $user->name ?? $user->first_name . ' ' . $user->last_name,
@@ -2335,6 +2339,7 @@ class HomeApiController extends Controller
                     $booking->dial_code = $temp_data->dial_code;
                     $booking->phone_number = $temp_data->phone_number;
                     $booking->booking_status = $temp_data->booking_status;
+                    $booking->coupon_discount= $temp_data->coupon_discount;
                     $booking->created_at = gmdate('Y-m-d H:i:s');
                     $booking->updated_at = gmdate('Y-m-d H:i:s');
                     $booking->save();
@@ -2622,6 +2627,9 @@ class HomeApiController extends Controller
                 $data->booking_status_text =  get_booking_status_text($data->booking_status);
                 $time1 = strtotime($data->slot_from);
                 $time2 = strtotime($data->slot_to);
+                if($data->slot_to == "00:00:00"){
+                    $time2 = strtotime("23:59:59");
+                }
                 $difference = round(abs($time2 - $time1) / 3600,2);
                 $data->hours = $difference;
                 $o_data = convert_all_elements_to_string($data->toArray());
@@ -2878,10 +2886,16 @@ class HomeApiController extends Controller
                     
                     $message = "Booking cancelled successfully, $refund_amount will be refunded to your bank account.";
                 }
+                elseif ($refund_choice == 'bank') {
+                    
+                    $message = "Booking cancelled successfully, $refund_amount will be refunded to your bank account.";
+                }
                 
                 // Update booking status to cancelled
                 $item->booking_status = config('global.order_status_cancelled');
                 $item->refund = (int) $refund_amount;  
+                $item->refund_choice = $refund_choice;
+                $item->refund_percentage = $refund_percentage;
                 $item->updated_at = gmdate('Y-m-d H:i:s');
                 $item->save();
 

@@ -230,6 +230,7 @@ $trashed=1;
                     </div>
                     <div class="col-12 addon-list">
                         @if(!empty($booking_list->booking_addons))
+                        
                         @foreach($booking_list->booking_addons as $bookingAddon)
                         @php
                         $quantity=$bookingAddon->quantity;
@@ -238,7 +239,7 @@ $trashed=1;
                         @endphp
                         <div class="d-flex align-items-center justify-content-between">
 
-                            <h6> <img src="{{ get_uploaded_image_url($bookingAddon->image, 'addons') }}" style="border: 1px solid #1bd1ea;width: 40px; height: 40px; object-fit: cover; margin-right: 10px; border-radius: 5px;" class="img-fluid"> {{ $bookingAddon->name }}</h6>
+                            <h6> <img src="{{$bookingAddon->addon_product->image_url}}"  style="border: 1px solid #1bd1ea;width: 40px; height: 40px; object-fit: cover; margin-right: 10px; border-radius: 5px;" class="img-fluid"> {{ $bookingAddon->addon_product->name }}</h6>
                             <!-- <h6> {{ $bookingAddon->price }} AED</h6> -->
                             <h6>Qty: x {{$quantity}}</h6>
 
@@ -353,7 +354,7 @@ $trashed=1;
                                 <h6>
 
                                    
-                                    +{{$booking_list->phone_number}} 
+                                    +{{str_replace("+","",$booking_list->dial_code)}}{{$booking_list->phone_number}} 
                                    
                                 </h6>
                             </div>
@@ -498,6 +499,19 @@ $trashed=1;
                             </div>
                         </div>
                     </div>
+                    @if($booking_list->coupon_discount > 0)
+                    <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span>coupon discount</span>
+                            </div>
+
+                            <div class="text-right">
+                                <h6>AED {{$booking_list->coupon_discount}}</h6>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
                      @if($booking_list->discount > 0)
                     <div class="col-12">
                         <div class="d-flex align-items-center justify-content-between">
@@ -515,9 +529,7 @@ $trashed=1;
 
                    
 
-                    <div class="col-12">
-                        <hr>
-                    </div>
+                    
                     <div class="col-12">
                         <div class="d-flex align-items-center justify-content-between">
                             <div>
@@ -652,11 +664,36 @@ $trashed=1;
                             </div>
 
                             <div class="text-right">
-                                <h5>AED {{$booking_list->reschedule_price}}</h5>
+                                <h5>AED {{$booking_list->refund_choice}}</h5>
                             </div>
                         </div>
                     </div>
                     @endif
+                @endif
+                
+                @if($booking_list->refund > 0)
+                <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h5 class="mb-0" style="color: #1D3466;">Refund amount on cancellation</h5>
+                            </div>
+
+                            <div class="text-right">
+                                <h5>AED {{$booking_list->refund}}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h5 class="mb-0" style="color: #1D3466;">Refund Choice</h5>
+                            </div>
+
+                            <div class="text-right">
+                                <h5>{{$booking_list->refund_choice}}</h5>
+                            </div>
+                        </div>
+                    </div>
                 @endif
 
                 </div>

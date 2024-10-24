@@ -286,7 +286,7 @@ use App\Models\Vendor\YachtOrder;
                             <div>
                                 <span class="text-muted">Phone Number</span>
                                 <h6>
-                                    +{{$booking->phone_number}} 
+                                    +{{str_replace("+","",$booking->dial_code)}}{{$booking->phone_number}} 
                                 </h6>
                             </div>
                         </div>
@@ -358,6 +358,19 @@ use App\Models\Vendor\YachtOrder;
 
                             <div class="text-right">
                                 <h6>AED {{$booking->extra_product_prices}}</h6>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                    @if($booking->coupon_discount > 0)
+                    <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span>coupon discount</span>
+                            </div>
+
+                            <div class="text-right">
+                                <h6>AED {{$booking->coupon_discount}}</h6>
                             </div>
                         </div>
                     </div>
