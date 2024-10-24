@@ -105,7 +105,7 @@ class BookingSuccessMails extends Command
                 if (!empty($booking->coupon_discount) && $booking->coupon_discount != 0) {
                     $wp_message .= "Coupon Discount: AED {$booking->coupon_discount}";
                 }
-                $wp_message = "VAT: AED {$booking->tax}
+                $wp_message .= "VAT: AED {$booking->tax}
                 Extra Hours: {$package_exttra_hour_price}
                 Grand Total: AED {$total}
                 
@@ -121,38 +121,37 @@ class BookingSuccessMails extends Command
                 
                 $wp_message = "Dear {$name},
 
-                    Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
+                Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
 
-                    Booking Details:
+                Booking Details:
 
-                    Yacht Name: {$yatch->name}
-                    Location: {$yatch->location}
-                    Number of Guests: {$yatch->capacity}
-                    Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
-                    Yacht Price: AED {$booking->sub_total}";
+                Yacht Name: {$yatch->name}
+                Location: {$yatch->location}
+                Number of Guests: {$yatch->capacity}
+                Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
+                Yacht Price: AED {$booking->sub_total}";
 
-                    // Add Extra Products if applicable
-                    if (!empty($booking->extra_product_prices) && $booking->extra_product_prices != 0) {
-                        $wp_message .= "\nExtra Products: AED {$booking->extra_product_prices}";
-                    }
+                // Add Extra Products if applicable
+                if (!empty($booking->extra_product_prices) && $booking->extra_product_prices != 0) {
+                    $wp_message .= "\nExtra Products: AED {$booking->extra_product_prices}";
+                }
 
-                    // Add Discount if applicable
-                    if (!empty($booking->discount) && $booking->discount != 0) {
-                        $wp_message .= "\nDiscount: AED {$booking->discount}";
-                    }
+                // Add Discount if applicable
+                if (!empty($booking->discount) && $booking->discount != 0) {
+                    $wp_message .= "\nDiscount: AED {$booking->discount}";
+                }
 
-                    $wp_message .= "
-                    VAT: AED {$booking->tax}
-                    Grand Total: AED {$booking->grand_total}
+                $wp_message .= "
+                VAT: AED {$booking->tax}
+                Grand Total: AED {$booking->grand_total}
 
-                    Captain Details:
+                Captain Details:
 
-                    Captain Name: {$yatch->captain_name}
-                    Captain Phone Number: +{$yatch->captain_dial_code} {$yatch->captain_phone}
+                Captain Name: {$yatch->captain_name}
+                Captain Phone Number: +{$yatch->captain_dial_code} {$yatch->captain_phone}
 
-                    Best regards,
-                    Beljwar Team";
-
+                Best regards,
+                Beljwar Team";
 
             }
                 
