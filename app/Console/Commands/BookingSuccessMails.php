@@ -100,7 +100,7 @@ class BookingSuccessMails extends Command
                 Package Price: AED {$booking->sub_total}
                 Addons: AED {$booking->add_on_total}
                 Extra Products: AED {$booking->extra_product_prices}
-                Discount: AED {$booking->discount}";
+                ";
                 // Add Extra Products if applicable
                 if (!empty($booking->coupon_discount) && $booking->coupon_discount != 0) {
                     $wp_message .= "Coupon Discount: AED {$booking->coupon_discount}";
