@@ -2422,102 +2422,102 @@ class HomeApiController extends Controller
                     
                     // }
                     
-                    try{
-                        $name = $user->name ?? $user->first_name . ' ' . $user->last_name;
+                    // try{
+                    //     $name = $user->name ?? $user->first_name . ' ' . $user->last_name;
                             
-                        if (!empty($booking->package_id)) {
-                            $package = VendorPackage::find($booking->package_id);
-                            $total = (string) ((int)$booking->grand_total);
+                    //     if (!empty($booking->package_id)) {
+                    //         $package = VendorPackage::find($booking->package_id);
+                    //         $total = (string) ((int)$booking->grand_total);
                 
-                            $wp_message = "Dear {$name},
+                    //         $wp_message = "Dear {$name},
                             
-                            Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
+                    //         Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
                             
-                            Booking Details:
+                    //         Booking Details:
                             
-                            Package Name: {$package->name}
-                            Yacht Name: {$yatch->name}
-                            Location: {$package->location}
-                            Number of Guests: {$yatch->capacity}
-                            Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
-                            Package Price: AED {$booking->sub_total}
-                            Addons: AED {$booking->add_on_total}
-                            Extra Products: AED {$booking->extra_product_prices}
-                            Discount: AED {$booking->discount}";
-                            // Add Extra Products if applicable
-                            if (!empty($booking->coupon_discount) && $booking->coupon_discount != 0) {
-                                $wp_message .= "Coupon Discount: AED {$booking->coupon_discount}";
-                            }
-                            $wp_message = "VAT: AED {$booking->tax}
-                            Extra Hours: {$package_exttra_hour_price}
-                            Grand Total: AED {$total}
+                    //         Package Name: {$package->name}
+                    //         Yacht Name: {$yatch->name}
+                    //         Location: {$package->location}
+                    //         Number of Guests: {$yatch->capacity}
+                    //         Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
+                    //         Package Price: AED {$booking->sub_total}
+                    //         Addons: AED {$booking->add_on_total}
+                    //         Extra Products: AED {$booking->extra_product_prices}
+                    //         Discount: AED {$booking->discount}";
+                    //         // Add Extra Products if applicable
+                    //         if (!empty($booking->coupon_discount) && $booking->coupon_discount != 0) {
+                    //             $wp_message .= "Coupon Discount: AED {$booking->coupon_discount}";
+                    //         }
+                    //         $wp_message = "VAT: AED {$booking->tax}
+                    //         Extra Hours: {$package_exttra_hour_price}
+                    //         Grand Total: AED {$total}
                             
-                            Captain Details:
+                    //         Captain Details:
                             
-                            Captain Name: {$yatch->captain_name}
-                            Captain Phone Number: +{$yatch->captain_dial_code} {$yatch->captain_phone}
+                    //         Captain Name: {$yatch->captain_name}
+                    //         Captain Phone Number: +{$yatch->captain_dial_code} {$yatch->captain_phone}
                             
-                            Best regards,
-                            Beljwar Team";
+                    //         Best regards,
+                    //         Beljwar Team";
                             
-                        } else{
+                    //     } else{
                             
-                            $wp_message = "Dear {$name},
+                    //         $wp_message = "Dear {$name},
 
-                                Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
+                    //             Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
 
-                                Booking Details:
+                    //             Booking Details:
 
-                                Yacht Name: {$yatch->name}
-                                Location: {$yatch->location}
-                                Number of Guests: {$yatch->capacity}
-                                Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
-                                Yacht Price: AED {$booking->sub_total}";
+                    //             Yacht Name: {$yatch->name}
+                    //             Location: {$yatch->location}
+                    //             Number of Guests: {$yatch->capacity}
+                    //             Schedule Date and Time: " . web_date_in_timezone($booking->booking_date, 'd-M-Y') . ", " . date('h:i:s A', strtotime($booking->slot_from)) . " - " . date('h:i:s A', strtotime($booking->slot_to)) . "
+                    //             Yacht Price: AED {$booking->sub_total}";
 
-                                // Add Extra Products if applicable
-                                if (!empty($booking->extra_product_prices) && $booking->extra_product_prices != 0) {
-                                    $wp_message .= "\nExtra Products: AED {$booking->extra_product_prices}";
-                                }
+                    //             // Add Extra Products if applicable
+                    //             if (!empty($booking->extra_product_prices) && $booking->extra_product_prices != 0) {
+                    //                 $wp_message .= "\nExtra Products: AED {$booking->extra_product_prices}";
+                    //             }
 
-                                // Add Discount if applicable
-                                if (!empty($booking->discount) && $booking->discount != 0) {
-                                    $wp_message .= "\nDiscount: AED {$booking->discount}";
-                                }
+                    //             // Add Discount if applicable
+                    //             if (!empty($booking->discount) && $booking->discount != 0) {
+                    //                 $wp_message .= "\nDiscount: AED {$booking->discount}";
+                    //             }
 
-                                $wp_message .= "
-                                VAT: AED {$booking->tax}
-                                Grand Total: AED {$booking->grand_total}
+                    //             $wp_message .= "
+                    //             VAT: AED {$booking->tax}
+                    //             Grand Total: AED {$booking->grand_total}
 
-                                Captain Details:
+                    //             Captain Details:
 
-                                Captain Name: {$yatch->captain_name}
-                                Captain Phone Number: +{$yatch->captain_dial_code} {$yatch->captain_phone}
+                    //             Captain Name: {$yatch->captain_name}
+                    //             Captain Phone Number: +{$yatch->captain_dial_code} {$yatch->captain_phone}
 
-                                Best regards,
-                                Beljwar Team";
+                    //             Best regards,
+                    //             Beljwar Team";
 
 
-                        }
+                    //     }
                             
-                        // Now send the message using sendMessage function
-                        $response = $this->sendMessage('+'. $booking->dial_code . $booking->phone_number, $wp_message);
-                        Log::error('General Exception', [
-                            'message' => $response
-                        ]);
-                        } catch (\GuzzleHttp\Exception\RequestException $e) {
-                            // Catch and log Guzzle HTTP request exceptions
-                            Log::error('Guzzle Request Exception', [
-                                'message' => $e->getMessage(),
-                                'request' => $e->getRequest(),
-                                'response' => $e->hasResponse() ? $e->getResponse()->getBody()->getContents() : null
-                            ]);
-                        } catch (\Exception $e) {
-                            // Catch all other exceptions and log them
-                            Log::error('General Exception', [
-                                'message' => $e->getMessage(),
-                                'trace' => $e->getTraceAsString()
-                            ]);
-                        }
+                    //     // Now send the message using sendMessage function
+                    //     $response = $this->sendMessage('+'. $booking->dial_code . $booking->phone_number, $wp_message);
+                    //     Log::error('General Exception', [
+                    //         'message' => $response
+                    //     ]);
+                    //     } catch (\GuzzleHttp\Exception\RequestException $e) {
+                    //         // Catch and log Guzzle HTTP request exceptions
+                    //         Log::error('Guzzle Request Exception', [
+                    //             'message' => $e->getMessage(),
+                    //             'request' => $e->getRequest(),
+                    //             'response' => $e->hasResponse() ? $e->getResponse()->getBody()->getContents() : null
+                    //         ]);
+                    //     } catch (\Exception $e) {
+                    //         // Catch all other exceptions and log them
+                    //         Log::error('General Exception', [
+                    //             'message' => $e->getMessage(),
+                    //             'trace' => $e->getTraceAsString()
+                    //         ]);
+                    //     }
 
                     exec("php " . base_path() . "/artisan app:send-booking-notification " . $booking->id . " > /dev/null 2>&1 & ");
                     exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
