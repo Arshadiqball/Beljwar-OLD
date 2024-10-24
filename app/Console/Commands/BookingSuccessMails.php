@@ -9,6 +9,7 @@ use App\Models\Vendor\VendorPackage;
 use App\Models\User;
 use DB,Validator,DateTime;
 use App\Services\WhatsAppService;
+use App\Models\Vendor\Yatch;
 
 class BookingSuccessMails extends Command
 {
