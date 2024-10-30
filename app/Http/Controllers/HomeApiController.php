@@ -343,7 +343,9 @@ class HomeApiController extends Controller
         $yatch_id = $request->yatch_id;
 
         $user_id= $this->getUser($request);
-        $list= VendorPackage::where(['vendor_packages.active'=>1, 'is_published'=>1])->select(['vendor_packages.id','vendor_packages.name']);
+        \DB::enableQueryLog();
+        $list= VendorPackage::where(['vendor_packages.active'=>1, 'is_published'=>1])->select(['vendor_packages.id','vendor_packages.name','vendor_packages.location']);
+        $loc_list= VendorPackage::where(['vendor_packages.active'=>1, 'is_published'=>1])->select(['vendor_packages.id','vendor_packages.name','vendor_packages.location']);
         if($lattitude != '' && $longitude != ''){
             $distance =
                 "6371 * acos (
@@ -354,11 +356,19 @@ class HomeApiController extends Controller
                 * sin( radians ( CAST ({$lattitude} AS double precision) ) )
             )";
             $list = $list->selectRaw("$distance as distance")->orderBy('distance','asc');
+            $loc_list = $loc_list->selectRaw("$distance as distance")->orderBy('distance','asc');
         }else{
             $list=$list->selectRaw("'' as distance");
+            $loc_list=$loc_list->selectRaw("'' as distance");
         }
         if($date){
             $list= $list->whereHas('yatch',function($q) use($date){
+                $dayName = strtolower(date('l', strtotime($date)));
+                $day = date('D',strtotime($date));
+                $field = "is_{$dayName}_available";
+                $q->where($field,'=',1);
+            });
+            $loc_list= $loc_list->whereHas('yatch',function($q) use($date){
                 $dayName = strtolower(date('l', strtotime($date)));
                 $day = date('D',strtotime($date));
                 $field = "is_{$dayName}_available";
@@ -376,76 +386,115 @@ class HomeApiController extends Controller
 
 
             });
+            $loc_list= $loc_list->whereHas('yatch',function($q) use($date,$time){
+                if($date){
+                    $day = date('D',strtotime($date));
+                    $q->whereIn('id',YachTimeSchedules::where(['day'=>strtolower($day)])->where('slot','>=',$time)->select('yatch_id'));
+                }else{
+                    $q->whereIn('id',YachTimeSchedules::where('slot','>=',$time)->select('yatch_id'));
+                }
+
+
+            });
         }
         if($capacity !=''){
             $list= $list->whereHas('yatch',function($q) use($capacity){
                 $q->where('capacity','>=',$capacity);
             });
+            $loc_list= $loc_list->whereHas('yatch',function($q) use($capacity){
+                $q->where('capacity','>=',$capacity);
+            });
         }
         if($has_offer == 1){
             $list = $list->whereColumn('offer_price', '<', 'price');
+            $loc_list = $loc_list->whereColumn('offer_price', '<', 'price');
         }
         if($categtory_ids != ''){
             $categtory_ids = explode(",",$categtory_ids);
             if(!empty($categtory_ids)){
                 $list = $list->whereIn('id',VendorPackageCategories::whereIn('category_id',$categtory_ids)->select('vendor_package_id'));
+                $loc_list = $loc_list->whereIn('id',VendorPackageCategories::whereIn('category_id',$categtory_ids)->select('vendor_package_id'));
             }
         }
         if($rating){
             $list= $list->where('avg_rating','>=',$rating);
+            $loc_list= $loc_list->where('avg_rating','>=',$rating);
         }
         if($facilities){
             $list = $list->whereIn('id',VendorPackageFacilities::whereIn('facility_id',$facilities)->select('vendor_package_id'));
+            $loc_list = $loc_list->whereIn('id',VendorPackageFacilities::whereIn('facility_id',$facilities)->select('vendor_package_id'));
         }
-        if($search_text){
-            $list = $list->where(function($q) use($search_text){
+        
+        if ($search_text) {
+            // Apply name search to $list only
+            $list = $list->where(function ($q) use ($search_text) {
                 $search_text = strtolower($search_text);
-                $q->whereRaw("name ilike ?", ['%' . $search_text . '%'])
-                ->orWhereRaw("location ilike ?", ['%' . $search_text . '%']);
+                $q->whereRaw("name ILIKE ?", ['%' . $search_text . '%']);
+            });
+        
+            // Apply location search to $loc_list only
+            $loc_list = $loc_list->where(function ($q2) use ($search_text) {
+                $search_text = strtolower($search_text);
+                $q2->whereRaw("location ILIKE ?", ['%' . $search_text . '%']);
             });
         }
         if($yatch_id){
             $list= $list->where(['yatch_id'=>$yatch_id]);
+            $loc_list= $loc_list->where(['yatch_id'=>$yatch_id]);
         }
 
         //price_low_to_high,price_high_to_low,rating_low_to_high,rating_hight_to_low,distance_low_to_high,distance_high_to_low,capacity_low_to_high,capacity_high_to_low
         switch ($sort) {
             case 'rating_low_to_high':
                 $list = $list->orderBy('avg_rating','asc');
+                $loc_list = $loc_list->orderBy('avg_rating','asc');
                 break;
             case 'rating_high_to_low':
                 $list = $list->orderBy('avg_rating','desc');
+                $loc_list = $loc_list->orderBy('avg_rating','desc');
                 break;
             case 'distance_low_to_high':
                 $list = $list->orderBy('distance','asc');
+                $loc_list = $loc_list->orderBy('distance','asc');
                 break;
             case 'distance_high_to_low':
                 $list = $list->orderBy('distance','desc');
+                $loc_list = $loc_list->orderBy('distance','desc');
                 break;
             case 'capacity_low_to_high':
                 $list = $list->join('yatches', 'vendor_packages.yatch_id', '=', 'yatches.id')
+                             ->orderBy('yatches.capacity', 'asc');
+                $loc_list = $loc_list->join('yatches', 'vendor_packages.yatch_id', '=', 'yatches.id')
                              ->orderBy('yatches.capacity', 'asc');
                 break;
             case 'capacity_high_to_low':
                 $list = $list->join('yatches', 'vendor_packages.yatch_id', '=', 'yatches.id')
                              ->orderBy('yatches.capacity', 'desc');
+                $loc_list = $loc_list->join('yatches', 'vendor_packages.yatch_id', '=', 'yatches.id')
+                             ->orderBy('yatches.capacity', 'desc');
                 break;
             case 'price_low_to_high':
                 $list = $list->orderBy('price','asc');
+                $loc_list = $loc_list->orderBy('price','asc');
                 break;
             case 'price_high_to_low':
                 $list = $list->orderBy('price','desc');
+                $loc_list = $loc_list->orderBy('price','desc');
                 break;
             default:
                 $list = $list->orderBy('id','desc');
+                $loc_list = $loc_list->orderBy('id','desc');
                 break;
         }
         $list= $list->take($limit)->skip($offset)->get();
-
-        if($list->count() > 0){
+        $loc_list= $loc_list->take($limit)->skip($offset)->get();
+        //dd(\DB::getQueryLog());
+        //printr($list->toArray());
+        if($list->count() > 0 || $loc_list->count() > 0){
             $status = "1";
             $message = "data fetched successfully";
             $o_data['list'] = convert_all_elements_to_string($list->toArray());
+            $o_data['location_list'] = convert_all_elements_to_string($loc_list->toArray());
         }else{
             $message = "no data to list";
         }
