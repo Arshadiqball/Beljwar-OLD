@@ -560,15 +560,14 @@ class CustomerUsersController extends Controller
         return $this->registerUser($request);
     }
 
-
-    // Used to generate the otp for the temp user for account creation or for the actual user for forget password
     private static function generateOtpUser($DbUser)
     {
-        $DbUser->user_phone_otp = 1234;
+        $otp = rand(1000, 9999);
+        
+        $DbUser->user_phone_otp = $otp;
 
-        return 1234;
+        return $otp;
     }
-
 
     public function apiRegisterUser(Request $request)
     {
