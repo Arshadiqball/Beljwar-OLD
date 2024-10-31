@@ -27,10 +27,11 @@ class WhatsAppService
             'message' => $message,
         ];
 
+        $title = "Beljwar";
         if ($title) {
             $data['title'] = $title;
         }
-        
+
         $imageUrl = "https://dxbitprojects.com/beljwar/public/Beljwarlogo.png";
         if ($imageUrl) {
             $data['image'] = [
