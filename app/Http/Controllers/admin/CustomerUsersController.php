@@ -231,7 +231,7 @@ class CustomerUsersController extends Controller
             // Generate and update otp
             $otp = CustomerUsersController::generateOtpUser($tempUser);
 
-            $this->sendMessage('+'. $request->dial_code . $request->phone_number, "OTP for verifying your whatsapp number at Beljwar is ".$otp);
+            self::sendMessage('+'. $request->dial_code . $request->phone_number, "OTP for verifying your whatsapp number at Beljwar is ".$otp);
 
             $tempUser->save();
 
@@ -252,7 +252,7 @@ class CustomerUsersController extends Controller
         }
     }
 
-    public function sendMessage($phone_number, $message)
+    public static function sendMessage($phone_number, $message)
     {
         $phoneNumber = $phone_number;
         $message = $message;
