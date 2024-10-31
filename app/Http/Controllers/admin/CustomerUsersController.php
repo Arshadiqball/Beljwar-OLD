@@ -16,9 +16,17 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Validator;
+use App\Services\WhatsAppService;
 
 class CustomerUsersController extends Controller
 {
+    protected $whatsAppService;
+
+    public function __construct(WhatsAppService $whatsAppService)
+    {
+        $this->whatsAppService = $whatsAppService;
+    }
+
     public function index(Request $request)
     {
         $reporting = $request->reporting ?? null;
@@ -221,8 +229,9 @@ class CustomerUsersController extends Controller
             $tempUser->user_data = json_encode( $postData ?? $request->all()); // if post data provided then use it else use the request all
 
             // Generate and update otp
-            CustomerUsersController::generateOtpUser($tempUser);
+            $otp = CustomerUsersController::generateOtpUser($tempUser);
 
+            $this->sendMessage('+'. $request->dial_code . $request->phone_number, "OTP for verifying your whatsapp number at Beljwar is ".$otp);
 
             $tempUser->save();
 
@@ -243,7 +252,15 @@ class CustomerUsersController extends Controller
         }
     }
 
+    public function sendMessage($phone_number, $message)
+    {
+        $phoneNumber = $phone_number;
+        $message = $message;
 
+        $response = $this->whatsAppService->sendMessage($phoneNumber, $message);
+
+        return response()->json($response);
+    }
 
     // Function to register the user
     private function registerUser(Request $request, $tempUser = false, $tempUserDb = null, $sendMail = false)
@@ -548,6 +565,8 @@ class CustomerUsersController extends Controller
     private static function generateOtpUser($DbUser)
     {
         $DbUser->user_phone_otp = 1234;
+
+        return 1234;
     }
 
 
