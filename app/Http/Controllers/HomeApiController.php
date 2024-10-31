@@ -3041,9 +3041,11 @@ class HomeApiController extends Controller
                 $user->user_phone_otp = generate_otp(4);
                 $user->save();
 
-                send_normal_SMS("OTP for verifying your mobile number at Beljwar is ".$user->user_phone_otp,$request->dial_code.$request->phone);
+                $this->sendMessage('+'. $request->dial_code . $request->phone_number, "OTP for verifying your whatsapp number at Beljwar is ".$user->user_phone_otp);
+            
+                // send_normal_SMS("OTP for verifying your whatsapp number at Beljwar is ".$user->user_phone_otp,$request->dial_code.$request->phone);
                 $status = "1";
-                $message = "OTP sent to your mobile number please verify to continue";
+                $message = "OTP sent to your whatsapp number please verify to continue";
             }
 
         }
