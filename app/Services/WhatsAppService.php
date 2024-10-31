@@ -22,16 +22,30 @@ class WhatsAppService
     {
         $url = $this->apiUrl . '/v1/messages';
 
+        $data = [
+            'phone' => $phoneNumber,
+            'message' => $message,
+        ];
+
+        if ($title) {
+            $data['title'] = $title;
+        }
+        
+        $imageUrl = "https://dxbitprojects.com/beljwar/public/Beljwarlogo.png";
+        if ($imageUrl) {
+            $data['image'] = [
+                'url' => $imageUrl,
+                'caption' => $message 
+            ];
+        }
+
         try {
             $response = $this->client->post($url, [
                 'headers' => [
                     'Authorization' => 'Bearer ' . $this->token,
                     'Content-Type' => 'application/json',
                 ],
-                'json' => [
-                    'phone' => $phoneNumber,
-                    'message' => $message,
-                ],
+                'json' => $data,
             ]);
         
             return json_decode($response->getBody()->getContents(), true);
