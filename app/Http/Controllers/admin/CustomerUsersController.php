@@ -256,8 +256,8 @@ class CustomerUsersController extends Controller
     {
         $phoneNumber = $phone_number;
         $message = $message;
-
-        $response = $this->whatsAppService->sendMessage($phoneNumber, $message);
+        $controller = new CustomerUsersController(new WhatsAppService());
+        $response = $controller->whatsAppService->sendMessage($phoneNumber, $message);
 
         return response()->json($response);
     }
