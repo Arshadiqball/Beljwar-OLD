@@ -488,13 +488,21 @@ class HomeApiController extends Controller
         }
         $list= $list->take($limit)->skip($offset)->get();
         $loc_list= $loc_list->take($limit)->skip($offset)->get();
+        
+        $list_categories = Categories::orderBy('name','asc')->select(['id','name'])->whereIn('id',VendorPackageCategories::select('category_id'));
+        $list_categories = $list_categories->where(function ($q) use ($search_text) {
+                $search_text = strtolower($search_text);
+                $q->whereRaw("name ILIKE ?", ['%' . $search_text . '%']);
+            });
+        $list_categories = $list_categories->get();
         //dd(\DB::getQueryLog());
         //printr($list->toArray());
-        if($list->count() > 0 || $loc_list->count() > 0){
+        if($list->count() > 0 || $loc_list->count() > 0 || $list_categories->count() > 0){
             $status = "1";
             $message = "data fetched successfully";
             $o_data['list'] = convert_all_elements_to_string($list->toArray());
             $o_data['location_list'] = convert_all_elements_to_string($loc_list->toArray());
+            $o_data['category_list'] = convert_all_elements_to_string($list_categories->toArray());
         }else{
             $message = "no data to list";
         }
@@ -864,6 +872,7 @@ class HomeApiController extends Controller
 
         $user_id= $this->getUser($request);
         $list= Yatch::whereHas('normal_rates')->where(['active'=>1])->select(['yatches.id','yatches.name']);
+        $loc_list= Yatch::whereHas('normal_rates')->where(['active'=>1])->select(['yatches.id','yatches.name']);
         if($lattitude != '' && $longitude != ''){
             $distance =
                 "6371 * acos (
@@ -874,40 +883,53 @@ class HomeApiController extends Controller
                 * sin( radians ( CAST ({$lattitude} AS double precision) ) )
             )";
             $list = $list->selectRaw("$distance as distance")->orderBy('distance','asc');
+            $loc_list = $loc_list->selectRaw("$distance as distance")->orderBy('distance','asc');
         }else{
             $list=$list->selectRaw("'' as distance");
+            $loc_list=$loc_list->selectRaw("'' as distance");
         }
         if($date){
             $dayName = strtolower(date('l', strtotime($date)));
             $day = date('D',strtotime($date));
             $field = "is_{$dayName}_available";
             $list=$list->where($field,'=',1);
+            $loc_list=$loc_list->where($field,'=',1);
         }
         if($time){
             if($date){
                 $day = date('D',strtotime($date));
                 $list=$list->whereIn('id',YachTimeSchedules::where(['day'=>strtolower($day)])->where('slot','>=',$time)->select('yatch_id'));
+                $loc_list=$loc_list->whereIn('id',YachTimeSchedules::where(['day'=>strtolower($day)])->where('slot','>=',$time)->select('yatch_id'));
             }else{
                 $list=$list->whereIn('id',YachTimeSchedules::where('slot','>=',$time)->select('yatch_id'));
+                $loc_list=$loc_list->whereIn('id',YachTimeSchedules::where('slot','>=',$time)->select('yatch_id'));
             }
         }
         if($capacity !=''){
             $list= $list->where('capacity','>=',$capacity);
+            $loc_list= $loc_list->where('capacity','>=',$capacity);
         }
         if($is_special_yatch != ''){
             $list=$list->where(['show_in_special_yatches'=>$is_special_yatch]);
+            $loc_list=$loc_list->where(['show_in_special_yatches'=>$is_special_yatch]);
         }
         if($rating){
             $list= $list->where('avg_rating','>=',$rating);
+            $loc_list= $loc_list->where('avg_rating','>=',$rating);
         }
         if($facilities){
             $list = $list->whereIn('id',YachtAttachFacitities::whereIn('facility_id',$facilities)->select('yacht_id'));
+            $loc_list = $loc_list->whereIn('id',YachtAttachFacitities::whereIn('facility_id',$facilities)->select('yacht_id'));
         }
         if($search_text){
             $list = $list->where(function($q) use($search_text){
                 $search_text = strtolower($search_text);
-                $q->whereRaw("name ilike ?", ['%' . $search_text . '%'])
-                ->orWhereRaw("location ilike ?", ['%' . $search_text . '%']);
+                $q->whereRaw("name ilike ?", ['%' . $search_text . '%']);
+                //->orWhereRaw("location ilike ?", ['%' . $search_text . '%']);
+            });
+            $loc_list = $loc_list->where(function($q) use($search_text){
+                $search_text = strtolower($search_text);
+                $q->whereRaw("location ilike ?", ['%' . $search_text . '%']);
             });
         }
 
@@ -916,34 +938,43 @@ class HomeApiController extends Controller
         switch ($sort) {
             case 'rating_low_to_high':
                 $list = $list->orderBy('avg_rating','asc');
+                $loc_list = $loc_list->orderBy('avg_rating','asc');
                 break;
             case 'rating_high_to_low':
                 $list = $list->orderBy('avg_rating','desc');
+                $loc_list = $loc_list->orderBy('avg_rating','desc');
                 break;
             case 'distance_low_to_high':
                 $list = $list->orderBy('distance','asc');
+                $loc_list = $loc_list->orderBy('distance','asc');
                 break;
             case 'distance_high_to_low':
                 $list = $list->orderBy('distance','desc');
+                $loc_list = $loc_list->orderBy('distance','desc');
                 break;
             case 'capacity_low_to_high':
                 $list = $list->orderBy('capacity','asc');
+                $loc_list = $loc_list->orderBy('capacity','asc');
                 break;
             case 'capacity_high_to_low':
                 $list = $list->orderBy('capacity','desc');
+                $loc_list = $loc_list->orderBy('capacity','desc');
                 break;
             default:
                 $list = $list->orderBy('id','desc');
+                $loc_list = $loc_list->orderBy('id','desc');
                 break;
         }
 
         $list= $list->take($limit)->skip($offset)->get();
+        $loc_list= $loc_list->take($limit)->skip($offset)->get();
 
-        if($list->count() > 0){
+        if($list->count() > 0 || $loc_list->count() > 0){
             $status = "1";
             $message = "data fetched successfully";
 
             $o_data['list'] = convert_all_elements_to_string($list->toArray());
+            $o_data['location_list'] = convert_all_elements_to_string($loc_list->toArray());
         }else{
             $message = "no data to list";
         }
