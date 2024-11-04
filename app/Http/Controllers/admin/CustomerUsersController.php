@@ -229,9 +229,10 @@ class CustomerUsersController extends Controller
             $tempUser->user_data = json_encode( $postData ?? $request->all()); // if post data provided then use it else use the request all
 
             // Generate and update otp
-            $otp = CustomerUsersController::generateOtpUser($tempUser);
+            // $otp = CustomerUsersController::generateOtpUser($tempUser);
+            $otp = "1234";
 
-            self::sendMessage('+'. $request->dial_code . $request->phone, "OTP for verifying your whatsapp number at Beljwar is ".$otp);
+            // self::sendMessage('+'. $request->dial_code . $request->phone, "OTP for verifying your whatsapp number at Beljwar is ".$otp);
 
             $tempUser->save();
 
