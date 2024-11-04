@@ -166,8 +166,8 @@
 
                             </div>
                         </td>
-                        <td> <span class="text-uppercase">{{ isset($vendor->vendor_details) &&  $vendor->vendor_details->gender == "1" ? "Male" : "Female"}}</span></td>
-                        <td> <span class="text-uppercase">{{ isset($vendor->vendor_details) &&  $vendor->vendor_details->account_type == "1" ? "Company" : "Individual"}}</span></td>
+                        <td> <span class="text-uppercase">{{ isset($vendor->vendor_details) &&  $vendor->vendor_details->gender == 1 ? "Male" : "Female"}}</span></td>
+                        <td> <span class="text-uppercase">{{ isset($vendor->vendor_details) &&  $vendor->vendor_details->account_type == 1 ? "Company" : "Individual"}}</span></td>
                         <td>
                             <label class="switch s-icons s-outline  s-outline-warning mt-2 mb-2 mr-2">
                                 <input type="checkbox" class="change_status" data-id="{{ $vendor->id }}" data-url="{{ route('admin.vendors.change_status') }}" @if ($vendor->active) checked @endif>
