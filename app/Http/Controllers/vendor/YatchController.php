@@ -2761,31 +2761,36 @@ class YatchController extends Controller
       $weeklyBookingPrice = 0;
       $dailyBookingPrice = 0;
       $hourlyBookingPrice = 0;
-
+  
       $bookings = Bookings::where('provider_user_id', $user_id)->get();
-
-      $currentYear = date('Y');
-      $currentMonth = date('m');
-      $currentWeek = date('W');
-      $currentDay = date('Y-m-d');
-      $currentHour = date('H');
-
+  
+      $currentDate = date('Y-m-d');
+      $currentHour = date('H:00:00');
+      $startOfDay = "$currentDate 00:00:00";
+  
       foreach ($bookings as $booking) {
           $totalBookingPrice += $booking->grand_total;
-
-          if (date('Y', strtotime($booking->booking_date)) == $currentYear) {
+  
+          $bookingDate = date('Y-m-d', strtotime($booking->booking_date));
+          $bookingYear = date('Y', strtotime($booking->booking_date));
+          $bookingMonth = date('m', strtotime($booking->booking_date));
+          $bookingWeek = date('W', strtotime($booking->booking_date));
+          $slotFrom = date('H:i:s', strtotime($booking->slot_from));
+  
+          if ($bookingYear == date('Y')) {
               $yearlyBookingPrice += $booking->grand_total;
-
-              if (date('m', strtotime($booking->booking_date)) == $currentMonth) {
+  
+              if ($bookingMonth == date('m')) {
                   $monthlyBookingPrice += $booking->grand_total;
-
-                  if (date('W', strtotime($booking->booking_date)) == $currentWeek) {
+  
+                  if ($bookingWeek == date('W')) {
                       $weeklyBookingPrice += $booking->grand_total;
-
-                      if (date('Y-m-d', strtotime($booking->booking_date)) == $currentDay) {
+  
+                      if ($bookingDate == $currentDate) {
                           $dailyBookingPrice += $booking->grand_total;
-
-                          if (date('H', strtotime($booking->created_at)) == $currentHour) {
+  
+                          // Include bookings from current hour to the end of the day
+                          if ($slotFrom <= $currentHour) {
                               $hourlyBookingPrice += $booking->grand_total;
                           }
                       }
@@ -2793,30 +2798,30 @@ class YatchController extends Controller
               }
           }
       }
-
+  
       $totalBookingPrice = number_format($totalBookingPrice, 2, '.', '');
       $yearlyBookingPrice = number_format($yearlyBookingPrice, 2, '.', '');
       $monthlyBookingPrice = number_format($monthlyBookingPrice, 2, '.', '');
       $weeklyBookingPrice = number_format($weeklyBookingPrice, 2, '.', '');
       $dailyBookingPrice = number_format($dailyBookingPrice, 2, '.', '');
       $hourlyBookingPrice = number_format($hourlyBookingPrice, 2, '.', '');
-
+  
       return response()->json([
-        'status' => (string) 1,
-        'message' => "Successfully get the data",
-        'data' => (object)[
-            'total_booking_price' => $totalBookingPrice,
-            'yearly_booking_price' => $yearlyBookingPrice,
-            'monthly_booking_price' => $monthlyBookingPrice,
-            'weekly_booking_price' => $weeklyBookingPrice,
-            'daily_booking_price' => $dailyBookingPrice,
-            'hourly_booking_price' => $hourlyBookingPrice,
-            'bookings_count' => (string) $bookings->count(),
-        ],
-        'errors' => (object)[]
-          
+          'status' => (string) 1,
+          'message' => "Successfully retrieved the data",
+          'data' => (object)[
+              'total_booking_price' => $totalBookingPrice,
+              'yearly_booking_price' => $yearlyBookingPrice,
+              'monthly_booking_price' => $monthlyBookingPrice,
+              'weekly_booking_price' => $weeklyBookingPrice,
+              'daily_booking_price' => $dailyBookingPrice,
+              'hourly_booking_price' => $hourlyBookingPrice,
+              'bookings_count' => (string) $bookings->count(),
+          ],
+          'errors' => (object)[]
       ]);
   }
+  
 
   public function dashboard_customer()
   {
