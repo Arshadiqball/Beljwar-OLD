@@ -2762,7 +2762,7 @@ class YatchController extends Controller
       $dailyBookingPrice = 0;
       $hourlyBookingPrice = 0;
   
-      $bookings = Bookings::where('provider_user_id', $user_id)->get();
+      $bookings = Bookings::where('provider_user_id', $user_id)->where('booking_status','!=','10')->get();
   
       $currentDate = date('Y-m-d');
       $currentHour = date('H:00:00');
@@ -2830,6 +2830,7 @@ class YatchController extends Controller
   
       // Get all unique user IDs who have made bookings with this provider
       $bookedUserIds = Bookings::where('provider_user_id', $user_id)
+      ->where('booking_status','!=','10')
                               ->select('user_id')
                               ->distinct()
                               ->pluck('user_id')
@@ -2991,7 +2992,8 @@ class YatchController extends Controller
         $user_id = Auth::id();
 
         // Total bookings for this provider
-        $totalBookings = Bookings::where('provider_user_id', $user_id)->count();
+        $totalBookings = Bookings::where('provider_user_id', $user_id)
+        ->where('booking_status','!=','10')->count();
 
         // Completed bookings (assuming 'completed' status is stored in the booking_status column)
         $completedBookings = Bookings::where('provider_user_id', $user_id)
@@ -3009,16 +3011,19 @@ class YatchController extends Controller
 
         // Upcoming bookings (assuming bookings with a future date are considered upcoming)
         $upcomingBookings = Bookings::where('provider_user_id', $user_id)
+        ->where('booking_status','!=','10')
                                     ->where('booking_date', '>=', now())
                                     ->count();
 
         // Package bookings (where booking_type is 'package')
         $packageBookings = Bookings::where('provider_user_id', $user_id)
+                                    ->where('booking_status','!=','10')
                                     ->where('booking_type', 'pacakge')
                                     ->count();
 
         // Yacht bookings (where booking_type is 'yatch')
         $yachtBookings = Bookings::where('provider_user_id', $user_id)
+                                    ->where('booking_status','!=','10')
                                     ->where('booking_type', 'yatch')
                                     ->count();
 
