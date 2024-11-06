@@ -2771,10 +2771,10 @@ class YatchController extends Controller
       foreach ($bookings as $booking) {
           $totalBookingPrice += $booking->grand_total;
   
-          $bookingDate = date('Y-m-d', strtotime($booking->created_at));
-          $bookingYear = date('Y', strtotime($booking->created_at));
-          $bookingMonth = date('m', strtotime($booking->created_at));
-          $bookingWeek = date('W', strtotime($booking->created_at));
+          $bookingDate = date('Y-m-d', strtotime($booking->booking_date));
+          $bookingYear = date('Y', strtotime($booking->booking_date));
+          $bookingMonth = date('m', strtotime($booking->booking_date));
+          $bookingWeek = date('W', strtotime($booking->booking_date));
           $slotFrom = date('H:i:s', strtotime($booking->slot_from));
   
           if ($bookingYear == date('Y')) {
@@ -2789,6 +2789,7 @@ class YatchController extends Controller
                       if ($bookingDate == $currentDate) {
                           $dailyBookingPrice += $booking->grand_total;
   
+                          // Include bookings from current hour to the end of the day
                           if ($slotFrom <= $currentHour) {
                               $hourlyBookingPrice += $booking->grand_total;
                           }
@@ -2866,7 +2867,7 @@ class YatchController extends Controller
       // Fetch weekly bookings including slot_from and slot_to for calculating total_hours
       $bookings = Bookings::where('provider_user_id', $user_id)
                           ->whereIn('bookings.user_id', $bookedUserIds)  
-                          ->whereBetween('created_at', [$startOfWeek, $endOfWeek])
+                          ->whereBetween('booking_date', [$startOfWeek, $endOfWeek])
                           ->select('booking_date', 'slot_from', 'slot_to') // Fetch slot_from and slot_to
                           ->get();
   
@@ -2890,7 +2891,7 @@ class YatchController extends Controller
   
       // Calculate total bookings and total_hours for each day
       foreach ($bookings as $booking) {
-          $bookingDate = Carbon::parse($booking->created_at)->format('Y-m-d');
+          $bookingDate = Carbon::parse($booking->booking_date)->format('Y-m-d');
           $existingData = $daysOfWeek->get($bookingDate);
   
           // Increment total bookings for the day
@@ -2919,7 +2920,7 @@ class YatchController extends Controller
   
       // Fetch monthly gender data for the last 6 months, filtering by bookedUserIds
       $genderData = Bookings::where('provider_user_id', $user_id)
-                            ->whereBetween('created_at', [$startDate, $endDate])
+                            ->whereBetween('booking_date', [$startDate, $endDate])
                             ->whereIn('bookings.user_id', $bookedUserIds)  
                             ->join('customer_user_details', 'bookings.user_id', '=', 'customer_user_details.user_id')
                             ->selectRaw('DATE_TRUNC(\'month\', booking_date) as month, customer_user_details.gender, COUNT(*) as count')
