@@ -3500,9 +3500,11 @@ class YatchController extends Controller
                 Discount: AED {$booking->discount}";
                 // Add Extra Products if applicable
                 if (!empty($booking->coupon_discount) && $booking->coupon_discount != 0) {
-                    $wp_message .= "Coupon Discount: AED {$booking->coupon_discount}";
+                    $wp_message .= "
+                    Coupon Discount: AED {$booking->coupon_discount}";
                 }
-                $wp_message = "VAT: AED {$booking->tax}
+                $wp_message .= "
+                VAT: AED {$booking->tax}
                 Grand Total: AED {$booking->grand_total}
                 
                 Captain Details:
