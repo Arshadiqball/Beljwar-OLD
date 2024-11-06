@@ -2771,10 +2771,10 @@ class YatchController extends Controller
       foreach ($bookings as $booking) {
           $totalBookingPrice += $booking->grand_total;
   
-          $bookingDate = date('Y-m-d', strtotime($booking->booking_date));
-          $bookingYear = date('Y', strtotime($booking->booking_date));
-          $bookingMonth = date('m', strtotime($booking->booking_date));
-          $bookingWeek = date('W', strtotime($booking->booking_date));
+          $bookingDate = date('Y-m-d', strtotime($booking->created_at));
+          $bookingYear = date('Y', strtotime($booking->created_at));
+          $bookingMonth = date('m', strtotime($booking->created_at));
+          $bookingWeek = date('W', strtotime($booking->created_at));
           $slotFrom = date('H:i:s', strtotime($booking->slot_from));
   
           if ($bookingYear == date('Y')) {
