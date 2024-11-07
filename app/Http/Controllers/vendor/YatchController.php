@@ -3322,7 +3322,7 @@ class YatchController extends Controller
             }
         }
 
-        $tax = ( ($amount_total - $discount) * $tax_percentage) /  100;
+        $tax = ( ($amount_total - $discount + (float)$package_exttra_hour_price) * $tax_percentage) /  100;
         $grand_total = $amount_total + $tax - $discount;
         if(!empty($coupon_data)){
             $ret = $this->processCouponData($coupon_data,(($amount_total+(float)$package_exttra_hour_price) - $discount),$user_id,$request);
@@ -3330,7 +3330,7 @@ class YatchController extends Controller
                 $o_data['coupon_applied_status'] = (string)$ret['status'];
                 $o_data['coupon_message'] = "coupon applied successfully";
                 $coupon_discount = $ret['coupon_discount'];
-                $tax = ( ($amount_total - $discount - $coupon_discount) * $tax_percentage) /  100;
+                $tax = ( ($amount_total - $discount - $coupon_discount + (float)$package_exttra_hour_price) * $tax_percentage) /  100;
                 $grand_total = $amount_total + $tax - $discount - $coupon_discount;
             }else{
                 $o_data['coupon_message'] = $ret['coupon_message'];
