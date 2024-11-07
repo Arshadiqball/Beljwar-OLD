@@ -3452,7 +3452,7 @@ class YatchController extends Controller
                        
             if (!empty($booking->package_id)) {
                 $package = VendorPackage::find($booking->package_id);
-                $total = (string) ((int)$booking->grand_total);
+                $total = (string) ((float)$booking->grand_total);
                 $wp_message = "Dear {$user->first_name} {$user->last_name},
                 
                 Thank you for booking with Beljwar! We’re excited to confirm your reservation. Below are your booking details:
