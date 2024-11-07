@@ -3370,7 +3370,7 @@ class YatchController extends Controller
         $booking->tax = $tax;
         $booking->coupon_id = $coupon_data->id??0;
         $booking->tax_percentage= $tax_percentage;
-        $booking->grand_total = $grand_total;
+        $booking->grand_total = (float)$grand_total+(float)$package_exttra_hour_price;
         $booking->extra_product_prices = $extra_product_prices;
         $booking->add_on_total = $addon_prices;
         $booking->need_update_on_email_whatsap = $request->need_update_on_email_whatsap??0;
