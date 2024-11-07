@@ -2228,6 +2228,8 @@ class HomeApiController extends Controller
                     $booking->created_at = gmdate('Y-m-d H:i:s');
                     $booking->updated_at = gmdate('Y-m-d H:i:s');
                     $booking->booking_status = config('global.order_status_accepted');
+                    $booking->payment_type = $request->payment_type;
+                    $booking->payment_mode = $request->payment_type;
                     $booking->save();
 
                     foreach($category_text as $t => $v){
@@ -2472,6 +2474,7 @@ class HomeApiController extends Controller
                         $walelt->user_id = $user_id;
                         $walelt->amount = $booking->grand_total;
                         $walelt->type = 'debit';
+                        $walelt->pay_type = 'debit';
                         $walelt->transaction_id = "BEW-".time();
                         $walelt->description = "Debited for thwe booking #".$booking->booking_id;
                         $walelt->created_at = gmdate('Y-m-d H:i:s');
@@ -2657,15 +2660,19 @@ class HomeApiController extends Controller
                 $item->booking_status_text =  get_booking_status_text($item->booking_status);
                 return $item;
             });
-            $o_data['list'] = convert_all_elements_to_string($list->toArray());
-            foreach($o_data['list']  as $k=>$v){
-                if(empty($v['package'])){
-                    $o_data['list'][$k]['package'] = (object)[];
+            if($list->count() > 0){
+                $o_data['list'] = convert_all_elements_to_string($list->toArray());
+                foreach($o_data['list']  as $k=>$v){
+                    if(empty($v['package'])){
+                        $o_data['list'][$k]['package'] = (object)[];
+                    }
+                    
+                    if(empty($v['yatch'])){
+                        $o_data['list'][$k]['yatch'] = (object)[];
+                    }
                 }
-                
-                if(empty($v['yatch'])){
-                    $o_data['list'][$k]['yatch'] = (object)[];
-                }
+            }else{
+                $o_data['list'] = [];
             }
         }
         return response()->json([

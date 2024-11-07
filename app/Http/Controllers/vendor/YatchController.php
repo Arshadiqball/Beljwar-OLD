@@ -2145,7 +2145,7 @@ class YatchController extends Controller
             $is_available = $this->check_day_exist($yatch_data,strtolower($day));
             $o_data['is_available'] = (string)$is_available;
             if($is_available == 1){
-                $bookings = Bookings::whereDate('booking_date','=',date('Y-m-d',strtotime($date)))->whereIn('booking_status',[config('global.order_status_accepted'),config('global.order_completed')])->get();
+                $bookings = Bookings::whereDate('booking_date','=',date('Y-m-d',strtotime($date)))->whereIn('booking_status',[config('global.order_status_accepted'),config('global.order_completed')])->where(['yatch_id'=>$yatch_id])->get();
                 $slots = YachTimeSchedules::where(['yatch_id'=>$yatch_id,'day'=>strtolower($day)])->get();
                 $slot_list = [];
                 if($slots->count() > 0){
