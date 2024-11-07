@@ -3839,7 +3839,7 @@ class YatchController extends Controller
         $o_data['discount'] = (string)$discount;
         $o_data['tax'] = (string)$tax;
         $o_data['tax_percentage'] = (string)$tax_percentage;
-        $o_data['grand_total'] = (string)((int)$grand_total+(int)$package_exttra_hour_price);
+        $o_data['grand_total'] = (string)((int)$grand_total);
         
         $booked_for = 0;
         $user_check= User::where(['email'=>$request->email])->get();
