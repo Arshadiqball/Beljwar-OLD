@@ -470,7 +470,7 @@ class VendorUsersController extends Controller
             if ($request->email != $user->email) {
                 $check_exist = User::where('email', $request->email)->get()->toArray();
                 if (!empty($check_exist)) {
-                    return $returnResponse(0, "Email already exists");
+                    return $returnResponse("0", "Email already exists");
                 }
             }
 
@@ -480,7 +480,7 @@ class VendorUsersController extends Controller
             if ($request->phone != $user->phone && $request->dial_code != $user->dial_code) {
                 $check_exist = User::where('phone', $request->phone)->where('dial_code', $request->dial_code)->get()->toArray();
                 if (!empty($check_exist)) {
-                    return $returnResponse(0, "Phone already exists");
+                    return $returnResponse("0", "Phone already exists");
                 }
             }
 

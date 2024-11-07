@@ -97,7 +97,7 @@ Route::namespace('App\Http\Controllers\admin')->prefix("v1/packages")->name("api
 Route::namespace('App\Http\Controllers\admin')->middleware(['sanctum.custom_token', 'is_vendor'])->prefix("v1/vendor")->name("api.v1.vendor.")->group(function () {
 
 
-    Route::post('delete_user', 'API\VendorUsersController@delete_user');
+    Route::post('delete_user', 'VendorUsersController@delete_user');
 
     // update vendor profile
     Route::post("/update-profile", "VendorUsersController@apiUpdateProfile");

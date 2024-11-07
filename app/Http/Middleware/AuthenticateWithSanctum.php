@@ -18,14 +18,15 @@ class AuthenticateWithSanctum extends Middleware
             // If token is not provided in the body, check if it's provided in the headers
             $token = $request->bearerToken(); // Laravel provides a helper for fetching bearer tokens
         }
-
+        
         if ($token) {
             // Set the token in the request headers
             $request->headers->set('Authorization', 'Bearer ' . $token);
             
             // Authenticate the user using Sanctum
             $user = Auth::guard('sanctum')->user();
-
+            
+            
             if ($user) {
 
                 // Set the user to auth so that it can be accessed in the request using the default Auth::()

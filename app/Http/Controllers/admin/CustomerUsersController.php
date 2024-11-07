@@ -952,7 +952,7 @@ class CustomerUsersController extends Controller
             \Stripe\Stripe::setApiKey(env('STRIPE_SECRET'));
                 $checkout_session = \Stripe\PaymentIntent::create([
                     'amount' => $amount * 100,
-                    'currency' => 'SAR',
+                    'currency' => 'AED',
                     'description' => 'Wallet Recharge (via App)',
                     'shipping' => [
                         'name' => $user->name ?? $user->first_name . ' ' . $user->last_name,
