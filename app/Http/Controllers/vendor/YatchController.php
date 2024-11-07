@@ -3357,7 +3357,7 @@ class YatchController extends Controller
         $booking->created_for = $booked_for;
         $booking->booking_id = "BL-".time();
         $booking->yatch_id = $yatch_id;
-        $booking->package_exttra_hour_price = $package_exttra_hour_price;
+        $booking->package_extra_hours = $package_exttra_hour_price;
         $booking->package_id = $package_id??0;
         $booking->booking_date = $booking_date;
         $booking->slot_from = $slot_from;
