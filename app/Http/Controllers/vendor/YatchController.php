@@ -3471,7 +3471,7 @@ class YatchController extends Controller
                 if (!empty($booking->coupon_discount) && $booking->coupon_discount != 0) {
                     $wp_message .= "Coupon Discount: AED {$booking->coupon_discount}";
                 }
-                $wp_message = "VAT: AED {$booking->tax}
+                $wp_message .= "VAT: AED {$booking->tax}
                 Extra Hours: {$package_exttra_hour_price}
                 Grand Total: AED {$total}
                 
@@ -3536,7 +3536,7 @@ class YatchController extends Controller
             ]);
         }
 
-        // send_booking_email_provider($booking->id);
+        send_booking_email_provider($booking->id);
         exec("php " . base_path() . "/artisan app:send-booking-notification-provider " . $booking->id . " > /dev/null 2>&1 & ");
 
     }
