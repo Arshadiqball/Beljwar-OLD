@@ -710,6 +710,14 @@ class CustomerUsersController extends Controller
             $user->password_reset_code = bin2hex(random_bytes(16));
 
             $user->save();
+            
+            $userData = User::find($user->id);
+            
+            $mailbody =  view("emails.forgot_password", compact('userData'));
+
+            if (send_email($request->email, 'Reset Your Password', $mailbody)) {
+                
+            } 
 
             return response()->success("Password reset otp sent", ['password_reset_code' => $user->password_reset_code]);
         } catch (QueryException $e) {
@@ -775,6 +783,14 @@ class CustomerUsersController extends Controller
 
 
             $user->save();
+            
+            $userData = User::find($user->id);
+            
+            $mailbody =  view("emails.forgot_password", compact('userData'));
+
+            if (send_email($userData->email, 'Reset Your Password', $mailbody)) {
+                
+            } 
 
             return response()->success("Password reset otp sent");
         } catch (QueryException $e) {

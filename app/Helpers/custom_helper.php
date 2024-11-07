@@ -1511,7 +1511,7 @@ function generate_otp($count = 4)
         return 111;
     }
 
-    return 1111;
+    return 1234;
     //return rand(1111,9999);
 }
 function wallet_history($data = [])
