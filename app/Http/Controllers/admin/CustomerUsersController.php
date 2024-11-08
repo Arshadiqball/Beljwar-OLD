@@ -386,7 +386,7 @@ class CustomerUsersController extends Controller
                     $type = $check_exist[0]['user_type_id'];
                     $msg1 =' as a provider';
                     if($type == 2){
-                        $msg1 =' as a user';
+                        $msg1 ='';
                     }
                     return response()->error("Email already exists".$msg1);
                 }
