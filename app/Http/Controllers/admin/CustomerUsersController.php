@@ -230,10 +230,10 @@ class CustomerUsersController extends Controller
              // if post data provided then use it else use the request all
 
             // Generate and update otp
-            // $otp = CustomerUsersController::generateOtpUser($tempUser);
-            $otp = "1234";
+             $otp = CustomerUsersController::generateOtpUser($tempUser);
+            //$otp = "1234";
             $tempUser->user_phone_otp = $otp;
-            // self::sendMessage('+'. $request->dial_code . $request->phone, "OTP for verifying your whatsapp number at Beljwar is ".$otp);
+             self::sendMessage('+'. $request->dial_code . $request->phone, "OTP for verifying your whatsapp number at Beljwar is ".$otp);
 
             $tempUser->save();
 
@@ -260,7 +260,7 @@ class CustomerUsersController extends Controller
         $message = $message;
         $controller = new CustomerUsersController(new WhatsAppService());
         $response = $controller->whatsAppService->sendMessage($phoneNumber, $message);
-
+        
         return response()->json($response);
     }
 
@@ -564,7 +564,7 @@ class CustomerUsersController extends Controller
 
     private static function generateOtpUser($DbUser)
     {
-        $otp = rand(1000, 9999);
+        $otp = rand(1111, 9999);
         
         $DbUser->user_phone_otp = $otp;
 
