@@ -3583,11 +3583,11 @@ class YatchController extends Controller
         $coupon_message = 'Invalid coupon code';
         if($coupon_data->applied_to == 'package'){
             $check_valid = CouponPackages::where(['coupon_id'=>$coupon_data->id,'package_id'=>$request->package_id])->get();
-            if($check_valid->count() > 0){
-                if($coupon_data->coupon_minimum_spend > $amount ){
-                    $status = "4";
-                    $coupon_message = "You need to spend a minimum of ".$coupon_data->coupon_minimum_spend." after offer discount to avail this code";
-                }else{
+            // if($check_valid->count() > 0){
+            //     if($coupon_data->coupon_minimum_spend > $amount ){
+            //         $status = "4";
+            //         $coupon_message = "You need to spend a minimum of ".$coupon_data->coupon_minimum_spend." after offer discount to avail this code";
+            //     }else{
                     $used_count = Bookings::where(['coupon_id'=>$coupon_data->id])->count();
                     if($used_count >= $coupon_data->usage_per_coupon){
                         $status = "4";
@@ -3615,11 +3615,11 @@ class YatchController extends Controller
                             $status = "1";
                         }
                     }
-                }
-            }else{
-                $status = "4";
-                $coupon_message = "invalid coupon code";
-            }
+            //     }
+            // }else{
+            //     $status = "4";
+            //     $coupon_message = "invalid coupon code";
+            // }
         }else if($coupon_data->applied_to == 'yatch'){
             $check_valid = CouponYatches::where(['coupon_id'=>$coupon_data->id,'yatch_id'=>$request->yatch_id])->get();
             if($check_valid->count() > 0){
