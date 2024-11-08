@@ -2145,46 +2145,74 @@ class YatchController extends Controller
             $is_available = $this->check_day_exist($yatch_data,strtolower($day));
             $o_data['is_available'] = (string)$is_available;
             if($is_available == 1){
-                $bookings = Bookings::whereDate('booking_date','=',date('Y-m-d',strtotime($date)))->whereIn('booking_status',[config('global.order_status_accepted'),config('global.order_completed')])->where(['yatch_id'=>$yatch_id])->get();
-                $slots = YachTimeSchedules::where(['yatch_id'=>$yatch_id,'day'=>strtolower($day)])->get();
-                $slot_list = [];
-                if($slots->count() > 0){
-                    foreach($slots as $key){
-                        $slot_list[]=$key->slot;
+                $rate = [];
+                if($yatch_data->is_today_overrided == 1){
+                    $check_today_rate = TodayRates::whereDate('date','=',$date)->where(['yatch_id'=>$yatch_id])->get();
+                    if($check_today_rate->count() > 0){
+                        $rate =  $check_today_rate->first();
                     }
                 }
-                $day_result=[];
-                for($i=0;$i<=23;$i++){
-                    $is_available=0;
-                    date_default_timezone_set('Asia/Dubai');
-                    $selected_slot = date('H:i',strtotime($i.":00"));
-                    $selected_slot_to = date('H:i',strtotime(($i + 1).":00"));
-                    if( in_array($selected_slot.":00",$slot_list) ){
-                        $is_available=1;
-                        if(date('Y-m-d',strtotime($date)) == date('Y-m-d')){
-                            if(date('H:i',strtotime(($selected_slot))) < date('H:i')){
-                                $is_available=0;
-                            }
-                        }
-                        foreach($bookings as $b){
-                            if( date('H:i:s',strtotime($selected_slot)) >= $b->slot_from  && date('H:i:s',strtotime($selected_slot)) < $b->slot_to){
-                                $is_available=0;
-                                continue;
-                            }
-                        }
-                        $res = [
-                        'slot_from' =>  date('H:i',strtotime(($selected_slot))),
-                        'slot_to'   => $selected_slot_to,
-                        'is_available'=> $is_available
-                    ];
-
-                    $day_result[] = $res;
+                if(empty($rate) && $yatch_data->is_special_day_overrided == 1){
+                    $check_special_rate = SpecialDayRates::whereDate('date','=',$date)->where(['yatch_id'=>$yatch_id])->get();
+                    if($check_special_rate->count() > 0){
+                        $rate =  $check_special_rate->first();
                     }
-
                 }
-                $o_data['list'] = convert_all_elements_to_string($day_result);
-                $status = "1";
-                $message = "slots fetched";
+
+                if(empty($rate)){
+                    $normal_rates = YatchNormalRates::where(['yatch_id'=>$yatch_id,'day'=>strtolower($day)])->get();
+                    if($normal_rates->count() > 0){
+                        $rate = $normal_rates->first();
+                    }
+                }
+                if(!empty($rate)){
+                    if($rate->morning_rate > 0 || $rate->afternoon_rate > 0 || $rate->evening_rate > 0){
+                        $bookings = Bookings::whereDate('booking_date','=',date('Y-m-d',strtotime($date)))->whereIn('booking_status',[config('global.order_status_accepted'),config('global.order_completed')])->where(['yatch_id'=>$yatch_id])->get();
+                        $slots = YachTimeSchedules::where(['yatch_id'=>$yatch_id,'day'=>strtolower($day)])->get();
+                        $slot_list = [];
+                        if($slots->count() > 0){
+                            foreach($slots as $key){
+                                $slot_list[]=$key->slot;
+                            }
+                        }
+                        $day_result=[];
+                        for($i=0;$i<=23;$i++){
+                            $is_available=0;
+                            date_default_timezone_set('Asia/Dubai');
+                            $selected_slot = date('H:i',strtotime($i.":00"));
+                            $selected_slot_to = date('H:i',strtotime(($i + 1).":00"));
+                            if( in_array($selected_slot.":00",$slot_list) ){
+                                $is_available=1;
+                                if(date('Y-m-d',strtotime($date)) == date('Y-m-d')){
+                                    if(date('H:i',strtotime(($selected_slot))) < date('H:i')){
+                                        $is_available=0;
+                                    }
+                                }
+                                foreach($bookings as $b){
+                                    if( date('H:i:s',strtotime($selected_slot)) >= $b->slot_from  && date('H:i:s',strtotime($selected_slot)) < $b->slot_to){
+                                        $is_available=0;
+                                        continue;
+                                    }
+                                }
+                                $res = [
+                                'slot_from' =>  date('H:i',strtotime(($selected_slot))),
+                                'slot_to'   => $selected_slot_to,
+                                'is_available'=> $is_available
+                            ];
+        
+                            $day_result[] = $res;
+                            }
+        
+                        }
+                        $o_data['list'] = convert_all_elements_to_string($day_result);
+                        $status = "1";
+                        $message = "slots fetched";
+                    }else{
+                        $message = "No rates added for this date";
+                    }
+                }else{
+                    $message = "No slots available";
+                }
             }else{
                 $message = "Sorry no slots available for this date";
             }

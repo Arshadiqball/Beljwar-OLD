@@ -416,7 +416,12 @@ class VendorUsersController extends Controller
             if (!$request->id) {
                 $check_exist = User::where('email', $request->email)->get()->toArray();
                 if (!empty($check_exist)) {
-                    return response()->error("Email already exists");
+                    $type = $check_exist[0]['user_type_id'];
+                    $msg1 =' as a provider';
+                    if($type == 2){
+                        $msg1 =' as a user';
+                    }
+                    return response()->error("Email already exists".$msg1);
                 }
             }
 

@@ -383,7 +383,12 @@ class CustomerUsersController extends Controller
                 $check_exist = User::where('email', $request->email)->get()->toArray();
 
                 if (!empty($check_exist)) {
-                    return response()->error("Email already exists");
+                    $type = $check_exist[0]['user_type_id'];
+                    $msg1 =' as a provider';
+                    if($type == 2){
+                        $msg1 =' as a user';
+                    }
+                    return response()->error("Email already exists".$msg1);
                 }
             }
 
@@ -685,41 +690,49 @@ class CustomerUsersController extends Controller
             }
 
             $user = User::where('email', $request->email)->first();
-            $login_type = $request->login_type;
-            if ((string)$user->user_type_id == "2") {
-                if($login_type == "user"){
-                } else{
-                    return response()->error('Invalid email');
+            if($user){
+                $login_type = $request->login_type;
+                if ((string)$user->user_type_id == "2") {
+                    if($login_type == "user"){
+                    } else{
+                        return response()->error('This account is already registred as user.');
+                    }
+                } elseif ((string)$user->user_type_id == "3") {
+                    if($login_type == "vendor"){
+                    } else{
+                        return response()->error('This account is already registred as provider.');
+                    }
                 }
-            } elseif ((string)$user->user_type_id == "3") {
-                if($login_type == "vendor"){
-                } else{
-                    return response()->error('Invalid email');
+    
+                if (!$user) {
+                    return response()->error("Email account does not exist.");
                 }
-            }
-
-            if (!$user) {
-                return response()->error("User not found");
-            }
-
-
-            // Generate the forget password otp
-            CustomerUsersController::generateOtpUser($user);
-
-            // Generate forget password token
-            $user->password_reset_code = bin2hex(random_bytes(16));
-
-            $user->save();
-            
-            $userData = User::find($user->id);
-            
-            $mailbody =  view("emails.forgot_password", compact('userData'));
-
-            if (send_email($request->email, 'Reset Your Password', $mailbody)) {
                 
-            } 
-
-            return response()->success("Password reset otp sent", ['password_reset_code' => $user->password_reset_code]);
+                if($user->is_social == 1){
+                    return response()->error("This facility not available for social account");
+                }
+    
+    
+                // Generate the forget password otp
+                CustomerUsersController::generateOtpUser($user);
+    
+                // Generate forget password token
+                $user->password_reset_code = bin2hex(random_bytes(16));
+    
+                $user->save();
+                
+                $userData = User::find($user->id);
+                
+                $mailbody =  view("emails.forgot_password", compact('userData'));
+    
+                if (send_email($request->email, 'Reset Your Password', $mailbody)) {
+                    
+                } 
+    
+                return response()->success("Password reset otp sent", ['password_reset_code' => $user->password_reset_code]);
+            }else{
+                return response()->error("Email account does not exist.");
+            }
         } catch (QueryException $e) {
             return response()->error("SQL Error", $e);
         } catch (Exception $e) {
